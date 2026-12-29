@@ -187,6 +187,8 @@ def gate_sql_validation(ctx: dict[str, Any], con) -> GateResult:
     for item in ctx["queries"]:
         sql = str(item.get("sql") or "").strip()
         qid = item.get("query_id") or item.get("id") or item.get("name")
+        if str(item.get("status") or "").lower() == "retired":
+            continue
         if not sql or str(qid).startswith("simulate_") or qid == "rule_sim":
             continue
         start = sql.split(None, 1)[0].upper()
