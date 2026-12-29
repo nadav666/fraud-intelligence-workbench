@@ -1,0 +1,8 @@
+{
+  "goal": "Investigate the synthetic 3DS fraud drift and propose rules for human review",
+  "dataset_name": "cnp_3ds",
+  "integrity_status": "WARN",
+  "anomaly_count": 35,
+  "proposal_count": 0,
+  "approval_required": true
+}

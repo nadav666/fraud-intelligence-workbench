@@ -1,0 +1,10 @@
+{
+  "run_id": "recommend-rules_20261228T200608Z_f454c6a8",
+  "kind": "recommend-rules",
+  "dataset_name": "cnp_3ds",
+  "schema_map_path": "output/dataset1/schema_map.yaml",
+  "schema_map_hash": "bdedf198332d70a81abc382b3831dcf048ab004eb34e96acfcae9f62f4172c68",
+  "timestamp": "2026-12-28T20:06:08Z",
+  "provider": "mock",
+  "db_path": "output/dataset1/warehouse.duckdb"
+}

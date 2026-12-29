@@ -1,0 +1,8 @@
+{
+  "goal": "Investigate the B2B payments spike and propose rules for human review",
+  "dataset_name": "b2b_payments",
+  "integrity_status": "WARN",
+  "anomaly_count": 4,
+  "proposal_count": 8,
+  "approval_required": true
+}

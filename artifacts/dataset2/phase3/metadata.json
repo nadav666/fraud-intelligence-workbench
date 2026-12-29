@@ -1,0 +1,42 @@
+{
+  "run_id": "workflow_20261228T202205Z_3c638b55",
+  "kind": "workflow",
+  "dataset_name": "b2b_payments",
+  "schema_map_path": "output/dataset2/schema_map.yaml",
+  "schema_map_hash": "5f5661e976983453d6c4ede11f593da5608b90be58367a378229e4e14212eab0",
+  "timestamp": "2026-12-28T20:22:17Z",
+  "provider": "mock",
+  "auditor_provider": "mock",
+  "auditor_model": "mock-offline",
+  "db_path": "output/dataset2/warehouse.duckdb",
+  "goal": "Investigate the B2B payments spike and propose rules for human review",
+  "parameters": {
+    "investigation": {
+      "recent_window": 7,
+      "older_window": 28,
+      "z_threshold": 3.5
+    },
+    "rule_costs": {
+      "fp_cost": 5.0,
+      "loss_rate": 1.0,
+      "min_support": 20,
+      "min_fraud_hits": 3,
+      "min_recall": 0.05,
+      "holdout_fraction": 0.3,
+      "max_conditions": 3,
+      "precision_lift": 0.01,
+      "overfit_precision_ratio": 0.7
+    }
+  },
+  "max_retries": 2,
+  "analyst_caps": {
+    "max_tokens": 4096,
+    "max_rounds": 8,
+    "max_cost_usd": 1.0
+  },
+  "auditor_caps": {
+    "max_tokens": 4096,
+    "max_rounds": 4,
+    "max_cost_usd": 1.0
+  }
+}

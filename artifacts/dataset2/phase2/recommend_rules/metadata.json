@@ -1,0 +1,10 @@
+{
+  "run_id": "recommend-rules_20261228T200622Z_69b4ce5e",
+  "kind": "recommend-rules",
+  "dataset_name": "b2b_payments",
+  "schema_map_path": "output/dataset2/schema_map.yaml",
+  "schema_map_hash": "5f5661e976983453d6c4ede11f593da5608b90be58367a378229e4e14212eab0",
+  "timestamp": "2026-12-28T20:06:22Z",
+  "provider": "mock",
+  "db_path": "output/dataset2/warehouse.duckdb"
+}

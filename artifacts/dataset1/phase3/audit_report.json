@@ -1,0 +1,200 @@
+{
+  "verdict": "PASS",
+  "run_id": "workflow_20261228T202151Z_146a840d",
+  "run_dir": "runs/phase3_dataset1/workflow_20261228T202151Z_146a840d",
+  "goal": "Investigate the synthetic 3DS fraud drift and propose rules for human review",
+  "dataset_name": "cnp_3ds",
+  "schema_map_path": "output/dataset1/schema_map.yaml",
+  "schema_map_hash": "bdedf198332d70a81abc382b3831dcf048ab004eb34e96acfcae9f62f4172c68",
+  "db_path": "output/dataset1/warehouse.duckdb",
+  "audited_at": "2026-12-28T20:22:05Z",
+  "isolated_context": true,
+  "loaded_files": [
+    "metadata.json",
+    "findings.json",
+    "queries.json",
+    "executive_report.md",
+    "integrity_report.json",
+    "goal.txt"
+  ],
+  "ignored_writer_files": [
+    "analyst_notes.md",
+    "conversation.json",
+    "messages.json",
+    "scratchpad.md",
+    "transcript.md"
+  ],
+  "gates": [
+    {
+      "gate": "data_integrity",
+      "status": "PASS",
+      "summary": "Integrity gate ran independently; FAILs block approval and WARNs must be surfaced.",
+      "failed_assertions": [],
+      "details": {
+        "live_overall_status": "WARN",
+        "persisted_overall_status": "WARN",
+        "warn_checks": [
+          "timestamp_range_and_partial_period"
+        ]
+      }
+    },
+    {
+      "gate": "sql_validation",
+      "status": "PASS",
+      "summary": "Independent SQL re-execution matched recorded counts and dollar totals.",
+      "failed_assertions": [],
+      "details": {
+        "base_rows": 398403,
+        "view_rows": 398403,
+        "base_amount": 51691006.68999975,
+        "view_amount": 51691006.68999975,
+        "queries_reexecuted": 12
+      }
+    },
+    {
+      "gate": "reproducibility",
+      "status": "PASS",
+      "summary": "Run metadata is complete and deterministic re-execution matched recorded totals.",
+      "failed_assertions": [],
+      "details": {
+        "schema_map_hash": "bdedf198332d70a81abc382b3831dcf048ab004eb34e96acfcae9f62f4172c68",
+        "query_count": 719,
+        "metadata_keys": [
+          "analyst_caps",
+          "auditor_caps",
+          "auditor_model",
+          "auditor_provider",
+          "dataset_name",
+          "db_path",
+          "goal",
+          "kind",
+          "max_retries",
+          "parameters",
+          "provider",
+          "run_id",
+          "schema_map_hash",
+          "schema_map_path",
+          "timestamp"
+        ]
+      }
+    },
+    {
+      "gate": "evidence_traceability",
+      "status": "PASS",
+      "summary": "Every numeric claim in the Markdown report traces to a JSON fact or SQL output.",
+      "failed_assertions": [],
+      "details": {
+        "traceable_number_count": 15782,
+        "report_number_count": 112,
+        "untraceable_numbers": []
+      }
+    },
+    {
+      "gate": "fraud_logic",
+      "status": "PASS",
+      "summary": "Fraud metrics, holdout checks, and score-baseline comparisons recomputed cleanly.",
+      "failed_assertions": [],
+      "details": {
+        "rules_present": true,
+        "proposal_count": 0,
+        "score_mapped": false
+      }
+    },
+    {
+      "gate": "adversarial_review",
+      "status": "PASS",
+      "summary": "Adversarial review recorded alternative explanations and leakage caveats.",
+      "failed_assertions": [],
+      "details": {
+        "challenge_ids": [
+          "partial_period_distortion",
+          "single_entity_concentration",
+          "decision_field_available"
+        ]
+      }
+    },
+    {
+      "gate": "human_approval",
+      "status": "PASS",
+      "summary": "Every proposed rule remains needs_review and the report ends with a human-approval checklist.",
+      "failed_assertions": [],
+      "details": {
+        "proposal_count": 0
+      }
+    }
+  ],
+  "failed_assertions": [],
+  "adversarial_challenges": [
+    {
+      "id": "partial_period_distortion",
+      "severity": "review",
+      "summary": "Partial or incomplete trailing periods can distort volume and fraud rates. Confirm incomplete windows were excluded or explicitly flagged.",
+      "evidence": [
+        "trailing week is incomplete: last date 2026-10-31 is not Sunday"
+      ]
+    },
+    {
+      "id": "single_entity_concentration",
+      "severity": "review",
+      "summary": "Excess fraud is concentrated in a small set of segments. A single-entity or single-merchant spike is an alternative explanation to a portfolio-wide attack.",
+      "evidence": [
+        "2026-10-14",
+        "2026-10-14:counterparty=MERCH_12",
+        "2026-10-14:status=frictionless",
+        "2026-10-14:issuer=ISSUER_E",
+        "2026-10-14:card_country=DE",
+        "2026-10-14:merchant_category=electronics",
+        "2026-10-14:ip_country=DE",
+        "2026-10-14:device_type=desktop",
+        "2026-10-14:challenge_result=None",
+        "2026-10-15",
+        "2026-10-15:counterparty=MERCH_12",
+        "2026-10-15:status=frictionless"
+      ]
+    },
+    {
+      "id": "decision_field_available",
+      "severity": "note",
+      "summary": "A status or decision field is mapped. Confirm no recommended rule treats a post-decision outcome as an independent fraud signal.",
+      "evidence": []
+    }
+  ],
+  "fix_instructions": [],
+  "auditor_commentary": {
+    "provider": "mock",
+    "model": "mock-offline",
+    "text": "MOCK_RESPONSE: offline adapter received 1 message(s). Last prompt: You are an independent fraud-analytics auditor. You receive only the goal, gate verdict, and adversarial challenges. Do not invent numbers. Goal: Investigate the synthetic 3DS fraud drift and propose rules for human review Verdict: PASS Cha",
+    "cost_usd": 0.0,
+    "tokens": 420
+  },
+  "integrity": {
+    "overall_status": "WARN",
+    "checks": [
+      {
+        "name": "row_counts_and_schema_conformance",
+        "status": "PASS",
+        "summary": "Base table transactions has 398403 rows; schema columns resolved."
+      },
+      {
+        "name": "primary_key_uniqueness",
+        "status": "PASS",
+        "summary": "transactions.trx_id is unique across 398403 rows."
+      },
+      {
+        "name": "null_rates_critical_fields",
+        "status": "PASS",
+        "summary": "NULL rates on mapped fields are within tolerance."
+      },
+      {
+        "name": "timestamp_range_and_partial_period",
+        "status": "WARN",
+        "summary": "Partial trailing period detected: trailing week is incomplete: last date 2026-10-31 is not Sunday"
+      },
+      {
+        "name": "join_reconciliation_fanout",
+        "status": "PASS",
+        "summary": "Single-table view preserves 398403 rows and amount 51691006.68999975."
+      }
+    ]
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "tables": [
+    {
+      "name": "transactions",
+      "row_count": 398403,
+      "candidate_primary_keys": [
+        "trx_id"
+      ],
+      "duplicate_row_count": 0,
+      "describe_sql": "DESCRIBE \"transactions\"",
+      "describe_rows": [
+        {
+          "column_name": "trx_id",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "ts",
+          "column_type": "TIMESTAMP",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "pan",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "bin",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "issuer",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "card_country",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "merchant",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "merchant_category",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "amount_usd",
+          "column_type": "DOUBLE",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "ip",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "ip_country",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "device_type",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "device_age_days",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "decision",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "challenge_result",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "fraud_reported",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "chargeback",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "is_synthetic",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        }
+      ],
+      "columns": [
+        {
+          "name": "trx_id",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 398403,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "ts",
+          "dtype": "TIMESTAMP",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 390054,
+          "uniqueness": 0.9790438325012613,
+          "is_unique": false,
+          "min_value": "2026-06-01T00:03:04",
+          "max_value": "2026-10-31T23:59:34",
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "pan",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 17826,
+          "uniqueness": 0.04474363897862215,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "bin",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 12,
+          "uniqueness": 3.0120255118560856e-05,
+          "is_unique": false,
+          "min_value": 999101,
+          "max_value": 999112,
+          "mean_value": 999105.3087577152,
+          "std_value": 3.3082256558386955
+        },
+        {
+          "name": "issuer",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 6,
+          "uniqueness": 1.5060127559280428e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "card_country",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 5,
+          "uniqueness": 1.2550106299400356e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "merchant",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 15,
+          "uniqueness": 3.7650318898201066e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "merchant_category",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 10,
+          "uniqueness": 2.5100212598800713e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "amount_usd",
+          "dtype": "DOUBLE",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 59834,
+          "uniqueness": 0.15018461206366418,
+          "is_unique": false,
+          "min_value": 1.0,
+          "max_value": 9000.0,
+          "mean_value": 129.7455257365022,
+          "std_value": 239.5361058857462
+        },
+        {
+          "name": "ip",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 12994,
+          "uniqueness": 0.032615216250881644,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "ip_country",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 10,
+          "uniqueness": 2.5100212598800713e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "device_type",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 7.530063779640214e-06,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "device_age_days",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1152,
+          "uniqueness": 0.002891544491381842,
+          "is_unique": false,
+          "min_value": 0,
+          "max_value": 1151,
+          "mean_value": 564.3022416999872,
+          "std_value": 301.47094119428124
+        },
+        {
+          "name": "decision",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 7.530063779640214e-06,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "challenge_result",
+          "dtype": "VARCHAR",
+          "null_count": 377831,
+          "null_rate": 0.9483638426417472,
+          "distinct_count": 2,
+          "uniqueness": 9.721952167995334e-05,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "fraud_reported",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 2,
+          "uniqueness": 5.020042519760143e-06,
+          "is_unique": false,
+          "min_value": 0,
+          "max_value": 1,
+          "mean_value": 0.0024522907709028296,
+          "std_value": 0.049459914891764364
+        },
+        {
+          "name": "chargeback",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 2,
+          "uniqueness": 5.020042519760143e-06,
+          "is_unique": false,
+          "min_value": 0,
+          "max_value": 1,
+          "mean_value": 0.0008383471007999437,
+          "std_value": 0.02894212116360406
+        },
+        {
+          "name": "is_synthetic",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1,
+          "uniqueness": 2.5100212598800713e-06,
+          "is_unique": false,
+          "min_value": 1,
+          "max_value": 1,
+          "mean_value": 1.0,
+          "std_value": 0.0
+        }
+      ]
+    }
+  ],
+  "join_candidates": []
+}

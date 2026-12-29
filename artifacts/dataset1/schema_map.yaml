@@ -1,0 +1,100 @@
+version: 1
+dataset_name: cnp_3ds
+base_table: transactions
+approved: true
+fields:
+  timestamp:
+    table: transactions
+    column: ts
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'timestamp'
+  amount:
+    table: transactions
+    column: amount_usd
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'amount'
+  transaction_id:
+    table: transactions
+    column: trx_id
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'transaction_id'
+  entity:
+    table: transactions
+    column: pan
+    confidence: 0.85
+    reason: Matched alias list for canonical field 'entity'
+  account: null
+  card:
+    table: transactions
+    column: pan
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'card'
+  counterparty:
+    table: transactions
+    column: merchant
+    confidence: 0.97
+    reason: Matched alias list for canonical field 'counterparty'
+  merchant:
+    table: transactions
+    column: merchant
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'merchant'
+  label:
+    table: transactions
+    column: fraud_reported
+    confidence: 0.95
+    reason: Matched alias list for canonical field 'label'
+  fraud_flag:
+    table: transactions
+    column: fraud_reported
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'fraud_flag'
+  score: null
+  status:
+    table: transactions
+    column: decision
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'status'
+  decision:
+    table: transactions
+    column: decision
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'decision'
+joins: []
+questions:
+- id: q_label
+  prompt: Several columns look like a fraud label. Which one should be the canonical
+    fraud_flag for investigations?
+  options:
+  - transactions.fraud_reported
+  - transactions.chargeback
+  related_fields:
+  - label
+  - fraud_flag
+  status: open
+  answer: null
+- id: q_status
+  prompt: Confirm transactions.decision is the decision / status field used for approval
+    vs decline analysis.
+  options:
+  - confirm
+  - use a different column
+  - no decision field
+  related_fields:
+  - status
+  - decision
+  status: open
+  answer: null
+- id: q_currency
+  prompt: Is the mapped amount already in a single analysis currency, or do we need
+    an FX conversion field?
+  options:
+  - single currency
+  - needs FX conversion
+  - amount is not monetary
+  related_fields:
+  - amount
+  status: open
+  answer: null
+view_name: fraud_events
+notes: Proposed automatically. Review clarifying questions before approval.

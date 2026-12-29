@@ -1,0 +1,45 @@
+[
+  {
+    "id": "q_label",
+    "prompt": "Several columns look like a fraud label. Which one should be the canonical fraud_flag for investigations?",
+    "options": [
+      "transactions.fraud_reported",
+      "transactions.chargeback"
+    ],
+    "related_fields": [
+      "label",
+      "fraud_flag"
+    ],
+    "status": "open",
+    "answer": null
+  },
+  {
+    "id": "q_status",
+    "prompt": "Confirm transactions.decision is the decision / status field used for approval vs decline analysis.",
+    "options": [
+      "confirm",
+      "use a different column",
+      "no decision field"
+    ],
+    "related_fields": [
+      "status",
+      "decision"
+    ],
+    "status": "open",
+    "answer": null
+  },
+  {
+    "id": "q_currency",
+    "prompt": "Is the mapped amount already in a single analysis currency, or do we need an FX conversion field?",
+    "options": [
+      "single currency",
+      "needs FX conversion",
+      "amount is not monetary"
+    ],
+    "related_fields": [
+      "amount"
+    ],
+    "status": "open",
+    "answer": null
+  }
+]

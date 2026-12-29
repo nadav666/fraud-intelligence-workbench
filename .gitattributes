@@ -1,0 +1,19 @@
+# Keep source and docs on LF so Windows checkouts stay consistent.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.gz binary
+*.zip binary
+*.duckdb binary
+*.parquet binary
+*.sqlite binary
+*.db binary
+
+# PowerShell scripts are fine with LF; Windows PowerShell accepts them.
+*.ps1 text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

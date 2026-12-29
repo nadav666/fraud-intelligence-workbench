@@ -1,0 +1,21 @@
+{
+  "run_id": "workflow_20261228T202151Z_146a840d",
+  "verdict": "PASS",
+  "attempts": [
+    {
+      "attempt": 1,
+      "verdict": "PASS",
+      "failed_assertions": [],
+      "fix_instructions": []
+    }
+  ],
+  "analyst": {
+    "provider": "mock",
+    "model": "mock-offline",
+    "text": "MOCK_RESPONSE: offline adapter received 1 message(s). Last prompt: You are the analyst for a deterministic fraud workbench. Do not invent numbers. Goal: Investigate the synthetic 3DS fraud drift and propose rules for human review",
+    "cost_usd": 0.0,
+    "rounds_used": 1,
+    "tokens_used": 99
+  },
+  "approval_required": true
+}

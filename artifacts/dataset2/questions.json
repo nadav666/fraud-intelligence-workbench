@@ -1,0 +1,46 @@
+[
+  {
+    "id": "q_entity",
+    "prompt": "Which column is the primary entity for velocity and network analysis (account, card, or customer)?",
+    "options": [
+      "accounts.acct_no",
+      "devices.acct_no",
+      "payments.payer_acct"
+    ],
+    "related_fields": [
+      "entity",
+      "account",
+      "card"
+    ],
+    "status": "open",
+    "answer": null
+  },
+  {
+    "id": "q_join_cardinality",
+    "prompt": "Join accounts.acct_no \u2192 devices.acct_no looks one_to_many. Should the analytical view preserve one row per payments record (aggregate the many side)?",
+    "options": [
+      "yes, preserve grain and aggregate the many side",
+      "no, allow fan-out for this investigation view"
+    ],
+    "related_fields": [
+      "joins"
+    ],
+    "status": "open",
+    "answer": null
+  },
+  {
+    "id": "q_status",
+    "prompt": "Confirm payments.outcome is the decision / status field used for approval vs decline analysis.",
+    "options": [
+      "confirm",
+      "use a different column",
+      "no decision field"
+    ],
+    "related_fields": [
+      "status",
+      "decision"
+    ],
+    "status": "open",
+    "answer": null
+  }
+]

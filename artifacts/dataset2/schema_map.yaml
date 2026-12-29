@@ -1,0 +1,125 @@
+version: 1
+dataset_name: b2b_payments
+base_table: payments
+approved: true
+fields:
+  timestamp:
+    table: payments
+    column: booked_at
+    confidence: 0.87
+    reason: Matched alias list for canonical field 'timestamp'
+  amount:
+    table: payments
+    column: gross_amt
+    confidence: 0.99
+    reason: Matched alias list for canonical field 'amount'
+  transaction_id:
+    table: payments
+    column: pmt_ref
+    confidence: 0.95
+    reason: Matched alias list for canonical field 'transaction_id'
+  entity:
+    table: payments
+    column: payer_acct
+    confidence: 0.89
+    reason: Matched alias list for canonical field 'entity'
+  account:
+    table: payments
+    column: payer_acct
+    confidence: 0.97
+    reason: Matched alias list for canonical field 'account'
+  card: null
+  counterparty:
+    table: payments
+    column: payee_iban
+    confidence: 0.99
+    reason: Matched alias list for canonical field 'counterparty'
+  merchant: null
+  label:
+    table: payments
+    column: fraud_case
+    confidence: 0.93
+    reason: Matched alias list for canonical field 'label'
+  fraud_flag:
+    table: payments
+    column: fraud_case
+    confidence: 0.97
+    reason: Matched alias list for canonical field 'fraud_flag'
+  score:
+    table: payments
+    column: risk_band
+    confidence: 0.97
+    reason: Matched alias list for canonical field 'score'
+  status:
+    table: payments
+    column: outcome
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'status'
+  decision:
+    table: payments
+    column: outcome
+    confidence: 1.0
+    reason: Matched alias list for canonical field 'decision'
+joins:
+- left_table: accounts
+  left_key: acct_no
+  right_table: devices
+  right_key: acct_no
+  how: left
+  cardinality: one_to_many
+  preserve_grain: true
+  notes: overlap=80; left_overlap=100.00%; right_overlap=100.00%
+- left_table: payments
+  left_key: pmt_ref
+  right_table: disputes
+  right_key: pmt_ref
+  how: left
+  cardinality: one_to_one
+  preserve_grain: true
+  notes: overlap=89; left_overlap=7.42%; right_overlap=100.00%
+- left_table: payments
+  left_key: payer_acct
+  right_table: accounts
+  right_key: acct_no
+  how: left
+  cardinality: many_to_one
+  preserve_grain: true
+  notes: overlap=80; left_overlap=100.00%; right_overlap=100.00%
+questions:
+- id: q_entity
+  prompt: Which column is the primary entity for velocity and network analysis (account,
+    card, or customer)?
+  options:
+  - accounts.acct_no
+  - devices.acct_no
+  - payments.payer_acct
+  related_fields:
+  - entity
+  - account
+  - card
+  status: open
+  answer: null
+- id: q_join_cardinality
+  prompt: Join accounts.acct_no → devices.acct_no looks one_to_many. Should the analytical
+    view preserve one row per payments record (aggregate the many side)?
+  options:
+  - yes, preserve grain and aggregate the many side
+  - no, allow fan-out for this investigation view
+  related_fields:
+  - joins
+  status: open
+  answer: null
+- id: q_status
+  prompt: Confirm payments.outcome is the decision / status field used for approval
+    vs decline analysis.
+  options:
+  - confirm
+  - use a different column
+  - no decision field
+  related_fields:
+  - status
+  - decision
+  status: open
+  answer: null
+view_name: fraud_events
+notes: Proposed automatically. Review clarifying questions before approval.

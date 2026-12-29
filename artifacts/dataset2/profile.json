@@ -1,0 +1,632 @@
+{
+  "tables": [
+    {
+      "name": "accounts",
+      "row_count": 80,
+      "candidate_primary_keys": [
+        "acct_no",
+        "legal_name"
+      ],
+      "duplicate_row_count": 0,
+      "describe_sql": "DESCRIBE \"accounts\"",
+      "describe_rows": [
+        {
+          "column_name": "acct_no",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "legal_name",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "country",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "kyc_tier",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "opened_on",
+          "column_type": "DATE",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        }
+      ],
+      "columns": [
+        {
+          "name": "acct_no",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 80,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "legal_name",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 80,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "country",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 6,
+          "uniqueness": 0.075,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "kyc_tier",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 0.0375,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "opened_on",
+          "dtype": "DATE",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 74,
+          "uniqueness": 0.925,
+          "is_unique": false,
+          "min_value": "2024-01-07",
+          "max_value": "2025-11-29",
+          "mean_value": null,
+          "std_value": null
+        }
+      ]
+    },
+    {
+      "name": "devices",
+      "row_count": 198,
+      "candidate_primary_keys": [
+        "device_fp"
+      ],
+      "duplicate_row_count": 0,
+      "describe_sql": "DESCRIBE \"devices\"",
+      "describe_rows": [
+        {
+          "column_name": "device_fp",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "acct_no",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "first_seen",
+          "column_type": "TIMESTAMP",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "last_seen",
+          "column_type": "TIMESTAMP",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "os_family",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        }
+      ],
+      "columns": [
+        {
+          "name": "device_fp",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 198,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "acct_no",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 80,
+          "uniqueness": 0.40404040404040403,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "first_seen",
+          "dtype": "TIMESTAMP",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 150,
+          "uniqueness": 0.7575757575757576,
+          "is_unique": false,
+          "min_value": "2025-01-07T00:00:00",
+          "max_value": "2026-02-04T00:00:00",
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "last_seen",
+          "dtype": "TIMESTAMP",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 160,
+          "uniqueness": 0.8080808080808081,
+          "is_unique": false,
+          "min_value": "2025-01-19T00:00:00",
+          "max_value": "2026-04-15T00:00:00",
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "os_family",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 5,
+          "uniqueness": 0.025252525252525252,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        }
+      ]
+    },
+    {
+      "name": "disputes",
+      "row_count": 89,
+      "candidate_primary_keys": [
+        "case_id",
+        "pmt_ref",
+        "opened_at"
+      ],
+      "duplicate_row_count": 0,
+      "describe_sql": "DESCRIBE \"disputes\"",
+      "describe_rows": [
+        {
+          "column_name": "case_id",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "pmt_ref",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "opened_at",
+          "column_type": "TIMESTAMP",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "reason_code",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "dispute_status",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        }
+      ],
+      "columns": [
+        {
+          "name": "case_id",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 89,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "pmt_ref",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 89,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "opened_at",
+          "dtype": "TIMESTAMP",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 89,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": "2026-06-05T03:43:44",
+          "max_value": "2026-07-26T10:57:27",
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "reason_code",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 4,
+          "uniqueness": 0.0449438202247191,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "dispute_status",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 0.033707865168539325,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "row_count": 1200,
+      "candidate_primary_keys": [
+        "payee_iban",
+        "pmt_ref",
+        "booked_at",
+        "gross_amt"
+      ],
+      "duplicate_row_count": 0,
+      "describe_sql": "DESCRIBE \"payments\"",
+      "describe_rows": [
+        {
+          "column_name": "pmt_ref",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "booked_at",
+          "column_type": "TIMESTAMP",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "payer_acct",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "payee_iban",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "gross_amt",
+          "column_type": "DOUBLE",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "ccy",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "risk_band",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "outcome",
+          "column_type": "VARCHAR",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        },
+        {
+          "column_name": "fraud_case",
+          "column_type": "BIGINT",
+          "null": "YES",
+          "key": null,
+          "default": null,
+          "extra": null
+        }
+      ],
+      "columns": [
+        {
+          "name": "pmt_ref",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1200,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "booked_at",
+          "dtype": "TIMESTAMP",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1200,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": "2026-06-01T01:20:56",
+          "max_value": "2026-07-15T09:18:00",
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "payer_acct",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 80,
+          "uniqueness": 0.06666666666666667,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "payee_iban",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1200,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "gross_amt",
+          "dtype": "DOUBLE",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 1200,
+          "uniqueness": 1.0,
+          "is_unique": true,
+          "min_value": 34.76,
+          "max_value": 17999.58,
+          "mean_value": 8921.994308333331,
+          "std_value": 5163.998096383389
+        },
+        {
+          "name": "ccy",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 0.0025,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "risk_band",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 0.0025,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "outcome",
+          "dtype": "VARCHAR",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 3,
+          "uniqueness": 0.0025,
+          "is_unique": false,
+          "min_value": null,
+          "max_value": null,
+          "mean_value": null,
+          "std_value": null
+        },
+        {
+          "name": "fraud_case",
+          "dtype": "BIGINT",
+          "null_count": 0,
+          "null_rate": 0.0,
+          "distinct_count": 2,
+          "uniqueness": 0.0016666666666666668,
+          "is_unique": false,
+          "min_value": 0,
+          "max_value": 1,
+          "mean_value": 0.029166666666666667,
+          "std_value": 0.168343662031009
+        }
+      ]
+    }
+  ],
+  "join_candidates": [
+    {
+      "left_table": "accounts",
+      "left_column": "acct_no",
+      "right_table": "devices",
+      "right_column": "acct_no",
+      "left_distinct": 80,
+      "right_distinct": 80,
+      "overlap_distinct": 80,
+      "overlap_rate_left": 1.0,
+      "overlap_rate_right": 1.0,
+      "left_unique": true,
+      "right_unique": false,
+      "inferred_cardinality": "one_to_many",
+      "score": 1.0,
+      "evidence_sql": "WITH l AS ( SELECT DISTINCT \"acct_no\" AS k FROM \"accounts\" WHERE \"acct_no\" IS NOT NULL ), r AS ( SELECT DISTINCT \"acct_no\" AS k FROM \"devices\" WHERE \"acct_no\" IS NOT NULL ) SELECT (SELECT COUNT(*) FROM l) AS left_distinct, (SELECT COUNT(*) FROM r) AS right_distinct, (SELECT COUNT(*) FROM l INNER JOIN r USING (k)) AS overlap_distinct"
+    },
+    {
+      "left_table": "disputes",
+      "left_column": "pmt_ref",
+      "right_table": "payments",
+      "right_column": "pmt_ref",
+      "left_distinct": 89,
+      "right_distinct": 1200,
+      "overlap_distinct": 89,
+      "overlap_rate_left": 1.0,
+      "overlap_rate_right": 0.07416666666666667,
+      "left_unique": true,
+      "right_unique": true,
+      "inferred_cardinality": "one_to_one",
+      "score": 1.0,
+      "evidence_sql": "WITH l AS ( SELECT DISTINCT \"pmt_ref\" AS k FROM \"disputes\" WHERE \"pmt_ref\" IS NOT NULL ), r AS ( SELECT DISTINCT \"pmt_ref\" AS k FROM \"payments\" WHERE \"pmt_ref\" IS NOT NULL ) SELECT (SELECT COUNT(*) FROM l) AS left_distinct, (SELECT COUNT(*) FROM r) AS right_distinct, (SELECT COUNT(*) FROM l INNER JOIN r USING (k)) AS overlap_distinct"
+    },
+    {
+      "left_table": "accounts",
+      "left_column": "acct_no",
+      "right_table": "payments",
+      "right_column": "payer_acct",
+      "left_distinct": 80,
+      "right_distinct": 80,
+      "overlap_distinct": 80,
+      "overlap_rate_left": 1.0,
+      "overlap_rate_right": 1.0,
+      "left_unique": true,
+      "right_unique": false,
+      "inferred_cardinality": "one_to_many",
+      "score": 0.7,
+      "evidence_sql": "WITH l AS ( SELECT DISTINCT \"acct_no\" AS k FROM \"accounts\" WHERE \"acct_no\" IS NOT NULL ), r AS ( SELECT DISTINCT \"payer_acct\" AS k FROM \"payments\" WHERE \"payer_acct\" IS NOT NULL ) SELECT (SELECT COUNT(*) FROM l) AS left_distinct, (SELECT COUNT(*) FROM r) AS right_distinct, (SELECT COUNT(*) FROM l INNER JOIN r USING (k)) AS overlap_distinct"
+    },
+    {
+      "left_table": "devices",
+      "left_column": "acct_no",
+      "right_table": "payments",
+      "right_column": "payer_acct",
+      "left_distinct": 80,
+      "right_distinct": 80,
+      "overlap_distinct": 80,
+      "overlap_rate_left": 1.0,
+      "overlap_rate_right": 1.0,
+      "left_unique": false,
+      "right_unique": false,
+      "inferred_cardinality": "many_to_many",
+      "score": 0.5,
+      "evidence_sql": "WITH l AS ( SELECT DISTINCT \"acct_no\" AS k FROM \"devices\" WHERE \"acct_no\" IS NOT NULL ), r AS ( SELECT DISTINCT \"payer_acct\" AS k FROM \"payments\" WHERE \"payer_acct\" IS NOT NULL ) SELECT (SELECT COUNT(*) FROM l) AS left_distinct, (SELECT COUNT(*) FROM r) AS right_distinct, (SELECT COUNT(*) FROM l INNER JOIN r USING (k)) AS overlap_distinct"
+    }
+  ]
+}

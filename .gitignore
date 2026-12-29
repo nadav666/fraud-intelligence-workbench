@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# DuckDB warehouses and local run output
+*.duckdb
+*.duckdb.wal
+output/
+runs/
+
+# Large source datasets (keep small samples in git)
+data/external/
+data/generated/
+*.csv.gz
+!data/samples/**
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
