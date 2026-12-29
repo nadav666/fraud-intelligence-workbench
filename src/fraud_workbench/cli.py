@@ -146,6 +146,21 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("--db", default=None)
     audit.add_argument("--schema-map", default=None)
 
+    open_inv = sub.add_parser(
+        "investigate-question",
+        help="Goal-driven open investigation with independent audit and bounded retry",
+    )
+    open_inv.add_argument("--question", required=True)
+    open_inv.add_argument("--db", required=True)
+    open_inv.add_argument("--schema-map", required=True)
+    open_inv.add_argument("--runs-dir", default="runs")
+    open_inv.add_argument("--max-retries", type=int, default=2)
+    open_inv.add_argument(
+        "--scripted",
+        action="store_true",
+        help="Force offline scripted analyst/auditor even if a live provider is configured",
+    )
+
     workflow = sub.add_parser(
         "run-workflow",
         help="Integrity, investigation, rules, independent audit, and bounded retry",
@@ -340,6 +355,32 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         return 0 if report["verdict"] == "PASS" else 2
+
+    if args.command == "investigate-question":
+        from fraud_workbench.investigation_loop import run_open_investigation
+
+        result = run_open_investigation(
+            args.question,
+            args.db,
+            args.schema_map,
+            runs_dir=args.runs_dir,
+            max_retries=args.max_retries,
+            scripted=True if args.scripted else None,
+        )
+        _print(
+            {
+                "run_id": result["run_id"],
+                "run_dir": result["run_dir"],
+                "verdict": result["verdict"],
+                "outcome": result.get("outcome"),
+                "attempts": result["attempts"],
+                "approval_required": True,
+                "scripted": result.get("scripted"),
+                "scripted_label": result.get("scripted_label"),
+                "report": str(Path(result["run_dir"]) / "report.md"),
+            }
+        )
+        return 0 if result["verdict"] == "PASS" else 2
 
     if args.command == "run-workflow":
         result = run_workflow(

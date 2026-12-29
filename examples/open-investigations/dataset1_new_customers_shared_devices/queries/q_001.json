@@ -1,0 +1,54 @@
+{
+  "id": "q_001",
+  "query_id": "q_001",
+  "role": "analyst",
+  "purpose": "monthly fraud rate",
+  "sql": "SELECT CAST(date_trunc('month', ts) AS DATE) AS month,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1",
+  "executed_sql": "SELECT * FROM (SELECT CAST(date_trunc('month', ts) AS DATE) AS month,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "month",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 5,
+  "truncated": false,
+  "rows": [
+    {
+      "month": "2026-06-01",
+      "n": 70451,
+      "fraud_n": 65,
+      "fraud_rate": 0.000922627074136634
+    },
+    {
+      "month": "2026-07-01",
+      "n": 76221,
+      "fraud_n": 62,
+      "fraud_rate": 0.0008134241219611393
+    },
+    {
+      "month": "2026-08-01",
+      "n": 78282,
+      "fraud_n": 76,
+      "fraud_rate": 0.0009708489818860019
+    },
+    {
+      "month": "2026-09-01",
+      "n": 79907,
+      "fraud_n": 133,
+      "fraud_rate": 0.0016644349055777341
+    },
+    {
+      "month": "2026-10-01",
+      "n": 93542,
+      "fraud_n": 641,
+      "fraud_rate": 0.0068525368283765585
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

@@ -1,0 +1,54 @@
+{
+  "id": "q_003",
+  "query_id": "q_003",
+  "role": "analyst",
+  "purpose": "peak payers",
+  "sql": "SELECT payer_acct, COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(gross_amt) AS amount\nFROM payments\nWHERE CAST(booked_at AS DATE) = DATE '2026-07-10'\nGROUP BY 1\nORDER BY fraud_n DESC, n DESC, payer_acct ASC\nLIMIT 5",
+  "executed_sql": "SELECT * FROM (SELECT payer_acct, COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(gross_amt) AS amount\nFROM payments\nWHERE CAST(booked_at AS DATE) = DATE '2026-07-10'\nGROUP BY 1\nORDER BY fraud_n DESC, n DESC, payer_acct ASC\nLIMIT 5) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "payer_acct",
+    "n",
+    "fraud_n",
+    "amount"
+  ],
+  "row_count": 5,
+  "truncated": false,
+  "rows": [
+    {
+      "payer_acct": "ACCT-0000",
+      "n": 18,
+      "fraud_n": 18,
+      "amount": 265910.3
+    },
+    {
+      "payer_acct": "ACCT-0016",
+      "n": 2,
+      "fraud_n": 0,
+      "amount": 21533.019999999997
+    },
+    {
+      "payer_acct": "ACCT-0001",
+      "n": 1,
+      "fraud_n": 0,
+      "amount": 4626.37
+    },
+    {
+      "payer_acct": "ACCT-0002",
+      "n": 1,
+      "fraud_n": 0,
+      "amount": 10754.45
+    },
+    {
+      "payer_acct": "ACCT-0012",
+      "n": 1,
+      "fraud_n": 0,
+      "amount": 13561.59
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

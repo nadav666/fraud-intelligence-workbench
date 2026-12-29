@@ -9,8 +9,10 @@ description: >
 # Fraud investigation
 
 You are helping a Senior Fraud / Risk / Payments analyst triage anomalies.
-Stay schema-agnostic: work only through `schema_map.yaml` and the unified
+Stay schema-agnostic: work through `schema_map.yaml` and the unified
 `fraud_events` view. Never hardcode dataset-specific column names.
+If the analyst asks a specific open question, use the `open-investigation` skill
+instead of this deterministic triage workflow.
 Prefer MCP tools. If you use the CLI, run `uv run --frozen python -m fraud_workbench ...`.
 Do not call bare `python`.
 

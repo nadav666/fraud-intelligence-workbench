@@ -1,16 +1,16 @@
 # Claude Code guide
 
-This is a local, offline-first fraud analytics workbench. Both bundled datasets are synthetic. The verified path is mock / deterministic mode.
+This is a local, offline-first fraud analytics workbench. Both bundled datasets are synthetic. The verified path is mock / deterministic mode plus MCP tool execution. Live Claude Code and live API adapters have not been verified in this environment.
 
 ## Ground rules
 
 - Prefer the `fraud-workbench` MCP tools. If you use the CLI, run `uv run --frozen python -m fraud_workbench ...`.
 - Do not call bare `python`. On this machine that command is the Microsoft Store alias.
-- Stay schema-agnostic. Read `schema_map.yaml` and query `fraud_events`.
-- `run_readonly_sql` is the only ad-hoc SQL tool. Never run write SQL.
-- Never auto-apply a rule. Every proposal stays `needs_review` until a human decides.
-- The writer must never self-approve. Run the auditor in a fresh session or subagent.
-- Do not invent numbers. Every figure in a report must trace to SQL or saved JSON.
+- Stay schema-agnostic. Read `schema_map.yaml`. For open questions, query base tables, related tables, and `fraud_events`.
+- Investigation SQL goes through `run_investigation_sql` so every query is saved with an id. `run_readonly_sql` remains available for one-off checks.
+- Never run write SQL. Never auto-apply a rule. Every proposal stays `needs_review` until a human decides.
+- The writer must never self-approve. Run the auditor in a fresh session or the `investigation-auditor` subagent.
+- Do not invent numbers. Every figure in an open investigation must cite a saved `query_id`.
 
 ## First-time setup
 
@@ -25,6 +25,7 @@ Then start Claude Code in this folder, approve the `fraud-workbench` MCP server,
 
 - `schema-onboarding`
 - `fraud-investigation`
+- `open-investigation`
 - `rule-engineering`
 - `independent-auditor`
 
@@ -35,8 +36,11 @@ The MCP default warehouse is `output/demo/warehouse.duckdb` after the demo.
 1. `List the fraud-workbench MCP tools, then call list_tables and run_readonly_sql with SELECT COUNT(*) AS n FROM fraud_events. Confirm the demo warehouse is reachable.`
 2. `Use the schema-onboarding skill on data/generated/b2b_payments. Do not approve the schema map until I answer the clarifying questions.`
 3. `Use the fraud-investigation skill, then the rule-engineering skill, on output/demo/warehouse.duckdb and output/demo/schema_map.yaml. Do not approve any rule.`
-4. Auditor, separate session: exit this chat, start a new Claude Code session in the same folder, then say: `You are the independent auditor. Do not continue any previous analyst conversation. Use the independent-auditor skill on the latest runs/demo/<run_id> directory.`
-5. Auditor, subagent: `Launch a separate auditor subagent. Give it only the goal, output/demo/schema_map.yaml, output/demo/warehouse.duckdb, and the saved runs/demo/<run_id>/ artifacts. The writer must not audit its own work.`
+4. Open question, analyst session:
+   `Use the open-investigation skill. Question: Why did the fraud rate rise among new customers, and is it related to shared devices? Warehouse: output/dataset1/warehouse.duckdb. Schema map: output/dataset1/schema_map.yaml. Save the plan, run your own read-only SQL, and save findings whose numbers cite query ids. Do not audit your own work.`
+5. Auditor subagent:
+   `Launch the investigation-auditor subagent. Give it only the question, output/dataset1/schema_map.yaml, output/dataset1/warehouse.duckdb, and the saved runs/<run_id>/ artifacts. The writer must not audit its own work.`
+6. Auditor, separate session: exit this chat, start a new Claude Code session in the same folder, then say: `You are the independent auditor. Do not continue any previous analyst conversation. Use the independent-auditor skill on the latest open investigation run.`
 
 ## Dataset 1
 
@@ -44,4 +48,4 @@ Place the full synthetic file at `data/external/transactions.csv.gz`. It stays o
 
 ## What is deterministic
 
-Investigation, rule search, integrity checks, SQL guardrails, and the seven auditor gates are deterministic Python. Optional live LLM adapters can add commentary only. They do not replace those engines, and the live path has not been verified here.
+The original investigation, rule search, integrity checks, SQL guardrails, and seven auditor gates remain deterministic Python. Open investigations add a plan / SQL / findings loop. Offline `investigate-question` uses a scripted analyst and auditor and labels that output `SCRIPTED_OUTPUT`. Optional live adapters can drive the same loop with token, round, and cost caps. The live Claude Code path and live API path have not been verified here.

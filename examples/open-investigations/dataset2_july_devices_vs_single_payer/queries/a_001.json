@@ -1,0 +1,26 @@
+{
+  "id": "a_001",
+  "query_id": "a_001",
+  "role": "auditor",
+  "purpose": "auditor peak payer totals",
+  "sql": "SELECT COUNT(*) AS n, SUM(fraud_case) AS fraud_n FROM payments WHERE payer_acct='ACCT-0000'",
+  "executed_sql": "SELECT * FROM (SELECT COUNT(*) AS n, SUM(fraud_case) AS fraud_n FROM payments WHERE payer_acct='ACCT-0000') AS _readonly_q LIMIT 1000",
+  "columns": [
+    "n",
+    "fraud_n"
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "rows": [
+    {
+      "n": 36,
+      "fraud_n": 19
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

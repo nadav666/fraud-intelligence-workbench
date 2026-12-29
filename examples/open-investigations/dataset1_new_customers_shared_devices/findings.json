@@ -1,0 +1,252 @@
+{
+  "outcome": "premise_false",
+  "summary": "The fraud rate did rise, from 0.000922627 in June to 0.00685254 in October, but the rise is not among new cards. In October, new cards in their first 7 days had fraud_n 3 of n 4644, while established cards had fraud_n 638 of n 88898. The warehouse has no device identifier, so a shared-device explanation cannot be tested. October fraud is concentrated in electronics: fraud_n 564 of n 11143.",
+  "claims": [
+    {
+      "id": "c_monthly",
+      "text": "Monthly fraud rate rose sharply in October.",
+      "sample_size": 93542,
+      "denominator": 93542,
+      "numbers": [
+        {
+          "value": 0.000922627074136634,
+          "query_id": "q_001",
+          "column": "fraud_rate",
+          "row": 0
+        },
+        {
+          "value": 70451,
+          "query_id": "q_001",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 0.0068525368283765585,
+          "query_id": "q_001",
+          "column": "fraud_rate",
+          "row": 4
+        },
+        {
+          "value": 93542,
+          "query_id": "q_001",
+          "column": "n",
+          "row": 4
+        },
+        {
+          "value": 641,
+          "query_id": "q_001",
+          "column": "fraud_n",
+          "row": 4
+        }
+      ]
+    },
+    {
+      "id": "c_new_cards",
+      "text": "October fraud is not concentrated in newly seen cards.",
+      "sample_size": 4644,
+      "denominator": 4644,
+      "numbers": [
+        {
+          "value": 4644,
+          "query_id": "q_002",
+          "column": "n",
+          "row": 9
+        },
+        {
+          "value": 3,
+          "query_id": "q_002",
+          "column": "fraud_n",
+          "row": 9
+        },
+        {
+          "value": 0.0006459948320413437,
+          "query_id": "q_002",
+          "column": "fraud_rate",
+          "row": 9
+        },
+        {
+          "value": 88898,
+          "query_id": "q_002",
+          "column": "n",
+          "row": 8
+        },
+        {
+          "value": 638,
+          "query_id": "q_002",
+          "column": "fraud_n",
+          "row": 8
+        },
+        {
+          "value": 0.007176764381650881,
+          "query_id": "q_002",
+          "column": "fraud_rate",
+          "row": 8
+        }
+      ]
+    },
+    {
+      "id": "c_devices",
+      "text": "No device identifier is present. Device age is only a weak proxy: new devices have a higher overall fraud rate, but most October fraud is on older devices.",
+      "sample_size": 3751,
+      "denominator": 3751,
+      "numbers": [
+        {
+          "value": 3,
+          "query_id": "q_003",
+          "column": "device_types",
+          "row": 0
+        },
+        {
+          "value": 3751,
+          "query_id": "q_004",
+          "column": "n",
+          "row": 2
+        },
+        {
+          "value": 53,
+          "query_id": "q_004",
+          "column": "fraud_n",
+          "row": 2
+        },
+        {
+          "value": 0.014129565449213543,
+          "query_id": "q_004",
+          "column": "fraud_rate",
+          "row": 2
+        },
+        {
+          "value": 1050,
+          "query_id": "q_007",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 51,
+          "query_id": "q_007",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 590,
+          "query_id": "q_007",
+          "column": "fraud_n",
+          "row": 1
+        }
+      ]
+    },
+    {
+      "id": "c_electronics",
+      "text": "October fraud is concentrated in electronics.",
+      "sample_size": 11143,
+      "denominator": 11143,
+      "numbers": [
+        {
+          "value": 11143,
+          "query_id": "q_005",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 564,
+          "query_id": "q_005",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 0.05061473570851656,
+          "query_id": "q_005",
+          "column": "fraud_rate",
+          "row": 0
+        }
+      ]
+    },
+    {
+      "id": "c_ip_proxy",
+      "text": "Shared-IP buckets do not show a higher fraud rate for IPs used by 4 or more cards.",
+      "sample_size": 115560,
+      "denominator": 115560,
+      "numbers": [
+        {
+          "value": 115560,
+          "query_id": "q_006",
+          "column": "n",
+          "row": 1
+        },
+        {
+          "value": 235,
+          "query_id": "q_006",
+          "column": "fraud_n",
+          "row": 1
+        },
+        {
+          "value": 0.002033575631706473,
+          "query_id": "q_006",
+          "column": "fraud_rate",
+          "row": 1
+        },
+        {
+          "value": 97406,
+          "query_id": "q_006",
+          "column": "n",
+          "row": 2
+        },
+        {
+          "value": 0.002320185614849188,
+          "query_id": "q_006",
+          "column": "fraud_rate",
+          "row": 2
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h1",
+      "status": "rejected",
+      "statement": "The rise is concentrated among new cards.",
+      "evidence_query_ids": [
+        "q_001",
+        "q_002"
+      ]
+    },
+    {
+      "id": "h2",
+      "status": "inconclusive",
+      "statement": "Shared devices explain the rise.",
+      "evidence_query_ids": [
+        "q_003",
+        "q_006"
+      ]
+    },
+    {
+      "id": "h3",
+      "status": "supported",
+      "statement": "October electronics concentration explains the rise.",
+      "evidence_query_ids": [
+        "q_005"
+      ]
+    }
+  ],
+  "alternative_explanations": [
+    "October electronics concentration is a stronger explanation than new-card mix.",
+    "New devices under 7 days have a higher rate, but they account for 51 of 641 October fraud cases.",
+    "The trailing week is incomplete because 2026-10-31 is not Sunday; October itself ends on a complete day."
+  ],
+  "limitations": [
+    "There is no customer identifier separate from the card PAN, so new customer is approximated by first-seen card date.",
+    "There is no device fingerprint, so shared-device concentration cannot be answered.",
+    "IP sharing is only a network proxy, not a device graph."
+  ],
+  "proposed_rule": {
+    "conditions": [
+      {
+        "column": "merchant_category",
+        "op": "eq",
+        "value": "electronics"
+      }
+    ],
+    "status": "needs_review"
+  },
+  "approval_required": true,
+  "saved_at": "2026-12-29T10:56:10Z"
+}

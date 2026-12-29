@@ -1,0 +1,50 @@
+{
+  "id": "q_002",
+  "query_id": "q_002",
+  "role": "analyst",
+  "purpose": "device buckets",
+  "sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT CASE WHEN d.n_dev=1 THEN '1_device' WHEN d.n_dev=2 THEN '2_devices' ELSE '3plus_devices' END AS device_bucket,\n       COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n, SUM(p.fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nGROUP BY 1 ORDER BY 1",
+  "executed_sql": "SELECT * FROM (WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT CASE WHEN d.n_dev=1 THEN '1_device' WHEN d.n_dev=2 THEN '2_devices' ELSE '3plus_devices' END AS device_bucket,\n       COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n, SUM(p.fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nGROUP BY 1 ORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "device_bucket",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 3,
+  "truncated": false,
+  "rows": [
+    {
+      "device_bucket": "1_device",
+      "n": 354,
+      "fraud_n": 27,
+      "fraud_rate": 0.07627118644067797
+    },
+    {
+      "device_bucket": "2_devices",
+      "n": 293,
+      "fraud_n": 7,
+      "fraud_rate": 0.023890784982935155
+    },
+    {
+      "device_bucket": "3plus_devices",
+      "n": 553,
+      "fraud_n": 17,
+      "fraud_rate": 0.03074141048824593
+    }
+  ],
+  "fanout": {
+    "checked": true,
+    "fanout": false,
+    "join_rows": 1200,
+    "grain_table": "payments",
+    "grain_rows": 1200,
+    "tables": [
+      "devices",
+      "payments"
+    ],
+    "from_clause": "FROM payments p JOIN d ON p.payer_acct=d.acct_no",
+    "count_sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1) SELECT COUNT(*) AS n FROM (SELECT 1 AS _fanout_probe FROM payments p JOIN d ON p.payer_acct=d.acct_no) AS _fanout_q"
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "q_005",
+  "query_id": "q_005",
+  "role": "analyst",
+  "purpose": "October fraud by merchant category",
+  "sql": "SELECT merchant_category,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY fraud_n DESC",
+  "executed_sql": "SELECT * FROM (SELECT merchant_category,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY fraud_n DESC) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "merchant_category",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 10,
+  "truncated": false,
+  "rows": [
+    {
+      "merchant_category": "electronics",
+      "n": 11143,
+      "fraud_n": 564,
+      "fraud_rate": 0.05061473570851656
+    },
+    {
+      "merchant_category": "digital_goods",
+      "n": 6393,
+      "fraud_n": 33,
+      "fraud_rate": 0.005161895823557016
+    },
+    {
+      "merchant_category": "gift_cards",
+      "n": 4822,
+      "fraud_n": 20,
+      "fraud_rate": 0.00414765657403567
+    },
+    {
+      "merchant_category": "food_delivery",
+      "n": 12758,
+      "fraud_n": 5,
+      "fraud_rate": 0.00039191095783038096
+    },
+    {
+      "merchant_category": "gaming",
+      "n": 5599,
+      "fraud_n": 5,
+      "fraud_rate": 0.000893016610108948
+    },
+    {
+      "merchant_category": "travel",
+      "n": 8709,
+      "fraud_n": 4,
+      "fraud_rate": 0.00045929498220231943
+    },
+    {
+      "merchant_category": "grocery",
+      "n": 10491,
+      "fraud_n": 4,
+      "fraud_rate": 0.0003812791916881136
+    },
+    {
+      "merchant_category": "fashion",
+      "n": 12983,
+      "fraud_n": 2,
+      "fraud_rate": 0.00015404760070861895
+    },
+    {
+      "merchant_category": "subscriptions",
+      "n": 6468,
+      "fraud_n": 2,
+      "fraud_rate": 0.00030921459492888067
+    },
+    {
+      "merchant_category": "marketplace",
+      "n": 14176,
+      "fraud_n": 2,
+      "fraud_rate": 0.00014108352144469525
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

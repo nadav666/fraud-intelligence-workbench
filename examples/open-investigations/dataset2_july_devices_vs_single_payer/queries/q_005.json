@@ -1,0 +1,28 @@
+{
+  "id": "q_005",
+  "query_id": "q_005",
+  "role": "analyst",
+  "purpose": "trailing day",
+  "sql": "SELECT CAST(booked_at AS DATE) AS day, COUNT(*) AS n, MAX(booked_at) AS max_ts\nFROM payments GROUP BY 1 ORDER BY 1 DESC LIMIT 1",
+  "executed_sql": "SELECT * FROM (SELECT CAST(booked_at AS DATE) AS day, COUNT(*) AS n, MAX(booked_at) AS max_ts\nFROM payments GROUP BY 1 ORDER BY 1 DESC LIMIT 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "day",
+    "n",
+    "max_ts"
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "rows": [
+    {
+      "day": "2026-07-15",
+      "n": 40,
+      "max_ts": "2026-07-15T09:18:00"
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

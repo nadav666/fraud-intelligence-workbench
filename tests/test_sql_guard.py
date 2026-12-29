@@ -24,6 +24,7 @@ def con(tmp_path: Path) -> duckdb.DuckDBPyConnection:
         "SUMMARIZE payments",
         "SHOW TABLES",
         "select id from payments where amount > 1",
+        'SELECT COUNT(*) AS n FROM "payments"',
     ],
 )
 def test_allows_readonly(sql: str) -> None:
@@ -67,3 +68,13 @@ def test_execute_rejects_write(con: duckdb.DuckDBPyConnection) -> None:
         execute_readonly(con, "DELETE FROM payments")
     n = con.execute("SELECT COUNT(*) FROM payments").fetchone()[0]
     assert n == 2
+
+
+def test_string_filters_are_preserved(con: duckdb.DuckDBPyConnection) -> None:
+    con.execute("CREATE TABLE labeled AS SELECT 1 AS id, 'rejected' AS status UNION ALL SELECT 2, 'released'")
+    result = execute_readonly(
+        con, "SELECT COUNT(*) AS n FROM labeled WHERE status = 'rejected'"
+    )
+    assert result.rows[0]["n"] == 1
+    quoted = execute_readonly(con, 'SELECT COUNT(*) AS n FROM "labeled"')
+    assert quoted.rows[0]["n"] == 2

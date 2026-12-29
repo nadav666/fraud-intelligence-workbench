@@ -1,0 +1,23 @@
+{
+  "run_id": "openinv_20261229T105704Z_15cea0f3",
+  "kind": "open_investigation",
+  "dataset_name": "b2b_payments",
+  "schema_map_path": "/workspace/output/dataset2/schema_map.yaml",
+  "schema_map_hash": "5f5661e976983453d6c4ede11f593da5608b90be58367a378229e4e14212eab0",
+  "timestamp": "2026-12-29T10:57:04Z",
+  "db_path": "/workspace/output/dataset2/warehouse.duckdb",
+  "goal": "Was the July fraud increase caused by accounts with many devices, or is it a single-payer spike?",
+  "question": "Was the July fraud increase caused by accounts with many devices, or is it a single-payer spike?",
+  "mode": "mcp",
+  "scripted": false,
+  "provider": "mcp",
+  "parameters": {
+    "sql_row_limit": 1000,
+    "sql_timeout_seconds": 15.0,
+    "preview_rows": 12
+  },
+  "query_count": 6,
+  "status": "findings_saved",
+  "approval_required": true,
+  "outcome": "answered"
+}

@@ -1,0 +1,152 @@
+{
+  "verdict": "PASS",
+  "run_id": "openinv_20261229T105704Z_15cea0f3",
+  "run_dir": "/workspace/runs/examples/openinv_20261229T105704Z_15cea0f3",
+  "goal": "Was the July fraud increase caused by accounts with many devices, or is it a single-payer spike?",
+  "dataset_name": "b2b_payments",
+  "schema_map_path": "/workspace/output/dataset2/schema_map.yaml",
+  "schema_map_hash": "5f5661e976983453d6c4ede11f593da5608b90be58367a378229e4e14212eab0",
+  "db_path": "/workspace/output/dataset2/warehouse.duckdb",
+  "audited_at": "2026-12-29T10:57:05Z",
+  "isolated_context": true,
+  "loaded_files": [
+    "metadata.json",
+    "findings.json",
+    "queries.json",
+    "executive_report.md",
+    "integrity_report.json",
+    "plan.json",
+    "question.txt",
+    "rule_simulation.json"
+  ],
+  "ignored_writer_files": [
+    "analyst_notes.md",
+    "conversation.json",
+    "messages.json",
+    "scratchpad.md",
+    "transcript.md"
+  ],
+  "gates": [
+    {
+      "gate": "data_integrity",
+      "status": "PASS",
+      "summary": "Integrity gate ran independently; WARNs are surfaced.",
+      "failed_assertions": [],
+      "details": {
+        "live_overall_status": "WARN"
+      }
+    },
+    {
+      "gate": "sql_validation",
+      "status": "PASS",
+      "summary": "Independent SQL re-execution matched recorded investigation queries.",
+      "failed_assertions": [],
+      "details": {
+        "base_rows": 1200,
+        "view_rows": 1200,
+        "queries_reexecuted": 6
+      }
+    },
+    {
+      "gate": "reproducibility",
+      "status": "PASS",
+      "summary": "Investigation metadata, plan, and query list are complete.",
+      "failed_assertions": [],
+      "details": {
+        "schema_map_hash": "5f5661e976983453d6c4ede11f593da5608b90be58367a378229e4e14212eab0",
+        "query_count": 15
+      }
+    },
+    {
+      "gate": "evidence_traceability",
+      "status": "PASS",
+      "summary": "Every finding number traces to a saved query result.",
+      "failed_assertions": [],
+      "details": {
+        "untraceable_numbers": [],
+        "claim_errors": []
+      }
+    },
+    {
+      "gate": "fraud_logic",
+      "status": "PASS",
+      "summary": "Investigation outcomes, denominators, sample sizes, and any rule metrics check out.",
+      "failed_assertions": [],
+      "details": {
+        "outcome": "answered",
+        "rule_proposed": true
+      }
+    },
+    {
+      "gate": "adversarial_review",
+      "status": "PASS",
+      "summary": "Adversarial review recorded alternative explanations and leakage caveats.",
+      "failed_assertions": [],
+      "details": {
+        "challenge_ids": [
+          "partial_period_distortion"
+        ]
+      }
+    },
+    {
+      "gate": "human_approval",
+      "status": "PASS",
+      "summary": "Findings remain unapproved and the report ends with a human-approval checklist.",
+      "failed_assertions": [],
+      "details": {}
+    }
+  ],
+  "failed_assertions": [],
+  "adversarial_challenges": [
+    {
+      "id": "partial_period_distortion",
+      "severity": "review",
+      "summary": "Partial trailing periods can distort rates. Confirm they were flagged.",
+      "evidence": [
+        "trailing day 2026-07-15 ends at 2026-07-15T09:18:00 (before 23:00)",
+        "trailing week is incomplete: last date 2026-07-15 is not Sunday",
+        "trailing month is incomplete: last date 2026-07-15 is not month-end"
+      ]
+    }
+  ],
+  "fix_instructions": [],
+  "auditor_commentary": {
+    "provider": "scripted",
+    "model": "scripted-auditor",
+    "text": "SCRIPTED_OUTPUT: offline mock auditor reviewed saved queries and findings. Deterministic verdict before commentary: PASS. Checked for alternative explanations: partial_period_distortion",
+    "scripted": true,
+    "isolated_context": true
+  },
+  "kind": "open_investigation",
+  "scripted": false,
+  "integrity": {
+    "overall_status": "WARN",
+    "checks": [
+      {
+        "name": "row_counts_and_schema_conformance",
+        "status": "PASS",
+        "summary": "Base table payments has 1200 rows; schema columns resolved."
+      },
+      {
+        "name": "primary_key_uniqueness",
+        "status": "PASS",
+        "summary": "payments.pmt_ref is unique across 1200 rows."
+      },
+      {
+        "name": "null_rates_critical_fields",
+        "status": "PASS",
+        "summary": "NULL rates on mapped fields are within tolerance."
+      },
+      {
+        "name": "timestamp_range_and_partial_period",
+        "status": "WARN",
+        "summary": "Partial trailing period detected: trailing day 2026-07-15 ends at 2026-07-15T09:18:00 (before 23:00); trailing week is incomplete: last date 2026-07-15 is not Sunday; trailing month is incomplete: last date 2026-07-15 is not month-end"
+      },
+      {
+        "name": "join_reconciliation_fanout",
+        "status": "PASS",
+        "summary": "Joined view preserves base grain: 1200 rows and amount 10841393.169999998 match payments."
+      }
+    ]
+  }
+}

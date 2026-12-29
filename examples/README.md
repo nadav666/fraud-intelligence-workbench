@@ -18,3 +18,11 @@ uv run --frozen python -m fraud_workbench integrity --db output/dataset2/warehou
 ```
 
 The one-command offline demo is `.\scripts\demo.ps1`.
+
+Open investigation, scripted offline loop:
+
+```powershell
+uv run --frozen python -m fraud_workbench investigate-question --question "What is the overall fraud rate?" --db output/demo/warehouse.duckdb --schema-map output/demo/schema_map.yaml --scripted
+```
+
+Saved MCP analyst walkthroughs, labeled as such, live in `examples/open-investigations/`.

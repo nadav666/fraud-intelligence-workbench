@@ -1,0 +1,30 @@
+{
+  "id": "q_003",
+  "query_id": "q_003",
+  "role": "analyst",
+  "purpose": "device identifier availability",
+  "sql": "SELECT COUNT(*) AS n,\n       COUNT(DISTINCT pan) AS cards,\n       COUNT(DISTINCT ip) AS ips,\n       COUNT(DISTINCT device_type) AS device_types\nFROM transactions",
+  "executed_sql": "SELECT * FROM (SELECT COUNT(*) AS n,\n       COUNT(DISTINCT pan) AS cards,\n       COUNT(DISTINCT ip) AS ips,\n       COUNT(DISTINCT device_type) AS device_types\nFROM transactions) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "n",
+    "cards",
+    "ips",
+    "device_types"
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "rows": [
+    {
+      "n": 398403,
+      "cards": 17826,
+      "ips": 12994,
+      "device_types": 3
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

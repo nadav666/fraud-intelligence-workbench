@@ -1,0 +1,36 @@
+{
+  "id": "q_007",
+  "query_id": "q_007",
+  "role": "analyst",
+  "purpose": "October new device share of fraud",
+  "sql": "SELECT CASE WHEN device_age_days < 7 THEN 'new_device_lt_7d' ELSE 'older_device' END AS bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY 1",
+  "executed_sql": "SELECT * FROM (SELECT CASE WHEN device_age_days < 7 THEN 'new_device_lt_7d' ELSE 'older_device' END AS bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "bucket",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 2,
+  "truncated": false,
+  "rows": [
+    {
+      "bucket": "new_device_lt_7d",
+      "n": 1050,
+      "fraud_n": 51,
+      "fraud_rate": 0.04857142857142857
+    },
+    {
+      "bucket": "older_device",
+      "n": 92492,
+      "fraud_n": 590,
+      "fraud_rate": 0.006378930069627644
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

@@ -36,6 +36,10 @@ def test_mcp_tools_registered() -> None:
         "record_decision",
         "audit_run",
         "run_audited_workflow",
+        "start_open_investigation",
+        "run_investigation_sql",
+        "audit_open_investigation",
+        "run_open_investigation_loop",
     } <= names
 
 
