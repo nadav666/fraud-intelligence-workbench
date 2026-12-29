@@ -375,6 +375,8 @@ def gate_fraud_logic(ctx: dict[str, Any], con) -> GateResult:
         maturity = sim.get("label_maturity") or {}
         if maturity.get("immature_days") and "matur" not in report_l:
             failed.append("likely immature label periods are not discussed in the report")
+        if maturity.get("maturity_status") == "unknown" and "unknown" not in report_l:
+            failed.append("unknown label maturity is not stated in the report")
         if sim.get("mature_holdout") and "mature-only" not in report_l and "mature only" not in report_l:
             failed.append("mature-only rule metrics are not shown beside the raw reported metrics")
         overlap = sim.get("holdout_discovery_overlap") or {}

@@ -30,9 +30,11 @@ Do not call bare `python`.
 - Findings schema: `outcome`, `summary`, `claims[{id,text,sample_size,denominator,numbers[{value,query_id,column,row}]}]`,
   `hypotheses[{id,status,statement,evidence_query_ids}]`, string lists
   `alternative_explanations` and `limitations`. Invalid shapes are rejected immediately.
-- Treat recent labels as possibly immature. Keep raw reported metrics visible.
-  Use mature-only rule metrics when the simulation returns them. Do not invent
-  maturity-adjusted precision.
+- Treat label maturity as an explicit assumption. Keep raw reported metrics visible.
+  If maturity is unknown, say it is unknown. Do not label the remainder mature.
+  Use mature-only rule metrics only when the simulation returns them. Do not invent
+  maturity-adjusted precision. A per-investigation override is
+  `--maturity-window-days` or `--maturity-status`.
 - If a rule holdout overlaps the period used to discover it, say so in the findings.
 - Valid outcomes: `answered`, `cannot_answer`, `premise_false`.
 - A proposed rule stays `needs_review`. Use `simulate_investigation_rule`.

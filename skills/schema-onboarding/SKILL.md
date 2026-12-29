@@ -40,9 +40,11 @@ Do not call bare `python`. Never invent column meanings. Never run write SQL.
    - Candidate joins: keys, overlap, inferred cardinality.
 
 4. **Ask the clarifying questions**
-   - Show every question in `questions.md` (usually 3–5).
-   - Typical topics: which fraud label, which entity grain, join cardinality / fan-out, timestamp units, amount currency.
+   - Show every question in `questions.md`.
+   - Typical topics: which fraud label, which entity grain, join cardinality / fan-out, timestamp units, amount currency, and label maturity.
+   - Ask how many days labels may still be incomplete. `unknown` is a valid answer. Do not treat the rest of the extract as mature when the answer is unknown.
    - Wait for human sign-off. Record answers in the YAML `questions[].answer` fields and set `approved: true`.
+   - Existing approved schema maps without `label_maturity` still work. Re-onboarding is optional; add the answer or pass a per-investigation override.
 
 5. **Save the approved map and create the view**
    - MCP: `onboard_dataset` again with `schema_map_path` pointing at the approved file, or CLI:

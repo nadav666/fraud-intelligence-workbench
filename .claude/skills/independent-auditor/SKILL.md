@@ -46,6 +46,8 @@ Do not call bare `python`.
    denominators, small samples, partial periods, leakage, and the same-volume
    score baseline when `score` is mapped. No holdout-failed rule may be promoted.
    `cannot_answer` and `premise_false` are valid investigation outcomes.
+   If label maturity is unknown, the report must say so. Days outside a detected
+   or confirmed window are not certified mature.
 6. **Adversarial review** — probe concentration vs broad volume growth,
    partial-period distortion, target/decision leakage, and alternative explanations.
 7. **Human approval** — every proposal remains `needs_review` and the final

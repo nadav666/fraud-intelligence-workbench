@@ -303,7 +303,8 @@ def _analyst_prompt(question: str, schema: dict[str, Any], state: dict[str, Any]
         "hypotheses, alternative_explanations, limitations, optional proposed_rule.\n"
         "Every number must cite a saved query_id.\n"
         "Plan items may be strings or objects. Findings claims and hypotheses must be objects.\n"
-        "Keep raw rule metrics and mature-only metrics. Do not invent maturity-adjusted precision.\n"
+        "Keep raw rule metrics. If maturity is unknown, say it is unknown and do not call the remainder mature. "
+        "Use mature-only metrics only when the simulation returns them. Do not invent maturity-adjusted precision.\n"
         "If holdout overlaps the discovery period, say so.\n"
         f"Question: {question}\n"
         f"Schema: {json.dumps(schema, default=str)[:3500]}\n"
@@ -428,6 +429,8 @@ def run_open_investigation(
     max_retries: int = 2,
     scripted: bool | None = None,
     inject_fabricated_number: bool = False,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     analyst = get_analyst_adapter()
     use_scripted = analyst.provider == "mock" if scripted is None else scripted
@@ -438,6 +441,8 @@ def run_open_investigation(
         runs_dir=runs_dir,
         mode="scripted" if use_scripted else "live",
         scripted=use_scripted,
+        maturity_window_days=maturity_window_days,
+        maturity_status=maturity_status,
     )
     run_id = started["run_id"]
     run_dir = Path(started["run_dir"])

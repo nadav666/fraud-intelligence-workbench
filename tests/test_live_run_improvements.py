@@ -113,8 +113,9 @@ def test_maturity_heuristic_and_mature_rule_metrics(tmp_path: Path) -> None:
         assessment = assess_label_maturity(con, schema)
     finally:
         con.close()
-    assert assessment["method"] in {"heuristic_label_collapse", "configured_window"}
     assert assessment["immature_days"]
+    assert assessment["maturity_status"] == "signal_detected"
+    assert assessment["remainder_certified_mature"] is False
     assert any("No maturity-adjusted precision" in item for item in assessment["assumptions"])
 
     sim = simulate_rule_dataset(
@@ -125,6 +126,38 @@ def test_maturity_heuristic_and_mature_rule_metrics(tmp_path: Path) -> None:
     assert "precision" in sim["holdout"]
     assert "precision" in sim["mature_holdout"]
     assert sim["maturity_adjusted"] is None
+
+
+def test_unknown_maturity_does_not_certify_remainder(tmp_path: Path) -> None:
+    rows = stable_days(datetime(2026, 2, 1), 40, per_day=20, fraud_every=5)
+    db, schema_path = build_synthetic_warehouse(tmp_path, rows)
+    schema = load_schema_map(schema_path)
+    con = connect(db)
+    try:
+        assessment = assess_label_maturity(con, schema)
+    finally:
+        con.close()
+    assert assessment["maturity_status"] == "unknown"
+    assert assessment["immature_days"] == []
+    assert assessment["remainder_certified_mature"] is False
+    sim = simulate_rule_dataset(db, schema_path, [{"column": "channel", "op": "eq", "value": "web"}])
+    assert sim["mature_holdout"] is None
+    assert sim["label_maturity"]["maturity_status"] == "unknown"
+
+
+def test_confirmed_window_and_legacy_schema_map(tmp_path: Path) -> None:
+    rows = stable_days(datetime(2026, 2, 1), 40, per_day=20, fraud_every=5)
+    db, schema_path = build_synthetic_warehouse(tmp_path, rows)
+    schema = load_schema_map(schema_path)
+    assert schema.label_maturity.status == "unknown"
+    con = connect(db)
+    try:
+        assessment = assess_label_maturity(con, schema, window_days=10, status="window")
+    finally:
+        con.close()
+    assert assessment["maturity_status"] == "assumed_window"
+    assert len(assessment["immature_days"]) == 10
+    assert assessment["remainder_certified_mature"] is False
 
 
 def test_audit_history_live_commentary_and_serious_objection(tmp_path: Path) -> None:

@@ -520,6 +520,8 @@ def simulate_rule(
     conditions: list[dict[str, Any]],
     *,
     costs: RuleCostConfig | None = None,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     costs = costs or RuleCostConfig()
     create_unified_view(con, schema)
@@ -558,30 +560,39 @@ def simulate_rule(
     full = evaluate_rule(
         con, schema, evidence, conditions, start=None, end=None, costs=costs, label="simulate_full"
     )
-    maturity = assess_label_maturity(con, schema)
+    maturity = assess_label_maturity(
+        con,
+        schema,
+        window_days=maturity_window_days,
+        status=maturity_status,
+    )
     immature = list(maturity.get("immature_days") or [])
-    mature_train = evaluate_rule(
-        con,
-        schema,
-        evidence,
-        conditions,
-        start=train_start,
-        end=train_end,
-        costs=costs,
-        label="simulate_train_mature",
-        exclude_dates=immature,
-    )
-    mature_holdout = evaluate_rule(
-        con,
-        schema,
-        evidence,
-        conditions,
-        start=holdout_start,
-        end=holdout_end,
-        costs=costs,
-        label="simulate_holdout_mature",
-        exclude_dates=immature,
-    )
+    mature_available = bool(maturity.get("mature_metrics_available"))
+    mature_train = None
+    mature_holdout = None
+    if mature_available:
+        mature_train = evaluate_rule(
+            con,
+            schema,
+            evidence,
+            conditions,
+            start=train_start,
+            end=train_end,
+            costs=costs,
+            label="simulate_train_mature",
+            exclude_dates=immature,
+        )
+        mature_holdout = evaluate_rule(
+            con,
+            schema,
+            evidence,
+            conditions,
+            start=holdout_start,
+            end=holdout_end,
+            costs=costs,
+            label="simulate_holdout_mature",
+            exclude_dates=immature,
+        )
     return {
         "conditions": conditions,
         "predicate_sql": rule_predicate(conditions),
@@ -602,12 +613,17 @@ def simulate_rule(
             k: maturity.get(k)
             for k in (
                 "method",
+                "maturity_status",
+                "maturity_config",
                 "maturity_window_days",
                 "immature_days",
+                "mature_metrics_available",
+                "remainder_certified_mature",
                 "assumptions",
+                "signals",
+                "elevated_segments",
+                "excess_volume_estimates",
                 "label_rate_collapse",
-                "baseline_fraud_rate",
-                "recent_fraud_rate",
                 "report_timestamp",
                 "lag_p90_days",
                 "mature_through",
@@ -616,8 +632,9 @@ def simulate_rule(
         },
         "maturity_adjusted": None,
         "maturity_adjusted_note": (
-            "No maturity-adjusted precision is estimated. Raw reported metrics and "
-            "mature-only metrics are both shown."
+            "No maturity-adjusted precision is estimated. Raw reported metrics stay visible. "
+            "Mature-only metrics are shown only when a confirmed window or a lag signal exists. "
+            "Days outside that window are not certified mature unless labels were confirmed complete."
         ),
         "score_baseline_train": _score_baseline(
             con,

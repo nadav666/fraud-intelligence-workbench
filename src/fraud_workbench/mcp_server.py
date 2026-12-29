@@ -263,6 +263,8 @@ def simulate_rule_tool(
     conditions_json: str,
     fp_cost: float = 5.0,
     loss_rate: float = 1.0,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     conditions = json.loads(conditions_json)
     result = simulate_rule_dataset(
@@ -270,6 +272,8 @@ def simulate_rule_tool(
         schema_map_path,
         conditions,
         costs=RuleCostConfig(fp_cost=fp_cost, loss_rate=loss_rate),
+        maturity_window_days=maturity_window_days,
+        maturity_status=maturity_status,
     )
     return _json(result)
 
@@ -396,11 +400,21 @@ def start_open_investigation_tool(
     db_path: str,
     schema_map_path: str,
     runs_dir: str = "runs",
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     from fraud_workbench.open_investigation import start_investigation
 
     return _compact(
-        start_investigation(question, db_path, schema_map_path, runs_dir=runs_dir, mode="mcp")
+        start_investigation(
+            question,
+            db_path,
+            schema_map_path,
+            runs_dir=runs_dir,
+            mode="mcp",
+            maturity_window_days=maturity_window_days,
+            maturity_status=maturity_status,
+        )
     )
 
 
@@ -535,12 +549,20 @@ def simulate_investigation_rule_tool(
     run_id: str,
     conditions_json: str,
     runs_dir: str = "runs",
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     from fraud_workbench.open_investigation import simulate_investigation_rule
 
     try:
         return _compact(
-            simulate_investigation_rule(run_id, conditions_json, runs_dir=runs_dir)
+            simulate_investigation_rule(
+                run_id,
+                conditions_json,
+                runs_dir=runs_dir,
+                maturity_window_days=maturity_window_days,
+                maturity_status=maturity_status,
+            )
         )
     except Exception as exc:  # noqa: BLE001
         return _compact({"ok": False, "error": str(exc)})

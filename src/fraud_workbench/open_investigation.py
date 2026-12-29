@@ -165,6 +165,8 @@ def start_investigation(
     runs_dir: str | Path = "runs",
     mode: str = "mcp",
     scripted: bool = False,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     question = (question or "").strip()
     if not question:
@@ -206,6 +208,8 @@ def start_investigation(
             "sql_row_limit": WorkbenchConfig.from_env().sql_row_limit,
             "sql_timeout_seconds": WorkbenchConfig.from_env().sql_timeout_seconds,
             "preview_rows": PREVIEW_ROWS,
+            "maturity_window_days": maturity_window_days,
+            "maturity_status": maturity_status,
         },
         "query_count": 0,
         "status": "started",
@@ -704,15 +708,22 @@ def simulate_investigation_rule(
     *,
     runs_dir: str | Path = "runs",
     costs: RuleCostConfig | None = None,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     run_dir = run_dir_for(run_id, runs_dir)
     meta = load_metadata(run_dir)
+    params = meta.get("parameters") or {}
     parsed = json.loads(conditions) if isinstance(conditions, str) else list(conditions)
     result = simulate_rule_dataset(
         meta["db_path"],
         meta["schema_map_path"],
         parsed,
         costs=costs,
+        maturity_window_days=maturity_window_days
+        if maturity_window_days is not None
+        else params.get("maturity_window_days"),
+        maturity_status=maturity_status or params.get("maturity_status"),
     )
     result["holdout_discovery_overlap"] = _holdout_discovery_overlap(run_dir, result.get("windows") or {})
     write_json(run_dir / "label_maturity.json", result.get("label_maturity") or {})
@@ -926,9 +937,14 @@ def build_investigation_report(
         maturity = (rule_simulation or {}).get("result", {}).get("label_maturity") or (rule_simulation or {}).get("label_maturity") or {}
         if maturity:
             lines.append(
-                f"- Label maturity method: `{maturity.get('method')}`. "
-                f"Immature days: {', '.join(maturity.get('immature_days') or []) or 'none'}."
+                f"- Label maturity status: `{maturity.get('maturity_status') or 'unknown'}`. "
+                f"Method: `{maturity.get('method')}`. "
+                f"Likely immature days: {', '.join(maturity.get('immature_days') or []) or 'none'}."
             )
+            if not maturity.get("remainder_certified_mature"):
+                lines.append(
+                    "- Days outside the likely immature window are not certified mature."
+                )
             for assumption in maturity.get("assumptions") or []:
                 lines.append(f"- Maturity assumption: {assumption}")
             mature_holdout = (rule_simulation.get("result") or {}).get("mature_holdout") or {}
@@ -939,6 +955,14 @@ def build_investigation_report(
                     f"flagged {_fmt(mature_holdout.get('flagged'))}, "
                     f"FP {_fmt(mature_holdout.get('fp'))}, FN {_fmt(mature_holdout.get('fn'))}. "
                     "Raw reported holdout metrics above are unchanged."
+                )
+            for estimate in maturity.get("excess_volume_estimates") or []:
+                lines.append(
+                    f"- Assumption-labeled excess-volume estimate for "
+                    f"{estimate.get('column')}={estimate.get('segment')}: "
+                    f"excess volume {_fmt(estimate.get('excess_volume'))}, "
+                    f"assumption likely fraud {_fmt(estimate.get('assumption_likely_fraud'))}. "
+                    f"{estimate.get('assumption')}"
                 )
             lines.append(
                 "- No maturity-adjusted precision is estimated."

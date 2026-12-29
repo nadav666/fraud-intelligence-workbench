@@ -46,10 +46,10 @@ The auditor never reads the analyst conversation. It receives only the original 
 
 ## What the workbench does
 
-1. **Onboarding** — profile tables, propose `schema_map.yaml`, ask 3–5 clarifying questions, then create `fraud_events` after approval.
+1. **Onboarding** — profile tables, propose `schema_map.yaml`, ask clarifying questions, including the label-maturity assumption, then create `fraud_events` after approval. Existing schema maps without `label_maturity` still load; maturity is treated as unknown until a human confirms it. Re-onboarding is not required.
 2. **Integrity gate** — primary keys, critical NULLs, partial periods, and JOIN fan-out, with the exact SQL stored as evidence.
 3. **Investigation** — daily / weekly / monthly volume and fraud metrics against a recent baseline and an older baseline, plus segment attribution.
-4. **Rule engineering** — stepwise 1–3 condition search, time-based holdout, optional same-volume score baseline, and Net Benefit. Proposals stay `needs_review`.
+4. **Rule engineering** — stepwise 1–3 condition search, time-based holdout, optional same-volume score baseline, and Net Benefit. Proposals stay `needs_review`. Raw reported metrics stay visible. Mature-only metrics are shown only after a confirmed maturity window or a lag signal. If maturity is unknown, the workbench says so and does not label the rest of the extract mature.
 5. **Independent auditor** — seven pass/fail gates, including a Number Audit. FAIL feeds a bounded retry loop (`--max-retries`, default 2).
 6. **Open investigation** — given a question, save a plan, persist read-only SQL against the relevant tables, write findings linked to query ids, then audit in isolation. `cannot_answer` and `premise_false` are valid outcomes.
 7. **MCP + skills** — local stdio tools and Claude Code skills for onboarding, deterministic investigation, open investigation, rules, and audit.
