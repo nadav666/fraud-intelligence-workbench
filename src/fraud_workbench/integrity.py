@@ -305,7 +305,10 @@ def check_timestamp_range_and_partial_period(
 
     if last_date:
         # ISO week ends on Sunday.
-        if last_date.weekday() != 6:
+        month_complete = (last_date + timedelta(days=1)).month != last_date.month
+        day_complete = bool(last_max and last_max.hour >= 23)
+        # A finished month-end day is not a partial month just because it falls mid-week.
+        if last_date.weekday() != 6 and not (month_complete and day_complete):
             flags.append(
                 f"trailing week is incomplete: last date {last_date.date().isoformat()} is not Sunday"
             )

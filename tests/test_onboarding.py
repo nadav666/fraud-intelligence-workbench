@@ -40,7 +40,8 @@ def test_schema_proposal_single_table(sample_csv: Path, tmp_path: Path) -> None:
     assert schema.fields["amount"].column == "amount_usd"
     assert schema.fields["transaction_id"].column == "trx_id"
     assert schema.fields["fraud_flag"].column in {"fraud_reported", "chargeback"}
-    assert 3 <= len(schema.questions) <= 5
+    assert 3 <= len(schema.questions) <= 6
+    assert any(q.id == "q_label_maturity" for q in schema.questions)
     assert (out / "questions.md").exists()
     assert (out / "profile.json").exists()
     assert result["view_created"] is False

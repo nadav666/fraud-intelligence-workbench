@@ -54,6 +54,24 @@ ALLOWED_INVESTIGATION_ARTIFACTS = {
     "audit_report.json",
     "audit_report.md",
     "attempts.json",
+    "auditor_conclusion.json",
+    "tool_events.jsonl",
+    "label_maturity.json",
+}
+
+PLAN_SCHEMA = {
+    "hypotheses": "non-empty list of objects {id, statement} ; a plain string is accepted and stored as statement",
+    "tasks": "non-empty list of objects {id, description} ; a plain string is accepted and stored as description",
+    "notes": "optional string",
+}
+FINDINGS_SCHEMA = {
+    "outcome": "answered | cannot_answer | premise_false",
+    "summary": "string",
+    "claims": "list of objects {id, text, sample_size, denominator, numbers:[{value, query_id, column, row}]}",
+    "hypotheses": "list of objects {id, status, statement, evidence_query_ids}",
+    "alternative_explanations": "list of strings",
+    "limitations": "list of strings",
+    "proposed_rule": "optional object {conditions:[{column, op, value}], status:'needs_review'}",
 }
 
 
@@ -147,6 +165,8 @@ def start_investigation(
     runs_dir: str | Path = "runs",
     mode: str = "mcp",
     scripted: bool = False,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     question = (question or "").strip()
     if not question:
@@ -188,6 +208,8 @@ def start_investigation(
             "sql_row_limit": WorkbenchConfig.from_env().sql_row_limit,
             "sql_timeout_seconds": WorkbenchConfig.from_env().sql_timeout_seconds,
             "preview_rows": PREVIEW_ROWS,
+            "maturity_window_days": maturity_window_days,
+            "maturity_status": maturity_status,
         },
         "query_count": 0,
         "status": "started",
@@ -210,13 +232,48 @@ def start_investigation(
     }
 
 
+def _normalize_plan_items(items: Any, *, kind: str) -> list[dict[str, Any]]:
+    if not isinstance(items, list) or not items:
+        raise InvestigationError(
+            f"plan.{kind} must be a non-empty list. Schema: {PLAN_SCHEMA[kind]}"
+        )
+    cleaned: list[dict[str, Any]] = []
+    text_key = "statement" if kind == "hypotheses" else "description"
+    prefix = "H" if kind == "hypotheses" else "T"
+    for idx, item in enumerate(items, start=1):
+        if isinstance(item, str) and item.strip():
+            cleaned.append({"id": f"{prefix}{idx}", text_key: item.strip()})
+            continue
+        if isinstance(item, dict) and str(item.get(text_key) or item.get("text") or "").strip():
+            cleaned.append(
+                {
+                    "id": str(item.get("id") or f"{prefix}{idx}"),
+                    text_key: str(item.get(text_key) or item.get("text")).strip(),
+                    **(
+                        {"hypothesis_ids": item.get("hypothesis_ids")}
+                        if kind == "tasks" and item.get("hypothesis_ids")
+                        else {}
+                    ),
+                }
+            )
+            continue
+        raise InvestigationError(
+            f"plan.{kind}[{idx - 1}] must be a string or an object with '{text_key}'. "
+            f"Schema: {PLAN_SCHEMA[kind]}"
+        )
+    return cleaned
+
+
 def save_plan(run_id: str, plan: dict[str, Any] | str, *, runs_dir: str | Path = "runs") -> dict[str, Any]:
     run_dir = run_dir_for(run_id, runs_dir)
-    payload = json.loads(plan) if isinstance(plan, str) else dict(plan)
-    hypotheses = payload.get("hypotheses") or []
-    tasks = payload.get("tasks") or []
-    if not hypotheses or not tasks:
-        raise InvestigationError("plan must include non-empty hypotheses and tasks")
+    try:
+        payload = json.loads(plan) if isinstance(plan, str) else dict(plan)
+    except json.JSONDecodeError as exc:
+        raise InvestigationError(f"plan_json is not valid JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise InvestigationError(f"plan must be a JSON object. Schema: {PLAN_SCHEMA}")
+    hypotheses = _normalize_plan_items(payload.get("hypotheses"), kind="hypotheses")
+    tasks = _normalize_plan_items(payload.get("tasks"), kind="tasks")
     cleaned = {
         "question": payload.get("question") or load_metadata(run_dir).get("question"),
         "hypotheses": hypotheses,
@@ -224,6 +281,11 @@ def save_plan(run_id: str, plan: dict[str, Any] | str, *, runs_dir: str | Path =
         "notes": payload.get("notes") or "",
         "saved_at": utc_now(),
     }
+    plans_dir = run_dir / "plans"
+    plans_dir.mkdir(parents=True, exist_ok=True)
+    version = len(list(plans_dir.glob("plan_v*.json"))) + 1
+    cleaned["version"] = version
+    write_json(plans_dir / f"plan_v{version:03d}.json", cleaned)
     write_json(run_dir / "plan.json", cleaned)
     meta = load_metadata(run_dir)
     meta["status"] = "planned"
@@ -521,6 +583,46 @@ def _query_index(run_dir: Path) -> dict[str, dict[str, Any]]:
     return by_id
 
 
+def _findings_shape_errors(findings: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    claims = findings.get("claims")
+    if claims is not None and not isinstance(claims, list):
+        errors.append(f"claims must be a list of objects. Schema: {FINDINGS_SCHEMA['claims']}")
+    for idx, claim in enumerate(claims or []):
+        if not isinstance(claim, dict):
+            errors.append(
+                f"claims[{idx}] must be an object with text and numbers, not {type(claim).__name__}. "
+                f"Schema: {FINDINGS_SCHEMA['claims']}"
+            )
+            continue
+        numbers = claim.get("numbers") or []
+        if not isinstance(numbers, list):
+            errors.append(f"claims[{idx}].numbers must be a list of objects")
+            continue
+        for n_idx, item in enumerate(numbers):
+            if not isinstance(item, dict):
+                errors.append(
+                    f"claims[{idx}].numbers[{n_idx}] must be an object "
+                    "{value, query_id, column, row}"
+                )
+    for idx, hyp in enumerate(findings.get("hypotheses") or []):
+        if not isinstance(hyp, dict):
+            errors.append(
+                f"hypotheses[{idx}] must be an object {{id, status, statement, evidence_query_ids}}, "
+                f"not {type(hyp).__name__}"
+            )
+    for field in ("alternative_explanations", "limitations"):
+        value = findings.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+            errors.append(f"{field} must be a list of strings")
+    proposal = findings.get("proposed_rule")
+    if proposal is not None and not isinstance(proposal, dict):
+        errors.append("proposed_rule must be an object with conditions")
+    return errors
+
+
 def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[str, Any]]) -> list[str]:
     errors: list[str] = []
     claims = findings.get("claims") or []
@@ -567,22 +669,64 @@ def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[
     return errors
 
 
+def _holdout_discovery_overlap(run_dir: Path, windows: dict[str, Any]) -> dict[str, Any]:
+    from fraud_workbench.label_maturity import discovery_window_from_texts, windows_overlap
+
+    texts = [load_metadata(run_dir).get("question") or ""]
+    queries = _read_json(run_dir / "queries.json") if (run_dir / "queries.json").exists() else []
+    for item in queries:
+        if str(item.get("status") or "") == "retired":
+            continue
+        texts.append(str(item.get("sql") or ""))
+        texts.append(str(item.get("purpose") or ""))
+    discovery = discovery_window_from_texts(texts)
+    holdout_start = str(windows.get("holdout_start") or "")
+    holdout_end = str(windows.get("holdout_end") or "")
+    overlap = bool(
+        discovery
+        and holdout_start
+        and holdout_end
+        and windows_overlap(discovery["start"], discovery["end"], holdout_start, holdout_end)
+    )
+    return {
+        "overlap": overlap,
+        "discovery_window": discovery,
+        "holdout_start": holdout_start,
+        "holdout_end": holdout_end,
+        "note": (
+            "The holdout window overlaps dates that appear in the investigation question or analyst SQL. "
+            "Holdout metrics are not an independent discovery check."
+            if overlap
+            else "No date overlap was found between the holdout window and dates named in the investigation."
+        ),
+    }
+
+
 def simulate_investigation_rule(
     run_id: str,
     conditions: list[dict[str, Any]] | str,
     *,
     runs_dir: str | Path = "runs",
     costs: RuleCostConfig | None = None,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     run_dir = run_dir_for(run_id, runs_dir)
     meta = load_metadata(run_dir)
+    params = meta.get("parameters") or {}
     parsed = json.loads(conditions) if isinstance(conditions, str) else list(conditions)
     result = simulate_rule_dataset(
         meta["db_path"],
         meta["schema_map_path"],
         parsed,
         costs=costs,
+        maturity_window_days=maturity_window_days
+        if maturity_window_days is not None
+        else params.get("maturity_window_days"),
+        maturity_status=maturity_status or params.get("maturity_status"),
     )
+    result["holdout_discovery_overlap"] = _holdout_discovery_overlap(run_dir, result.get("windows") or {})
+    write_json(run_dir / "label_maturity.json", result.get("label_maturity") or {})
     query_id = "rule_sim"
     payload = {
         "query_id": query_id,
@@ -702,9 +846,15 @@ def build_investigation_report(
     if plan:
         lines.extend(["## Plan", ""])
         for hyp in plan.get("hypotheses") or []:
-            lines.append(f"- Hypothesis `{hyp.get('id')}`: {hyp.get('statement')}")
+            if isinstance(hyp, dict):
+                lines.append(f"- Hypothesis `{hyp.get('id')}`: {hyp.get('statement')}")
+            else:
+                lines.append(f"- Hypothesis: {hyp}")
         for task in plan.get("tasks") or []:
-            lines.append(f"- Task `{task.get('id')}`: {task.get('description')}")
+            if isinstance(task, dict):
+                lines.append(f"- Task `{task.get('id')}`: {task.get('description')}")
+            else:
+                lines.append(f"- Task: {task}")
         lines.append("")
 
     flags = []
@@ -784,6 +934,45 @@ def build_investigation_report(
                     f"FN {_fmt(holdout.get('fn'))}, net benefit {_fmt(holdout.get('net_benefit'))} "
                     f"from `rule_sim`"
                 )
+        maturity = (rule_simulation or {}).get("result", {}).get("label_maturity") or (rule_simulation or {}).get("label_maturity") or {}
+        if maturity:
+            lines.append(
+                f"- Label maturity status: `{maturity.get('maturity_status') or 'unknown'}`. "
+                f"Method: `{maturity.get('method')}`. "
+                f"Likely immature days: {', '.join(maturity.get('immature_days') or []) or 'none'}."
+            )
+            if not maturity.get("remainder_certified_mature"):
+                lines.append(
+                    "- Days outside the likely immature window are not certified mature."
+                )
+            for assumption in maturity.get("assumptions") or []:
+                lines.append(f"- Maturity assumption: {assumption}")
+            mature_holdout = (rule_simulation.get("result") or {}).get("mature_holdout") or {}
+            if mature_holdout:
+                lines.append(
+                    f"- Mature-only holdout precision {_fmt(mature_holdout.get('precision'))}, "
+                    f"recall {_fmt(mature_holdout.get('recall'))}, "
+                    f"flagged {_fmt(mature_holdout.get('flagged'))}, "
+                    f"FP {_fmt(mature_holdout.get('fp'))}, FN {_fmt(mature_holdout.get('fn'))}. "
+                    "Raw reported holdout metrics above are unchanged."
+                )
+            for estimate in maturity.get("excess_volume_estimates") or []:
+                lines.append(
+                    f"- Assumption-labeled excess-volume estimate for "
+                    f"{estimate.get('column')}={estimate.get('segment')}: "
+                    f"excess volume {_fmt(estimate.get('excess_volume'))}, "
+                    f"assumption likely fraud {_fmt(estimate.get('assumption_likely_fraud'))}. "
+                    f"{estimate.get('assumption')}"
+                )
+            lines.append(
+                "- No maturity-adjusted precision is estimated."
+            )
+        overlap = (rule_simulation or {}).get("result", {}).get("holdout_discovery_overlap") or {}
+        if overlap.get("overlap"):
+            lines.append(
+                "- Holdout overlap: the holdout window overlaps the period used to discover this rule. "
+                + str(overlap.get("note") or "")
+            )
         if proposal.get("leakage_risk"):
             lines.append(
                 "- Leakage / circularity risk: the proposal uses a status or decision field. "
@@ -816,7 +1005,15 @@ def save_findings(
 ) -> dict[str, Any]:
     run_dir = run_dir_for(run_id, runs_dir)
     meta = load_metadata(run_dir)
-    payload = json.loads(findings) if isinstance(findings, str) else dict(findings)
+    try:
+        payload = json.loads(findings) if isinstance(findings, str) else dict(findings)
+    except json.JSONDecodeError as exc:
+        return {"ok": False, "errors": [f"findings_json is not valid JSON: {exc}"], "schema": FINDINGS_SCHEMA}
+    if not isinstance(payload, dict):
+        return {"ok": False, "errors": ["findings must be a JSON object"], "schema": FINDINGS_SCHEMA}
+    shape_errors = _findings_shape_errors(payload)
+    if shape_errors:
+        return {"ok": False, "errors": shape_errors, "schema": FINDINGS_SCHEMA}
     queries = _query_index(run_dir)
     errors = validate_findings_numbers(payload, queries)
     if strict and errors:
@@ -899,6 +1096,38 @@ def save_findings(
         "report_path": str(run_dir / "report.md"),
         "number_errors": errors,
     }
+
+
+def log_tool_event(
+    run_id: str | None,
+    tool: str,
+    *,
+    ok: bool,
+    error: str | None = None,
+    runs_dir: str | Path = "runs",
+    caller: str | None = None,
+) -> None:
+    """Append a tool event. MCP cannot prove which agent made the call."""
+    if not run_id:
+        return
+    try:
+        run_dir = run_dir_for(run_id, runs_dir)
+    except FileNotFoundError:
+        return
+    entry = {
+        "ts": utc_now(),
+        "tool": tool,
+        "ok": ok,
+        "error": error,
+        "caller": caller or "unattributed",
+        "caller_proof": (
+            "The MCP server records the tool call, not the calling agent. "
+            "A caller label is stored only when the client supplies one."
+        ),
+    }
+    path = run_dir / "tool_events.jsonl"
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, default=str) + "\n")
 
 
 def investigation_status(run_id: str, *, runs_dir: str | Path = "runs") -> dict[str, Any]:

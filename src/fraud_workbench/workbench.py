@@ -67,6 +67,13 @@ def onboard_dataset(
         approved_path = out / "schema_map.yaml"
         if schema_map_path or accept_proposal:
             schema.approved = True
+            from fraud_workbench.label_maturity import parse_maturity_answer
+
+            for question in schema.questions:
+                if question.id == "q_label_maturity" and question.answer:
+                    parsed = parse_maturity_answer(question.answer)
+                    if parsed:
+                        schema.label_maturity = parsed
             dump_schema_map(schema, approved_path)
             view_sql = create_unified_view(con, schema)
             write_text(out / "unified_view.sql", view_sql)
@@ -223,10 +230,19 @@ def simulate_rule_dataset(
     conditions: list[dict[str, Any]],
     *,
     costs: RuleCostConfig | None = None,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> dict[str, Any]:
     schema = load_schema_map(resolve_user_path(schema_map_path))
     con = connect(resolve_user_path(db_path))
     try:
-        return simulate_rule(con, schema, conditions, costs=costs)
+        return simulate_rule(
+            con,
+            schema,
+            conditions,
+            costs=costs,
+            maturity_window_days=maturity_window_days,
+            maturity_status=maturity_status,
+        )
     finally:
         con.close()

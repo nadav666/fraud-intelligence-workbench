@@ -69,7 +69,11 @@ def test_gate_data_integrity_fail_blocks_approval(tmp_path: Path) -> None:
 
 
 def test_gate_data_integrity_warn_must_be_surfaced(tmp_path: Path) -> None:
-    db, schema_path, run_dir = _investigate_run(tmp_path)
+    # 27 days ends on 2026-02-27, which is not month-end, so the trailing week stays partial.
+    rows = stable_days(datetime(2026, 2, 1), 27, per_day=16, fraud_every=8)
+    db, schema_path = build_synthetic_warehouse(tmp_path, rows)
+    findings = investigate_dataset(db, schema_path, runs_dir=tmp_path / "runs", z_threshold=3.0)
+    run_dir = Path(findings["run"]["run_dir"])
     report_path = run_dir / "report.md"
     text = report_path.read_text(encoding="utf-8")
     stripped = (

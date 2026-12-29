@@ -47,6 +47,7 @@ Do not call bare `python`.
 
 4. **Present proposals for approval**
    - For each proposal show: conditions, train vs holdout metrics, score-baseline comparison, Net Benefit, and reject reasons.
+   - Keep raw reported metrics. If maturity is unknown, say so. Show mature-only metrics only when the simulation returns them. Do not call the remaining days mature unless labels were confirmed complete.
    - Ask the analyst to approve, reject, or mark needs_review, with a rationale.
 
 5. **Record the decision**

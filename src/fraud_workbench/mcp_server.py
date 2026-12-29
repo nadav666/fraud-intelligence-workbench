@@ -263,6 +263,8 @@ def simulate_rule_tool(
     conditions_json: str,
     fp_cost: float = 5.0,
     loss_rate: float = 1.0,
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     conditions = json.loads(conditions_json)
     result = simulate_rule_dataset(
@@ -270,6 +272,8 @@ def simulate_rule_tool(
         schema_map_path,
         conditions,
         costs=RuleCostConfig(fp_cost=fp_cost, loss_rate=loss_rate),
+        maturity_window_days=maturity_window_days,
+        maturity_status=maturity_status,
     )
     return _json(result)
 
@@ -396,11 +400,21 @@ def start_open_investigation_tool(
     db_path: str,
     schema_map_path: str,
     runs_dir: str = "runs",
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     from fraud_workbench.open_investigation import start_investigation
 
     return _compact(
-        start_investigation(question, db_path, schema_map_path, runs_dir=runs_dir, mode="mcp")
+        start_investigation(
+            question,
+            db_path,
+            schema_map_path,
+            runs_dir=runs_dir,
+            mode="mcp",
+            maturity_window_days=maturity_window_days,
+            maturity_status=maturity_status,
+        )
     )
 
 
@@ -431,8 +445,9 @@ def investigation_schema_tool(
 @mcp.tool(
     name="save_investigation_plan",
     description=(
-        "Save a short investigation plan with hypotheses and tasks. "
-        "plan_json must include non-empty hypotheses and tasks."
+        "Save a short investigation plan. Schema: hypotheses and tasks are non-empty lists. "
+        "Each item may be a string or an object {id, statement} / {id, description}. "
+        "Invalid items return a validation error immediately. Previous plan versions are kept."
     ),
 )
 def save_investigation_plan_tool(
@@ -462,11 +477,17 @@ def run_investigation_sql_tool(
     purpose: str = "",
     runs_dir: str = "runs",
 ) -> str:
-    from fraud_workbench.open_investigation import run_investigation_sql
+    from fraud_workbench.open_investigation import log_tool_event, run_investigation_sql
 
-    return _compact(
-        run_investigation_sql(run_id, sql, purpose=purpose, role="analyst", runs_dir=runs_dir)
+    result = run_investigation_sql(run_id, sql, purpose=purpose, role="analyst", runs_dir=runs_dir)
+    log_tool_event(
+        run_id,
+        "run_investigation_sql",
+        ok=bool(result.get("ok")),
+        error=None if result.get("ok") else str(result.get("error")),
+        runs_dir=runs_dir,
     )
+    return _compact(result)
 
 
 @mcp.tool(
@@ -528,12 +549,20 @@ def simulate_investigation_rule_tool(
     run_id: str,
     conditions_json: str,
     runs_dir: str = "runs",
+    maturity_window_days: int | None = None,
+    maturity_status: str | None = None,
 ) -> str:
     from fraud_workbench.open_investigation import simulate_investigation_rule
 
     try:
         return _compact(
-            simulate_investigation_rule(run_id, conditions_json, runs_dir=runs_dir)
+            simulate_investigation_rule(
+                run_id,
+                conditions_json,
+                runs_dir=runs_dir,
+                maturity_window_days=maturity_window_days,
+                maturity_status=maturity_status,
+            )
         )
     except Exception as exc:  # noqa: BLE001
         return _compact({"ok": False, "error": str(exc)})
@@ -542,9 +571,11 @@ def simulate_investigation_rule_tool(
 @mcp.tool(
     name="save_investigation_findings",
     description=(
-        "Save findings whose every number cites a query_id, column, and row. "
-        "Valid outcomes: answered, cannot_answer, premise_false. Writes the report "
-        "and appends the knowledge log. Human approval is still required."
+        "Save findings. Schema: outcome answered|cannot_answer|premise_false; "
+        "claims[{id,text,sample_size,denominator,numbers[{value,query_id,column,row}]}]; "
+        "hypotheses[{id,status,statement,evidence_query_ids}]; "
+        "alternative_explanations and limitations are lists of strings. "
+        "Invalid shapes return a validation error immediately. Every number cites a query_id."
     ),
 )
 def save_investigation_findings_tool(
@@ -552,12 +583,20 @@ def save_investigation_findings_tool(
     findings_json: str,
     runs_dir: str = "runs",
 ) -> str:
-    from fraud_workbench.open_investigation import save_findings
+    from fraud_workbench.open_investigation import log_tool_event, save_findings
 
     try:
-        return _compact(save_findings(run_id, findings_json, runs_dir=runs_dir, strict=True))
+        result = save_findings(run_id, findings_json, runs_dir=runs_dir, strict=True)
     except Exception as exc:  # noqa: BLE001
-        return _compact({"ok": False, "error": str(exc)})
+        result = {"ok": False, "error": str(exc)}
+    log_tool_event(
+        run_id,
+        "save_investigation_findings",
+        ok=bool(result.get("ok")),
+        error=None if result.get("ok") else str(result.get("error") or result.get("errors")),
+        runs_dir=runs_dir,
+    )
+    return _compact(result)
 
 
 @mcp.tool(
@@ -581,6 +620,47 @@ def run_auditor_sql_tool(
 
 
 @mcp.tool(
+    name="record_auditor_conclusion",
+    description=(
+        "Persist the independent auditor model's own summary and concerns. "
+        "A serious objection can block a deterministic PASS. It cannot override a deterministic FAIL. "
+        "The server cannot prove which agent submitted the conclusion."
+    ),
+)
+def record_auditor_conclusion_tool(
+    run_id: str,
+    summary: str,
+    concerns_json: str = "[]",
+    serious_objection: bool = False,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.investigation_audit import record_auditor_conclusion
+    from fraud_workbench.open_investigation import log_tool_event, run_dir_for
+
+    try:
+        concerns = json.loads(concerns_json) if concerns_json else []
+        if not isinstance(concerns, list):
+            raise ValueError("concerns_json must be a JSON list of strings")
+        payload = record_auditor_conclusion(
+            run_dir_for(run_id, runs_dir),
+            summary=summary,
+            concerns=[str(item) for item in concerns],
+            serious_objection=serious_objection,
+        )
+        log_tool_event(run_id, "record_auditor_conclusion", ok=True, runs_dir=runs_dir)
+        return _compact({"ok": True, **payload})
+    except Exception as exc:  # noqa: BLE001
+        log_tool_event(
+            run_id,
+            "record_auditor_conclusion",
+            ok=False,
+            error=str(exc),
+            runs_dir=runs_dir,
+        )
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
     name="audit_open_investigation",
     description=(
         "Independently audit an open investigation. Re-executes saved queries, checks "
@@ -593,9 +673,10 @@ def audit_open_investigation_tool(
     goal: str | None = None,
 ) -> str:
     from fraud_workbench.investigation_audit import audit_open_investigation
-    from fraud_workbench.open_investigation import run_dir_for
+    from fraud_workbench.open_investigation import log_tool_event, run_dir_for
 
     report = audit_open_investigation(run_dir_for(run_id, runs_dir), goal=goal)
+    log_tool_event(run_id, "audit_open_investigation", ok=True, runs_dir=runs_dir)
     return _compact(
         {
             "verdict": report["verdict"],

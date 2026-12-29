@@ -99,7 +99,9 @@ def detect_partial_periods(
     week_incomplete = False
     month_incomplete = False
     if last_event_date:
-        if last_event_date.weekday() != 6:
+        month_complete = (last_event_date + timedelta(days=1)).month != last_event_date.month
+        day_complete = not day_incomplete
+        if last_event_date.weekday() != 6 and not (month_complete and day_complete):
             week_incomplete = True
             flags.append(
                 f"trailing week is incomplete: last date {last_event_date.date().isoformat()} is not Sunday"

@@ -157,6 +157,18 @@ class ClarifyingQuestion(BaseModel):
     answer: str | None = None
 
 
+class LabelMaturityConfig(BaseModel):
+    """Human assumption about how late fraud labels may arrive.
+
+    Missing from older schema maps. Those maps stay valid and are treated as unknown.
+    """
+
+    status: Literal["unknown", "window", "complete"] = "unknown"
+    window_days: int | None = None
+    confirmed: bool = False
+    notes: str = ""
+
+
 class SchemaMap(BaseModel):
     version: int = 1
     dataset_name: str
@@ -167,6 +179,7 @@ class SchemaMap(BaseModel):
     questions: list[ClarifyingQuestion] = Field(default_factory=list)
     view_name: str = "fraud_events"
     notes: str = ""
+    label_maturity: LabelMaturityConfig = Field(default_factory=LabelMaturityConfig)
 
     def mapped_column(self, field: str) -> FieldMapping | None:
         value = self.fields.get(field)
@@ -472,7 +485,19 @@ def build_questions(schema: SchemaMap, profile: DatasetProfile) -> list[Clarifyi
             ["approve mapping", "edit mapping"],
             ["fields"],
         )
-    return questions[:5]
+    questions.append(
+        ClarifyingQuestion(
+            id="q_label_maturity",
+            prompt=(
+                "Fraud labels can arrive after the event. How many days after an event "
+                "should labels be treated as possibly incomplete? Answer with a number of days, "
+                "'complete' if labels are final through the extract date, or 'unknown'."
+            ),
+            options=["unknown", "complete", "7", "14", "30", "other"],
+            related_fields=["label", "fraud_flag"],
+        )
+    )
+    return questions
 
 
 def propose_schema_map(
@@ -511,6 +536,11 @@ def propose_schema_map(
         notes="Proposed automatically. Review clarifying questions before approval.",
     )
     schema.questions = build_questions(schema, profile)
+    schema.label_maturity = LabelMaturityConfig(
+        status="unknown",
+        confirmed=False,
+        notes="Confirm the maturity window during onboarding. Unknown is an acceptable answer.",
+    )
     return schema
 
 

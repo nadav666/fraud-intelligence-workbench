@@ -21,8 +21,13 @@ Workflow:
 2. Call MCP `investigation_schema` if you need columns or joins.
 3. Call MCP `audit_open_investigation` with the `run_id`.
 4. Look for alternative explanations. If needed, run one or two compact check queries with MCP `run_auditor_sql`.
-5. Re-run `audit_open_investigation` after any check queries only if the tool asks you to; otherwise report the deterministic verdict.
-6. Return PASS or FAIL, failed assertions, fix instructions, and the alternative explanations you considered.
+5. Call MCP `record_auditor_conclusion` with your summary, concerns, and
+   `serious_objection=true` only for a serious objection. A serious objection can
+   block a deterministic PASS. It cannot override a deterministic FAIL.
+6. Re-run `audit_open_investigation` after recording the conclusion.
+7. Return PASS or FAIL, failed assertions, fix instructions, label-maturity caveats,
+   holdout-overlap caveats, and the alternative explanations you considered.
+8. The MCP server cannot prove which agent called a tool. Do not claim otherwise.
 
 Rules:
 - Stay schema-agnostic.

@@ -122,6 +122,13 @@ def build_parser() -> argparse.ArgumentParser:
         required=True,
         help='JSON list of conditions, e.g. [{"column":"score","op":"eq","value":"high"}]',
     )
+    simulate.add_argument("--maturity-window-days", type=int, default=None)
+    simulate.add_argument(
+        "--maturity-status",
+        choices=["unknown", "window", "complete"],
+        default=None,
+        help="Override the schema maturity assumption for this simulation",
+    )
     _add_rule_cost_args(simulate)
 
     runs = sub.add_parser("list-runs", help="List persisted investigation / rule runs")
@@ -159,6 +166,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--scripted",
         action="store_true",
         help="Force offline scripted analyst/auditor even if a live provider is configured",
+    )
+    open_inv.add_argument("--maturity-window-days", type=int, default=None)
+    open_inv.add_argument(
+        "--maturity-status",
+        choices=["unknown", "window", "complete"],
+        default=None,
+        help="Override the schema maturity assumption for this investigation",
     )
 
     workflow = sub.add_parser(
@@ -311,6 +325,8 @@ def main(argv: list[str] | None = None) -> int:
             args.schema_map,
             conditions,
             costs=_costs_from_args(args),
+            maturity_window_days=args.maturity_window_days,
+            maturity_status=args.maturity_status,
         )
         _print(result)
         return 0
@@ -366,6 +382,8 @@ def main(argv: list[str] | None = None) -> int:
             runs_dir=args.runs_dir,
             max_retries=args.max_retries,
             scripted=True if args.scripted else None,
+            maturity_window_days=args.maturity_window_days,
+            maturity_status=args.maturity_status,
         )
         _print(
             {
