@@ -16,7 +16,9 @@ import duckdb
 
 from fraud_workbench.db import fetch_dicts, json_safe
 
-ALLOWED_START = frozenset({"SELECT", "WITH", "DESCRIBE", "DESC", "SUMMARIZE", "SHOW"})
+ALLOWED_START = frozenset(
+    {"SELECT", "WITH", "DESCRIBE", "DESC", "SUMMARIZE", "SHOW", "PIVOT", "UNPIVOT"}
+)
 
 FORBIDDEN_KEYWORDS = frozenset(
     {
@@ -54,8 +56,6 @@ FORBIDDEN_KEYWORDS = frozenset(
         "ANALYZE",
         "COMMENT",
         "USE",
-        "PIVOT",
-        "UNPIVOT",
     }
 )
 
@@ -208,7 +208,7 @@ def validate_readonly_sql(sql: str) -> str:
 def apply_row_limit(sql: str, row_limit: int) -> str:
     """Wrap SELECT/WITH queries so the caller cannot exceed the row cap."""
     start = _WORD.findall(_mask_strings(sql))[0].upper()
-    if start in {"SELECT", "WITH"}:
+    if start in {"SELECT", "WITH", "PIVOT", "UNPIVOT"}:
         return f"SELECT * FROM ({sql}) AS _readonly_q LIMIT {int(row_limit)}"
     return sql
 

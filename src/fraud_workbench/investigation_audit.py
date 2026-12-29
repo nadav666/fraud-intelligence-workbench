@@ -369,7 +369,17 @@ def gate_fraud_logic(ctx: dict[str, Any], con) -> GateResult:
     sim = None
     sim_path = ctx["run_dir"] / "rule_simulation.json"
     if sim_path.exists():
-        sim = _read_json(sim_path).get("result") or {}
+        sim_payload = _read_json(sim_path)
+        sim = sim_payload.get("result") or {}
+        report_l = ctx["report_markdown"].lower()
+        maturity = sim.get("label_maturity") or {}
+        if maturity.get("immature_days") and "matur" not in report_l:
+            failed.append("likely immature label periods are not discussed in the report")
+        if sim.get("mature_holdout") and "mature-only" not in report_l and "mature only" not in report_l:
+            failed.append("mature-only rule metrics are not shown beside the raw reported metrics")
+        overlap = sim.get("holdout_discovery_overlap") or {}
+        if overlap.get("overlap") and "overlap" not in report_l and "discover" not in report_l:
+            failed.append("holdout overlap with the discovery period is not flagged in the report")
     if proposal:
         if proposal.get("status") not in {None, "needs_review"}:
             failed.append("proposed rule must remain needs_review")
@@ -588,6 +598,37 @@ def _live_auditor_review(ctx: dict[str, Any], verdict: str, challenges: list[dic
         return {"provider": adapter.provider, "model": adapter.model, "error": str(exc)}
 
 
+def _load_auditor_conclusion(run_dir: Path) -> dict[str, Any] | None:
+    path = run_dir / "auditor_conclusion.json"
+    if not path.exists():
+        return None
+    return _read_json(path)
+
+
+def record_auditor_conclusion(
+    run_dir: str | Path,
+    *,
+    summary: str,
+    concerns: list[str] | None = None,
+    serious_objection: bool = False,
+    model: str | None = None,
+) -> dict[str, Any]:
+    root = resolve_user_path(run_dir)
+    payload = {
+        "recorded_at": utc_now(),
+        "summary": summary,
+        "concerns": concerns or [],
+        "serious_objection": bool(serious_objection),
+        "model": model,
+        "note": (
+            "This is the auditor model's own conclusion. It can block a deterministic PASS. "
+            "It cannot override a deterministic FAIL."
+        ),
+    }
+    write_json(root / "auditor_conclusion.json", payload)
+    return payload
+
+
 def audit_open_investigation(
     run_dir: str | Path,
     *,
@@ -619,12 +660,51 @@ def audit_open_investigation(
     finally:
         con.close()
 
-    verdict = "PASS" if all(g.status == "PASS" for g in gates) else "FAIL"
-    commentary = (
-        _live_auditor_review(ctx, verdict, challenges)
-        if live_commentary
-        else _scripted_auditor_review(ctx, verdict, challenges)
-    )
+    deterministic = "PASS" if all(g.status == "PASS" for g in gates) else "FAIL"
+    conclusion = _load_auditor_conclusion(ctx["run_dir"])
+    scripted_run = bool(ctx["metadata"].get("scripted"))
+    if scripted_run:
+        commentary = _scripted_auditor_review(ctx, deterministic, challenges)
+    elif conclusion:
+        commentary = {
+            "provider": "live_auditor_subagent",
+            "model": conclusion.get("model") or "recorded",
+            "text": conclusion.get("summary") or "",
+            "concerns": conclusion.get("concerns") or [],
+            "serious_objection": bool(conclusion.get("serious_objection")),
+            "scripted": False,
+            "isolated_context": True,
+        }
+    elif live_commentary:
+        commentary = _live_auditor_review(ctx, deterministic, challenges)
+        if commentary.get("provider") == "scripted" or commentary.get("scripted"):
+            commentary = {
+                "provider": "none",
+                "model": None,
+                "text": (
+                    "No live auditor conclusion was recorded. "
+                    "Scripted mock commentary is not used for a live investigation."
+                ),
+                "scripted": False,
+                "isolated_context": True,
+            }
+    else:
+        commentary = {
+            "provider": "none",
+            "text": "Auditor commentary was not requested for this deterministic pass.",
+            "scripted": False,
+        }
+    verdict = deterministic
+    if deterministic == "PASS" and conclusion and conclusion.get("serious_objection"):
+        verdict = "FAIL"
+        challenges = list(challenges) + [
+            {
+                "id": "auditor_model_serious_objection",
+                "severity": "block",
+                "summary": conclusion.get("summary") or "The auditor model recorded a serious objection.",
+                "evidence": conclusion.get("concerns") or [],
+            }
+        ]
     report = {
         "verdict": verdict,
         "run_id": ctx["metadata"].get("run_id") or ctx["run_dir"].name,
@@ -641,8 +721,15 @@ def audit_open_investigation(
         "gates": [g.to_dict() for g in gates],
         "failed_assertions": [a for g in gates for a in g.failed_assertions],
         "adversarial_challenges": challenges,
-        "fix_instructions": _fix_instructions(gates),
+        "fix_instructions": _fix_instructions(gates)
+        + (
+            ["Address the auditor model's serious objection before approval."]
+            if verdict == "FAIL" and deterministic == "PASS"
+            else []
+        ),
+        "deterministic_verdict": deterministic,
         "auditor_commentary": commentary,
+        "auditor_conclusion": conclusion,
         "kind": KIND,
         "scripted": bool(ctx["metadata"].get("scripted")),
         "integrity": {
@@ -656,6 +743,12 @@ def audit_open_investigation(
     unused = GATE_IDS  # keep the seven-gate contract explicit
     assert [g["gate"] for g in report["gates"]] == list(unused)
     if write:
+        audits_dir = ctx["run_dir"] / "audits"
+        audits_dir.mkdir(parents=True, exist_ok=True)
+        version = len(list(audits_dir.glob("audit_v*.json"))) + 1
+        report["audit_version"] = version
+        write_json(audits_dir / f"audit_v{version:03d}.json", report)
+        write_text(audits_dir / f"audit_v{version:03d}.md", audit_markdown(report))
         write_json(ctx["run_dir"] / "audit_report.json", report)
         write_text(ctx["run_dir"] / "audit_report.md", audit_markdown(report))
     return report

@@ -48,4 +48,4 @@ Place the full synthetic file at `data/external/transactions.csv.gz`. It stays o
 
 ## What is deterministic
 
-The original investigation, rule search, integrity checks, SQL guardrails, and seven auditor gates remain deterministic Python. Open investigations add a plan / SQL / findings loop. Offline `investigate-question` uses a scripted analyst and auditor and labels that output `SCRIPTED_OUTPUT`. Optional live adapters can drive the same loop with token, round, and cost caps. The live Claude Code path and live API path have not been verified here.
+The original investigation, rule search, integrity checks, SQL guardrails, and seven auditor gates remain deterministic Python. Open investigations add a plan / SQL / findings loop. Offline `investigate-question` uses a scripted analyst and auditor and labels that output `SCRIPTED_OUTPUT`. Optional live adapters can drive the same loop with token, round, and cost caps. One live Claude Code investigation has been run by the owner. Live headless API loops have not been verified here.

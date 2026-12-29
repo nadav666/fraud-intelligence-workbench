@@ -13,6 +13,7 @@ from fraud_workbench.dimensions import discover_dimensions
 
 IDENTITY_FIELDS = {"entity", "account", "card"}
 from fraud_workbench.evidence import EvidenceLog
+from fraud_workbench.label_maturity import assess_label_maturity
 from fraud_workbench.metrics import amount_expr, detect_partial_periods, fraud_expr
 from fraud_workbench.reports import human_approval_checklist
 from fraud_workbench.schema_map import SchemaMap
@@ -102,6 +103,7 @@ def evaluate_rule(
     end: str | None,
     costs: RuleCostConfig,
     label: str,
+    exclude_dates: list[str] | None = None,
 ) -> dict[str, Any]:
     fraud = fraud_expr(schema)
     amt = amount_expr()
@@ -112,6 +114,9 @@ def evaluate_rule(
         filters.append(f'CAST("timestamp" AS DATE) >= DATE \'{start}\'')
     if end:
         filters.append(f'CAST("timestamp" AS DATE) <= DATE \'{end}\'')
+    if exclude_dates:
+        excluded = ", ".join(f"DATE '{day}'" for day in exclude_dates)
+        filters.append(f'CAST("timestamp" AS DATE) NOT IN ({excluded})')
     where = " AND ".join(filters)
     sql = f"""
         SELECT
@@ -162,7 +167,12 @@ def evaluate_rule(
         "recall": recall,
         "net_benefit": net,
         "sql": " ".join(sql.split()),
-        "parameters": {"conditions": conditions, "start": start, "end": end},
+        "parameters": {
+            "conditions": conditions,
+            "start": start,
+            "end": end,
+            "exclude_dates": exclude_dates or [],
+        },
     }
 
 
@@ -548,6 +558,30 @@ def simulate_rule(
     full = evaluate_rule(
         con, schema, evidence, conditions, start=None, end=None, costs=costs, label="simulate_full"
     )
+    maturity = assess_label_maturity(con, schema)
+    immature = list(maturity.get("immature_days") or [])
+    mature_train = evaluate_rule(
+        con,
+        schema,
+        evidence,
+        conditions,
+        start=train_start,
+        end=train_end,
+        costs=costs,
+        label="simulate_train_mature",
+        exclude_dates=immature,
+    )
+    mature_holdout = evaluate_rule(
+        con,
+        schema,
+        evidence,
+        conditions,
+        start=holdout_start,
+        end=holdout_end,
+        costs=costs,
+        label="simulate_holdout_mature",
+        exclude_dates=immature,
+    )
     return {
         "conditions": conditions,
         "predicate_sql": rule_predicate(conditions),
@@ -562,6 +596,29 @@ def simulate_rule(
         "train": train,
         "holdout": holdout,
         "full": full,
+        "mature_train": mature_train,
+        "mature_holdout": mature_holdout,
+        "label_maturity": {
+            k: maturity.get(k)
+            for k in (
+                "method",
+                "maturity_window_days",
+                "immature_days",
+                "assumptions",
+                "label_rate_collapse",
+                "baseline_fraud_rate",
+                "recent_fraud_rate",
+                "report_timestamp",
+                "lag_p90_days",
+                "mature_through",
+                "unlabeled_traffic",
+            )
+        },
+        "maturity_adjusted": None,
+        "maturity_adjusted_note": (
+            "No maturity-adjusted precision is estimated. Raw reported metrics and "
+            "mature-only metrics are both shown."
+        ),
         "score_baseline_train": _score_baseline(
             con,
             schema,

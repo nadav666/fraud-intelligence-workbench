@@ -11,7 +11,8 @@ The system loads CSV, CSV.gz, Parquet, or SQLite into DuckDB, proposes a canonic
 - Findings in `artifacts/` are verification outputs from those synthetic datasets.
 - **The original pipeline is verified offline.** Tests, the demo script, and the default deterministic MCP / CLI path do not call a live model.
 - Open investigations were verified with automated tests, the scripted offline loop, and direct MCP tool execution on the two synthetic datasets. Example runs are in `examples/open-investigations/` and are labeled as MCP analyst walkthroughs, not live Claude Code sessions.
-- **Live Claude Code on a Claude Pro subscription has not been verified here.** No Claude Code session was run in this environment.
+- **One live Claude Code investigation has been run** by the owner on Windows, using the Claude desktop app Code tab, against full synthetic Dataset 1. That session is not re-executed in this repository's automated tests.
+- Live headless Anthropic / OpenAI / Gemini loops have not been verified here.
 - Optional live adapters exist for Anthropic, OpenAI, and Gemini. They can drive the headless investigation loop with separate analyst and auditor models and token, round, and cost caps. The live LLM path has not been verified here.
 - Scripted / mock investigation output is labeled `SCRIPTED_OUTPUT`.
 - Investigation audit re-execution accepts valid tied `LIMIT` pages and unordered results. A saved row that the warehouse does not support still fails.
