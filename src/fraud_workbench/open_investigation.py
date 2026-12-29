@@ -231,8 +231,23 @@ def save_plan(run_id: str, plan: dict[str, Any] | str, *, runs_dir: str | Path =
     return {"ok": True, "run_id": run_id, "hypothesis_count": len(hypotheses), "task_count": len(tasks)}
 
 
-def _next_query_id(queries: list[dict[str, Any]]) -> str:
-    return f"q_{len(queries) + 1:03d}"
+def _query_is_retired(item: dict[str, Any] | None) -> bool:
+    return bool(item) and str(item.get("status") or "").lower() == "retired"
+
+
+def _next_query_id(run_dir: Path, queries: list[dict[str, Any]], *, prefix: str) -> str:
+    """Allocate the next id without reusing or overwriting an existing query id."""
+    max_n = 0
+    ids = [str(item.get("query_id") or item.get("id") or "") for item in queries]
+    qdir = run_dir / "queries"
+    if qdir.exists():
+        ids.extend(path.stem for path in qdir.glob(f"{prefix}_*.json"))
+    for qid in ids:
+        if qid.startswith(prefix + "_"):
+            suffix = qid.split("_", 1)[1]
+            if suffix.isdigit():
+                max_n = max(max_n, int(suffix))
+    return f"{prefix}_{max_n + 1:03d}"
 
 
 def _preview(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], bool]:
@@ -275,11 +290,12 @@ def run_investigation_sql(
     index_name = "auditor_queries.json" if role == "auditor" else "queries.json"
     index_path = run_dir / index_name
     queries = _read_json(index_path) if index_path.exists() else []
-    query_id = ("a_" if role == "auditor" else "q_") + f"{len(queries) + 1:03d}"
+    query_id = _next_query_id(run_dir, queries, prefix="a" if role == "auditor" else "q")
     record = {
         "id": query_id,
         "query_id": query_id,
         "role": role,
+        "status": "active",
         "purpose": purpose,
         "sql": result.sql,
         "executed_sql": result.executed_sql,
@@ -290,13 +306,17 @@ def run_investigation_sql(
         "fanout": fanout,
         "saved_at": utc_now(),
     }
-    write_json(run_dir / "queries" / f"{query_id}.json", record)
+    query_path = run_dir / "queries" / f"{query_id}.json"
+    if query_path.exists():
+        raise InvestigationError(f"refusing to overwrite existing query id {query_id}")
+    write_json(query_path, record)
     queries.append(
         {
             "id": query_id,
             "query_id": query_id,
             "name": query_id,
             "role": role,
+            "status": "active",
             "purpose": purpose,
             "sql": result.sql,
             "row_count": result.row_count,
@@ -322,6 +342,97 @@ def run_investigation_sql(
         "preview_truncated": preview_truncated,
         "fanout_checked": bool(fanout.get("checked")),
     }
+
+
+def retire_query(
+    run_id: str,
+    query_id: str,
+    *,
+    reason: str,
+    superseded_by: str | None = None,
+    runs_dir: str | Path = "runs",
+) -> dict[str, Any]:
+    """Retire a saved analyst query without deleting it or reusing its id."""
+    run_dir = run_dir_for(run_id, runs_dir)
+    query_id = str(query_id or "").strip()
+    reason = str(reason or "").strip()
+    if not query_id:
+        raise InvestigationError("query_id is required")
+    if not reason:
+        raise InvestigationError("retire reason is required")
+    if query_id == "rule_sim" or query_id.startswith("simulate_"):
+        raise InvestigationError("rule simulation records cannot be retired through this tool")
+    index_path = run_dir / "queries.json"
+    queries = _read_json(index_path) if index_path.exists() else []
+    target = None
+    for item in queries:
+        if (item.get("query_id") or item.get("id")) == query_id:
+            target = item
+            break
+    if target is None:
+        raise InvestigationError(f"unknown query_id {query_id}")
+    if _query_is_retired(target):
+        return {
+            "ok": True,
+            "query_id": query_id,
+            "status": "retired",
+            "already_retired": True,
+        }
+    if superseded_by:
+        replacement = next(
+            (
+                item
+                for item in queries
+                if (item.get("query_id") or item.get("id")) == superseded_by
+            ),
+            None,
+        )
+        if replacement is None:
+            raise InvestigationError(f"superseded_by query_id {superseded_by} does not exist")
+        if _query_is_retired(replacement):
+            raise InvestigationError("superseded_by must name an active query")
+        if superseded_by == query_id:
+            raise InvestigationError("a query cannot supersede itself")
+    target["status"] = "retired"
+    target["retired_at"] = utc_now()
+    target["retire_reason"] = reason
+    if superseded_by:
+        target["superseded_by"] = superseded_by
+    write_json(index_path, queries)
+    detail_path = run_dir / "queries" / f"{query_id}.json"
+    if detail_path.exists():
+        detail = _read_json(detail_path)
+        detail["status"] = "retired"
+        detail["retired_at"] = target["retired_at"]
+        detail["retire_reason"] = reason
+        if superseded_by:
+            detail["superseded_by"] = superseded_by
+        write_json(detail_path, detail)
+    return {
+        "ok": True,
+        "query_id": query_id,
+        "status": "retired",
+        "superseded_by": superseded_by,
+        "reason": reason,
+    }
+
+
+def retire_active_queries(
+    run_id: str,
+    *,
+    reason: str,
+    runs_dir: str | Path = "runs",
+) -> list[str]:
+    run_dir = run_dir_for(run_id, runs_dir)
+    queries = _read_json(run_dir / "queries.json") if (run_dir / "queries.json").exists() else []
+    retired: list[str] = []
+    for item in queries:
+        qid = str(item.get("query_id") or item.get("id") or "")
+        if not qid.startswith("q_") or _query_is_retired(item):
+            continue
+        retire_query(run_id, qid, reason=reason, runs_dir=runs_dir)
+        retired.append(qid)
+    return retired
 
 
 def get_query(
@@ -419,6 +530,10 @@ def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[
         )
     if not claims:
         errors.append("findings must include at least one claim")
+    for hyp in findings.get("hypotheses") or []:
+        for qid in hyp.get("evidence_query_ids") or []:
+            if qid in queries and _query_is_retired(queries[qid]):
+                errors.append(f"hypothesis {hyp.get('id')} cites retired query_id {qid}")
     for idx, claim in enumerate(claims):
         numbers = claim.get("numbers") or []
         if not numbers and findings.get("outcome") == "answered":
@@ -429,6 +544,9 @@ def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[
             row = int(item.get("row") or 0)
             if not qid or qid not in queries:
                 errors.append(f"claim {idx} number {n_idx} cites unknown query_id {qid}")
+                continue
+            if _query_is_retired(queries[qid]):
+                errors.append(f"claim {idx} number {n_idx} cites retired query_id {qid}")
                 continue
             if not column:
                 errors.append(f"claim {idx} number {n_idx} is missing column")
@@ -792,6 +910,12 @@ def investigation_status(run_id: str, *, runs_dir: str | Path = "runs") -> dict[
         "status": meta.get("status"),
         "question": meta.get("question"),
         "query_ids": [q.get("query_id") or q.get("id") for q in queries],
+        "active_query_ids": [
+            q.get("query_id") or q.get("id") for q in queries if not _query_is_retired(q)
+        ],
+        "retired_query_ids": [
+            q.get("query_id") or q.get("id") for q in queries if _query_is_retired(q)
+        ],
         "has_plan": (run_dir / "plan.json").exists(),
         "has_findings": (run_dir / "findings.json").exists(),
         "scripted": bool(meta.get("scripted")),

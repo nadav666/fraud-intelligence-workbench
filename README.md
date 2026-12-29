@@ -14,6 +14,7 @@ The system loads CSV, CSV.gz, Parquet, or SQLite into DuckDB, proposes a canonic
 - **Live Claude Code on a Claude Pro subscription has not been verified here.** No Claude Code session was run in this environment.
 - Optional live adapters exist for Anthropic, OpenAI, and Gemini. They can drive the headless investigation loop with separate analyst and auditor models and token, round, and cost caps. The live LLM path has not been verified here.
 - Scripted / mock investigation output is labeled `SCRIPTED_OUTPUT`.
+- Investigation audit re-execution accepts valid tied `LIMIT` pages and unordered results. A saved row that the warehouse does not support still fails.
 - Public research datasets such as PaySim or IEEE-CIS can be pointed at with the same CLI. They are not vendored here.
 
 ## Architecture

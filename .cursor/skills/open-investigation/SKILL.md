@@ -31,6 +31,10 @@ Do not call bare `python`.
   in a fresh session or the `investigation-auditor` subagent.
 - Keep tool use lean. Prefer aggregates over row dumps.
 - If a query uses `LIMIT`, add a unique `ORDER BY` tie-breaker so re-execution is stable.
+- If a saved query genuinely fails audit re-execution, retire it with
+  `retire_investigation_query`. The retired query stays on record. Never cite a
+  retired query, and never reuse or overwrite a query id. Run a replacement query
+  and cite the new id.
 
 ## Workflow
 
@@ -62,7 +66,10 @@ Do not call bare `python`.
 6. **Independent audit**
    - Do not audit your own work.
    - Parent prompt: `Launch the investigation-auditor subagent. Give it only the question, schema_map path, DuckDB path, and runs/<run_id>/.`
-   - If the auditor FAILs, fix the saved artifacts and retry at most twice.
+   - If the auditor FAILs because a saved query does not re-execute cleanly,
+     call `retire_investigation_query` with the failed `query_id` and a reason,
+     run a replacement query, rewrite findings against active query ids, and
+     retry at most twice. Do not delete the failed query.
 
 ## Output checklist
 

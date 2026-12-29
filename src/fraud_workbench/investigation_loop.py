@@ -26,15 +26,15 @@ from fraud_workbench.open_investigation import (
     simulate_investigation_rule,
     start_investigation,
 )
+from fraud_workbench.paths import resolve_user_path
+from fraud_workbench.reports import write_json
+from fraud_workbench.schema_map import load_schema_map
 
 
 def _saved_rows(run_id: str, query_id: str, runs_dir: str | Path) -> list[dict[str, Any]]:
     path = run_dir_for(run_id, runs_dir) / "queries" / f"{query_id}.json"
     payload = json.loads(path.read_text(encoding="utf-8"))
     return list(payload.get("rows") or [])
-from fraud_workbench.paths import resolve_user_path
-from fraud_workbench.reports import write_json
-from fraud_workbench.schema_map import load_schema_map
 
 JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
@@ -117,6 +117,15 @@ def _scripted_analyst(
     meta = load_metadata(run_dir)
     schema = load_schema_map(meta["schema_map_path"])
     snapshot = compact_schema(meta["db_path"], meta["schema_map_path"])
+    # A retry retires the previous scripted queries. Ids stay on record and are
+    # never reused or overwritten.
+    from fraud_workbench.open_investigation import retire_active_queries
+
+    retire_active_queries(
+        run_id,
+        reason="superseded by scripted retry",
+        runs_dir=runs_dir,
+    )
     save_plan(run_id, _scripted_plan(question), runs_dir=runs_dir)
 
     fraud = fraud_expr(schema)
@@ -159,7 +168,7 @@ def _scripted_analyst(
                    SUM({fraud}) * 1.0 / COUNT(*) AS fraud_rate
             FROM {view}
             GROUP BY 1
-            ORDER BY fraud_n DESC
+            ORDER BY fraud_n DESC, segment ASC
             LIMIT 8
             """,
             purpose=f"fraud rate by {dim}",
@@ -283,7 +292,9 @@ def _scripted_analyst(
 def _analyst_prompt(question: str, schema: dict[str, Any], state: dict[str, Any], fix: list[str] | None) -> str:
     return (
         "You are the analyst for a fraud investigation. Reply with ONE JSON object only.\n"
-        "Allowed actions: save_plan, sql, simulate_rule, save_findings.\n"
+        "Allowed actions: save_plan, sql, simulate_rule, retire_query, save_findings.\n"
+        "If a saved query fails audit re-execution, retire_query with query_id and reason, "
+        "then run a replacement query. Do not cite a retired query. Query ids are never reused.\n"
         "save_plan fields: hypotheses[{id,statement}], tasks[{id,description}].\n"
         "sql fields: sql, purpose. Query base tables, related tables, and the unified view. "
         "Aggregate one-to-many joins. Do not invent numbers.\n"
@@ -334,6 +345,20 @@ def _live_analyst_round(
             history.append({"role": "user", "content": json.dumps(result, default=str)[:1500]})
         elif kind == "simulate_rule":
             simulate_investigation_rule(run_id, action.get("conditions") or [], runs_dir=runs_dir)
+        elif kind == "retire_query":
+            from fraud_workbench.open_investigation import retire_query
+
+            try:
+                retired = retire_query(
+                    run_id,
+                    str(action.get("query_id") or ""),
+                    reason=str(action.get("reason") or "retired after audit failure"),
+                    superseded_by=action.get("superseded_by"),
+                    runs_dir=runs_dir,
+                )
+            except Exception as exc:  # noqa: BLE001
+                retired = {"ok": False, "error": str(exc)}
+            history.append({"role": "user", "content": json.dumps(retired, default=str)[:1500]})
         elif kind == "save_findings":
             saved = save_findings(run_id, action.get("findings") or action, runs_dir=runs_dir, strict=True)
             findings_saved = bool(saved.get("ok"))

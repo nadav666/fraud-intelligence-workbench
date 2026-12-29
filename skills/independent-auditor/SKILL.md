@@ -24,7 +24,8 @@ Do not call bare `python`.
   fresh auditor session or subagent.
 - Stay schema-agnostic. Recompute figures from DuckDB, related tables, and `fraud_events`.
 - Every number in the Markdown report must trace to a JSON fact or SQL output.
-  In an open investigation, every finding number must match a saved `query_id`.
+  In an open investigation, every finding number must match an active saved `query_id`.
+  Retired queries stay in `queries.json` for traceability and are not re-executed.
 - Rules stay `needs_review`. Never auto-apply a rule.
 - Flag target/decision leakage, including rules that use a post-decision column
   such as `status = rejected`.

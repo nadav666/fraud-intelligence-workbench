@@ -37,7 +37,7 @@ The MCP default warehouse is `output/demo/warehouse.duckdb` after the demo.
 2. `Use the schema-onboarding skill on data/generated/b2b_payments. Do not approve the schema map until I answer the clarifying questions.`
 3. `Use the fraud-investigation skill, then the rule-engineering skill, on output/demo/warehouse.duckdb and output/demo/schema_map.yaml. Do not approve any rule.`
 4. Open question, analyst session:
-   `Use the open-investigation skill. Question: Why did the fraud rate rise among new customers, and is it related to shared devices? Warehouse: output/dataset1/warehouse.duckdb. Schema map: output/dataset1/schema_map.yaml. Save the plan, run your own read-only SQL, and save findings whose numbers cite query ids. Do not audit your own work.`
+   `Use the open-investigation skill. Question: Why did the fraud rate rise among new customers, and is it related to shared devices? Warehouse: output/dataset1/warehouse.duckdb. Schema map: output/dataset1/schema_map.yaml. Save the plan, run your own read-only SQL, and save findings whose numbers cite query ids. If a saved query fails audit re-execution, retire it with retire_investigation_query, run a replacement query, and do not cite the retired id. Do not audit your own work.`
 5. Auditor subagent:
    `Launch the investigation-auditor subagent. Give it only the question, output/dataset1/schema_map.yaml, output/dataset1/warehouse.duckdb, and the saved runs/<run_id>/ artifacts. The writer must not audit its own work.`
 6. Auditor, separate session: exit this chat, start a new Claude Code session in the same folder, then say: `You are the independent auditor. Do not continue any previous analyst conversation. Use the independent-auditor skill on the latest open investigation run.`

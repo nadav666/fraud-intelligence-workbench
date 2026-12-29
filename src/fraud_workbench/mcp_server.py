@@ -470,6 +470,37 @@ def run_investigation_sql_tool(
 
 
 @mcp.tool(
+    name="retire_investigation_query",
+    description=(
+        "Retire a saved investigation query after a genuine audit failure. The query "
+        "stays on record, its id is never reused, and later findings must not cite it. "
+        "Run a replacement query after retiring the failed one."
+    ),
+)
+def retire_investigation_query_tool(
+    run_id: str,
+    query_id: str,
+    reason: str,
+    superseded_by: str | None = None,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import InvestigationError, retire_query
+
+    try:
+        return _compact(
+            retire_query(
+                run_id,
+                query_id,
+                reason=reason,
+                superseded_by=superseded_by,
+                runs_dir=runs_dir,
+            )
+        )
+    except (InvestigationError, FileNotFoundError) as exc:
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
     name="get_investigation_query",
     description="Fetch a compact preview of a saved investigation query by query_id.",
 )
