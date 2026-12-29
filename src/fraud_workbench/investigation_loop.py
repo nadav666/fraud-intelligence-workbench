@@ -26,15 +26,15 @@ from fraud_workbench.open_investigation import (
     simulate_investigation_rule,
     start_investigation,
 )
+from fraud_workbench.paths import resolve_user_path
+from fraud_workbench.reports import write_json
+from fraud_workbench.schema_map import load_schema_map
 
 
 def _saved_rows(run_id: str, query_id: str, runs_dir: str | Path) -> list[dict[str, Any]]:
     path = run_dir_for(run_id, runs_dir) / "queries" / f"{query_id}.json"
     payload = json.loads(path.read_text(encoding="utf-8"))
     return list(payload.get("rows") or [])
-from fraud_workbench.paths import resolve_user_path
-from fraud_workbench.reports import write_json
-from fraud_workbench.schema_map import load_schema_map
 
 JSON_OBJECT = re.compile(r"\{.*\}", re.DOTALL)
 
@@ -117,6 +117,9 @@ def _scripted_analyst(
     meta = load_metadata(run_dir)
     schema = load_schema_map(meta["schema_map_path"])
     snapshot = compact_schema(meta["db_path"], meta["schema_map_path"])
+    # A retry rewrites the scripted query set. Leaving prior queries in
+    # queries.json would make the auditor re-check failures the retry cannot fix.
+    write_json(run_dir / "queries.json", [])
     save_plan(run_id, _scripted_plan(question), runs_dir=runs_dir)
 
     fraud = fraud_expr(schema)
@@ -159,7 +162,7 @@ def _scripted_analyst(
                    SUM({fraud}) * 1.0 / COUNT(*) AS fraud_rate
             FROM {view}
             GROUP BY 1
-            ORDER BY fraud_n DESC
+            ORDER BY fraud_n DESC, segment ASC
             LIMIT 8
             """,
             purpose=f"fraud rate by {dim}",

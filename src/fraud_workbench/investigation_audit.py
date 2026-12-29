@@ -16,12 +16,12 @@ from fraud_workbench.auditor import (
     IGNORED_WRITER_FILES,
     GateResult,
     _close,
-    _compare_rows,
     audit_markdown,
     collect_traceable_numbers,
     extract_report_dates,
     extract_report_numbers,
 )
+from fraud_workbench.query_stability import compare_saved_query
 from fraud_workbench.db import connect, quote_ident
 from fraud_workbench.fanout import FanoutError, check_query_fanout
 from fraud_workbench.integrity import run_integrity_gate
@@ -39,7 +39,6 @@ from fraud_workbench.reports import write_json, write_text
 from fraud_workbench.rules import RuleCostConfig, evaluate_rule, rule_predicate
 from fraud_workbench.runs import schema_map_hash, utc_now
 from fraud_workbench.schema_map import load_schema_map
-from fraud_workbench.sql_guard import execute_readonly
 from fraud_workbench.views import create_unified_view
 from fraud_workbench.evidence import EvidenceLog
 
@@ -198,8 +197,12 @@ def gate_sql_validation(ctx: dict[str, Any], con) -> GateResult:
         except FanoutError as exc:
             failed.append(f"query {qid} fan-out: {exc}")
         try:
-            live = execute_readonly(con, sql, row_limit=max(int(item.get("row_count") or 1), 1) + 5)
-            mismatch = _compare_rows(item.get("result"), live.rows)
+            mismatch = compare_saved_query(
+                con,
+                sql,
+                item.get("result"),
+                row_limit=max(int(item.get("row_count") or 1), 1) + 5,
+            )
         except Exception as exc:  # noqa: BLE001
             failed.append(f"could not re-execute query {qid}: {exc}")
             continue
