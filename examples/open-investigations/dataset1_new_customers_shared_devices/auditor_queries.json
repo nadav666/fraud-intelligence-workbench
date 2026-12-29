@@ -1,0 +1,18 @@
+[
+  {
+    "id": "a_001",
+    "query_id": "a_001",
+    "name": "a_001",
+    "role": "auditor",
+    "purpose": "auditor check of October electronics fraud count",
+    "sql": "SELECT COUNT(*) AS n, SUM(fraud_reported) AS fraud_n FROM transactions WHERE merchant_category = 'electronics' AND ts >= TIMESTAMP '2026-10-01'",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "n": 11143,
+        "fraud_n": 564
+      }
+    ]
+  }
+]

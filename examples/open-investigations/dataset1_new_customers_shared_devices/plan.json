@@ -1,0 +1,50 @@
+{
+  "question": "Why did the fraud rate rise among new customers, and is it related to shared devices?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "statement": "The fraud rate rose, and the rise is concentrated among newly seen cards or customers."
+    },
+    {
+      "id": "h2",
+      "statement": "The rise is related to shared devices or shared network identifiers."
+    },
+    {
+      "id": "h3",
+      "statement": "The rise is explained by another segment, such as merchant category, issuer, or device age, and the new-customer premise is false."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "description": "Measure monthly fraud rate and volume to confirm whether a rise occurred.",
+      "hypothesis_ids": [
+        "h1"
+      ]
+    },
+    {
+      "id": "t2",
+      "description": "Define new cards by first-seen date and compare fraud rates for new vs established cards.",
+      "hypothesis_ids": [
+        "h1",
+        "h3"
+      ]
+    },
+    {
+      "id": "t3",
+      "description": "Check whether a device identifier exists; if not, test weaker proxies such as device age, device type, and shared IPs.",
+      "hypothesis_ids": [
+        "h2"
+      ]
+    },
+    {
+      "id": "t4",
+      "description": "Break the later-period fraud count down by merchant category and issuer as alternative explanations.",
+      "hypothesis_ids": [
+        "h3"
+      ]
+    }
+  ],
+  "notes": "",
+  "saved_at": "2026-12-29T10:55:48Z"
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fraud-workbench"
-version = "0.3.1"
+version = "0.4.0"
 description = "AI Fraud Intelligence Workbench — schema-flexible DuckDB analytics for fraud, risk, and payments."
 readme = "README.md"
 requires-python = ">=3.12,<3.15"

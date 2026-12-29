@@ -35,7 +35,7 @@ mcp = MCPServer(
         "No write SQL is accepted from the model. Rule proposals always require "
         "human approval. The writer must never self-approve."
     ),
-    version="0.3.1",
+    version="0.4.0",
 )
 
 
@@ -45,6 +45,10 @@ def _cfg() -> WorkbenchConfig:
 
 def _json(payload: Any) -> str:
     return json.dumps(payload, indent=2, default=str)
+
+
+def _compact(payload: Any) -> str:
+    return json.dumps(payload, separators=(",", ":"), default=str)
 
 
 @mcp.tool(
@@ -376,6 +380,245 @@ def run_audited_workflow_tool(
             "attempts": result["attempts"],
             "approval_required": True,
             "executive_report_path": str(Path(result["run_dir"]) / "executive_report.md"),
+        }
+    )
+
+
+@mcp.tool(
+    name="start_open_investigation",
+    description=(
+        "Start a goal-driven investigation for one analyst question. Returns a "
+        "run_id, integrity status, and a compact schema of tables, columns, and joins."
+    ),
+)
+def start_open_investigation_tool(
+    question: str,
+    db_path: str,
+    schema_map_path: str,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import start_investigation
+
+    return _compact(
+        start_investigation(question, db_path, schema_map_path, runs_dir=runs_dir, mode="mcp")
+    )
+
+
+@mcp.tool(
+    name="investigation_schema",
+    description=(
+        "Compact schema for an open investigation: tables, columns, row counts, "
+        "canonical mappings, and joins. Prefer this over describe_schema to save tokens."
+    ),
+)
+def investigation_schema_tool(
+    db_path: str | None = None,
+    schema_map_path: str | None = None,
+    run_id: str | None = None,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import compact_schema, load_metadata, run_dir_for
+
+    if run_id:
+        meta = load_metadata(run_dir_for(run_id, runs_dir))
+        db_path = db_path or meta["db_path"]
+        schema_map_path = schema_map_path or meta["schema_map_path"]
+    if not db_path or not schema_map_path:
+        return _compact({"ok": False, "error": "db_path and schema_map_path or run_id are required"})
+    return _compact(compact_schema(db_path, schema_map_path))
+
+
+@mcp.tool(
+    name="save_investigation_plan",
+    description=(
+        "Save a short investigation plan with hypotheses and tasks. "
+        "plan_json must include non-empty hypotheses and tasks."
+    ),
+)
+def save_investigation_plan_tool(
+    run_id: str,
+    plan_json: str,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import InvestigationError, save_plan
+
+    try:
+        return _compact(save_plan(run_id, plan_json, runs_dir=runs_dir))
+    except (InvestigationError, json.JSONDecodeError, FileNotFoundError) as exc:
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
+    name="run_investigation_sql",
+    description=(
+        "Run persisted read-only SQL for an open investigation. Returns a query_id "
+        "and a short preview. Rejects write SQL, timeouts, row-limit overflow, and JOIN fan-out. "
+        "Query base tables, related tables, and fraud_events."
+    ),
+)
+def run_investigation_sql_tool(
+    run_id: str,
+    sql: str,
+    purpose: str = "",
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import run_investigation_sql
+
+    return _compact(
+        run_investigation_sql(run_id, sql, purpose=purpose, role="analyst", runs_dir=runs_dir)
+    )
+
+
+@mcp.tool(
+    name="get_investigation_query",
+    description="Fetch a compact preview of a saved investigation query by query_id.",
+)
+def get_investigation_query_tool(
+    run_id: str,
+    query_id: str,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import get_query
+
+    try:
+        return _compact(get_query(run_id, query_id, runs_dir=runs_dir, role="analyst"))
+    except (FileNotFoundError, ValueError) as exc:
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
+    name="simulate_investigation_rule",
+    description=(
+        "Evaluate a candidate rule with the existing holdout simulation and persist "
+        "the metrics as query_id rule_sim. Status stays needs_review."
+    ),
+)
+def simulate_investigation_rule_tool(
+    run_id: str,
+    conditions_json: str,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import simulate_investigation_rule
+
+    try:
+        return _compact(
+            simulate_investigation_rule(run_id, conditions_json, runs_dir=runs_dir)
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
+    name="save_investigation_findings",
+    description=(
+        "Save findings whose every number cites a query_id, column, and row. "
+        "Valid outcomes: answered, cannot_answer, premise_false. Writes the report "
+        "and appends the knowledge log. Human approval is still required."
+    ),
+)
+def save_investigation_findings_tool(
+    run_id: str,
+    findings_json: str,
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import save_findings
+
+    try:
+        return _compact(save_findings(run_id, findings_json, runs_dir=runs_dir, strict=True))
+    except Exception as exc:  # noqa: BLE001
+        return _compact({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(
+    name="run_auditor_sql",
+    description=(
+        "Independent auditor check query. Isolated from the analyst conversation. "
+        "Persists as a_00N and uses the same read-only, timeout, and fan-out guards."
+    ),
+)
+def run_auditor_sql_tool(
+    run_id: str,
+    sql: str,
+    purpose: str = "",
+    runs_dir: str = "runs",
+) -> str:
+    from fraud_workbench.open_investigation import run_investigation_sql
+
+    return _compact(
+        run_investigation_sql(run_id, sql, purpose=purpose, role="auditor", runs_dir=runs_dir)
+    )
+
+
+@mcp.tool(
+    name="audit_open_investigation",
+    description=(
+        "Independently audit an open investigation. Re-executes saved queries, checks "
+        "cited numbers, and applies the seven quality gates. Isolated context only."
+    ),
+)
+def audit_open_investigation_tool(
+    run_id: str,
+    runs_dir: str = "runs",
+    goal: str | None = None,
+) -> str:
+    from fraud_workbench.investigation_audit import audit_open_investigation
+    from fraud_workbench.open_investigation import run_dir_for
+
+    report = audit_open_investigation(run_dir_for(run_id, runs_dir), goal=goal)
+    return _compact(
+        {
+            "verdict": report["verdict"],
+            "run_id": report["run_id"],
+            "gates": [
+                {"gate": g["gate"], "status": g["status"], "failed_assertions": g["failed_assertions"]}
+                for g in report["gates"]
+            ],
+            "failed_assertions": report["failed_assertions"],
+            "fix_instructions": report["fix_instructions"],
+            "adversarial_challenges": report["adversarial_challenges"],
+            "isolated_context": True,
+            "scripted": report.get("scripted"),
+        }
+    )
+
+
+@mcp.tool(
+    name="run_open_investigation_loop",
+    description=(
+        "Headless investigation loop. Mock/offline mode is scripted and labeled "
+        "SCRIPTED_OUTPUT. Live providers use separate analyst and auditor adapters "
+        "with token, round, and cost caps. Final report still needs human approval."
+    ),
+)
+def run_open_investigation_loop_tool(
+    question: str,
+    db_path: str,
+    schema_map_path: str,
+    runs_dir: str = "runs",
+    max_retries: int = 2,
+) -> str:
+    from fraud_workbench.investigation_loop import run_open_investigation
+
+    result = run_open_investigation(
+        question,
+        db_path,
+        schema_map_path,
+        runs_dir=runs_dir,
+        max_retries=max_retries,
+    )
+    return _compact(
+        {
+            "run_id": result["run_id"],
+            "run_dir": result["run_dir"],
+            "verdict": result["verdict"],
+            "outcome": result.get("outcome"),
+            "attempts": [
+                {"attempt": a["attempt"], "verdict": a["verdict"], "failed_assertions": a["failed_assertions"]}
+                for a in result["attempts"]
+            ],
+            "approval_required": True,
+            "scripted": result.get("scripted"),
+            "scripted_label": result.get("scripted_label"),
         }
     )
 

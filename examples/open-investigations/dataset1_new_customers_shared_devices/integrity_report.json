@@ -1,0 +1,1105 @@
+{
+  "dataset_name": "cnp_3ds",
+  "view_name": "fraud_events",
+  "overall_status": "WARN",
+  "generated_at": "2026-12-29T10:55:48Z",
+  "checks": [
+    {
+      "name": "row_counts_and_schema_conformance",
+      "status": "PASS",
+      "summary": "Base table transactions has 398403 rows; schema columns resolved.",
+      "sql": [
+        "SELECT table_name, table_type FROM information_schema.tables WHERE table_schema = 'main' ORDER BY table_name",
+        "DESCRIBE \"transactions\"",
+        "SELECT COUNT(*) AS n FROM \"transactions\""
+      ],
+      "result": {
+        "objects": [
+          {
+            "table_name": "fraud_events",
+            "table_type": "VIEW"
+          },
+          {
+            "table_name": "transactions",
+            "table_type": "BASE TABLE"
+          }
+        ],
+        "row_counts": {
+          "transactions": 398403
+        },
+        "missing": []
+      },
+      "details": {}
+    },
+    {
+      "name": "primary_key_uniqueness",
+      "status": "PASS",
+      "summary": "transactions.trx_id is unique across 398403 rows.",
+      "sql": [
+        "SELECT\n          COUNT(*) AS row_count,\n          COUNT(DISTINCT \"trx_id\") AS distinct_pk,\n          COUNT(*) FILTER (WHERE \"trx_id\" IS NULL) AS null_pk\n        FROM \"transactions\"",
+        "SELECT \"trx_id\" AS pk, COUNT(*) AS n\n        FROM \"transactions\"\n        GROUP BY \"trx_id\"\n        HAVING COUNT(*) > 1\n        ORDER BY n DESC\n        LIMIT 20"
+      ],
+      "result": {
+        "stats": {
+          "row_count": 398403,
+          "distinct_pk": 398403,
+          "null_pk": 0
+        },
+        "duplicate_examples": []
+      },
+      "details": {}
+    },
+    {
+      "name": "null_rates_critical_fields",
+      "status": "PASS",
+      "summary": "NULL rates on mapped fields are within tolerance.",
+      "sql": [
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"trx_id\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"ts\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"amount_usd\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"pan\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"pan\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"merchant\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"merchant\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"fraud_reported\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"fraud_reported\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"decision\" IS NULL) AS null_count\n            FROM \"transactions\"",
+        "SELECT\n              COUNT(*) AS row_count,\n              COUNT(*) FILTER (WHERE \"decision\" IS NULL) AS null_count\n            FROM \"transactions\""
+      ],
+      "result": {
+        "transaction_id": {
+          "table": "transactions",
+          "column": "trx_id",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "timestamp": {
+          "table": "transactions",
+          "column": "ts",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "amount": {
+          "table": "transactions",
+          "column": "amount_usd",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "entity": {
+          "table": "transactions",
+          "column": "pan",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "card": {
+          "table": "transactions",
+          "column": "pan",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "counterparty": {
+          "table": "transactions",
+          "column": "merchant",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "merchant": {
+          "table": "transactions",
+          "column": "merchant",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "label": {
+          "table": "transactions",
+          "column": "fraud_reported",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "fraud_flag": {
+          "table": "transactions",
+          "column": "fraud_reported",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "status": {
+          "table": "transactions",
+          "column": "decision",
+          "null_count": 0,
+          "null_rate": 0.0
+        },
+        "decision": {
+          "table": "transactions",
+          "column": "decision",
+          "null_count": 0,
+          "null_rate": 0.0
+        }
+      },
+      "details": {}
+    },
+    {
+      "name": "timestamp_range_and_partial_period",
+      "status": "WARN",
+      "summary": "Partial trailing period detected: trailing week is incomplete: last date 2026-10-31 is not Sunday",
+      "sql": [
+        "SELECT\n          MIN(\"ts\") AS min_ts,\n          MAX(\"ts\") AS max_ts,\n          COUNT(*) AS row_count,\n          COUNT(*) FILTER (WHERE \"ts\" IS NULL) AS null_ts\n        FROM \"transactions\"",
+        "SELECT\n          CAST(\"ts\" AS DATE) AS event_date,\n          COUNT(*) AS n,\n          MIN(\"ts\") AS min_ts,\n          MAX(\"ts\") AS max_ts\n        FROM \"transactions\"\n        WHERE \"ts\" IS NOT NULL\n        GROUP BY 1\n        ORDER BY 1"
+      ],
+      "result": {
+        "range": {
+          "min_ts": "2026-06-01T00:03:04",
+          "max_ts": "2026-10-31T23:59:34",
+          "row_count": 398403,
+          "null_ts": 0
+        },
+        "daily": [
+          {
+            "event_date": "2026-06-01",
+            "n": 2238,
+            "min_ts": "2026-06-01T00:03:04",
+            "max_ts": "2026-06-01T23:59:02"
+          },
+          {
+            "event_date": "2026-06-02",
+            "n": 2329,
+            "min_ts": "2026-06-02T00:00:26",
+            "max_ts": "2026-06-02T23:59:58"
+          },
+          {
+            "event_date": "2026-06-03",
+            "n": 2413,
+            "min_ts": "2026-06-03T00:02:01",
+            "max_ts": "2026-06-03T23:58:32"
+          },
+          {
+            "event_date": "2026-06-04",
+            "n": 2448,
+            "min_ts": "2026-06-04T00:00:56",
+            "max_ts": "2026-06-04T23:56:42"
+          },
+          {
+            "event_date": "2026-06-05",
+            "n": 2632,
+            "min_ts": "2026-06-05T00:00:16",
+            "max_ts": "2026-06-05T23:59:43"
+          },
+          {
+            "event_date": "2026-06-06",
+            "n": 2084,
+            "min_ts": "2026-06-06T00:01:13",
+            "max_ts": "2026-06-06T23:59:32"
+          },
+          {
+            "event_date": "2026-06-07",
+            "n": 2070,
+            "min_ts": "2026-06-07T00:02:48",
+            "max_ts": "2026-06-07T23:59:57"
+          },
+          {
+            "event_date": "2026-06-08",
+            "n": 2389,
+            "min_ts": "2026-06-08T00:02:56",
+            "max_ts": "2026-06-08T23:59:27"
+          },
+          {
+            "event_date": "2026-06-09",
+            "n": 2364,
+            "min_ts": "2026-06-09T00:03:09",
+            "max_ts": "2026-06-09T23:59:55"
+          },
+          {
+            "event_date": "2026-06-10",
+            "n": 2421,
+            "min_ts": "2026-06-10T00:00:58",
+            "max_ts": "2026-06-10T23:59:40"
+          },
+          {
+            "event_date": "2026-06-11",
+            "n": 2546,
+            "min_ts": "2026-06-11T00:00:04",
+            "max_ts": "2026-06-11T23:58:20"
+          },
+          {
+            "event_date": "2026-06-12",
+            "n": 2541,
+            "min_ts": "2026-06-12T00:00:50",
+            "max_ts": "2026-06-12T23:59:26"
+          },
+          {
+            "event_date": "2026-06-13",
+            "n": 2114,
+            "min_ts": "2026-06-13T00:02:01",
+            "max_ts": "2026-06-13T23:59:03"
+          },
+          {
+            "event_date": "2026-06-14",
+            "n": 2031,
+            "min_ts": "2026-06-14T00:00:09",
+            "max_ts": "2026-06-14T23:59:54"
+          },
+          {
+            "event_date": "2026-06-15",
+            "n": 2351,
+            "min_ts": "2026-06-15T00:00:41",
+            "max_ts": "2026-06-15T23:59:21"
+          },
+          {
+            "event_date": "2026-06-16",
+            "n": 2307,
+            "min_ts": "2026-06-16T00:01:29",
+            "max_ts": "2026-06-16T23:57:52"
+          },
+          {
+            "event_date": "2026-06-17",
+            "n": 2467,
+            "min_ts": "2026-06-17T00:02:20",
+            "max_ts": "2026-06-17T23:58:43"
+          },
+          {
+            "event_date": "2026-06-18",
+            "n": 2482,
+            "min_ts": "2026-06-18T00:00:02",
+            "max_ts": "2026-06-18T23:58:53"
+          },
+          {
+            "event_date": "2026-06-19",
+            "n": 2568,
+            "min_ts": "2026-06-19T00:00:09",
+            "max_ts": "2026-06-19T23:59:54"
+          },
+          {
+            "event_date": "2026-06-20",
+            "n": 2101,
+            "min_ts": "2026-06-20T00:00:21",
+            "max_ts": "2026-06-20T23:58:51"
+          },
+          {
+            "event_date": "2026-06-21",
+            "n": 2022,
+            "min_ts": "2026-06-21T00:10:40",
+            "max_ts": "2026-06-21T23:59:58"
+          },
+          {
+            "event_date": "2026-06-22",
+            "n": 2462,
+            "min_ts": "2026-06-22T00:02:51",
+            "max_ts": "2026-06-22T23:59:13"
+          },
+          {
+            "event_date": "2026-06-23",
+            "n": 2396,
+            "min_ts": "2026-06-23T00:00:29",
+            "max_ts": "2026-06-23T23:59:00"
+          },
+          {
+            "event_date": "2026-06-24",
+            "n": 2517,
+            "min_ts": "2026-06-24T00:00:05",
+            "max_ts": "2026-06-24T23:59:59"
+          },
+          {
+            "event_date": "2026-06-25",
+            "n": 2575,
+            "min_ts": "2026-06-25T00:01:41",
+            "max_ts": "2026-06-25T23:59:32"
+          },
+          {
+            "event_date": "2026-06-26",
+            "n": 2722,
+            "min_ts": "2026-06-26T00:00:51",
+            "max_ts": "2026-06-26T23:59:54"
+          },
+          {
+            "event_date": "2026-06-27",
+            "n": 2096,
+            "min_ts": "2026-06-27T00:02:22",
+            "max_ts": "2026-06-27T23:58:04"
+          },
+          {
+            "event_date": "2026-06-28",
+            "n": 2004,
+            "min_ts": "2026-06-28T00:01:01",
+            "max_ts": "2026-06-28T23:58:52"
+          },
+          {
+            "event_date": "2026-06-29",
+            "n": 2397,
+            "min_ts": "2026-06-29T00:01:56",
+            "max_ts": "2026-06-29T23:59:31"
+          },
+          {
+            "event_date": "2026-06-30",
+            "n": 2364,
+            "min_ts": "2026-06-30T00:00:42",
+            "max_ts": "2026-06-30T23:59:34"
+          },
+          {
+            "event_date": "2026-07-01",
+            "n": 2494,
+            "min_ts": "2026-07-01T00:00:37",
+            "max_ts": "2026-07-01T23:57:17"
+          },
+          {
+            "event_date": "2026-07-02",
+            "n": 2498,
+            "min_ts": "2026-07-02T00:01:26",
+            "max_ts": "2026-07-02T23:59:16"
+          },
+          {
+            "event_date": "2026-07-03",
+            "n": 2611,
+            "min_ts": "2026-07-03T00:01:39",
+            "max_ts": "2026-07-03T23:57:41"
+          },
+          {
+            "event_date": "2026-07-04",
+            "n": 2171,
+            "min_ts": "2026-07-04T00:06:40",
+            "max_ts": "2026-07-04T23:58:18"
+          },
+          {
+            "event_date": "2026-07-05",
+            "n": 2151,
+            "min_ts": "2026-07-05T00:00:26",
+            "max_ts": "2026-07-05T23:59:56"
+          },
+          {
+            "event_date": "2026-07-06",
+            "n": 2439,
+            "min_ts": "2026-07-06T00:02:32",
+            "max_ts": "2026-07-06T23:59:50"
+          },
+          {
+            "event_date": "2026-07-07",
+            "n": 2515,
+            "min_ts": "2026-07-07T00:02:31",
+            "max_ts": "2026-07-07T23:58:55"
+          },
+          {
+            "event_date": "2026-07-08",
+            "n": 2532,
+            "min_ts": "2026-07-08T00:04:36",
+            "max_ts": "2026-07-08T23:59:20"
+          },
+          {
+            "event_date": "2026-07-09",
+            "n": 2554,
+            "min_ts": "2026-07-09T00:01:24",
+            "max_ts": "2026-07-09T23:59:43"
+          },
+          {
+            "event_date": "2026-07-10",
+            "n": 2637,
+            "min_ts": "2026-07-10T00:00:09",
+            "max_ts": "2026-07-10T23:58:50"
+          },
+          {
+            "event_date": "2026-07-11",
+            "n": 2259,
+            "min_ts": "2026-07-11T00:00:14",
+            "max_ts": "2026-07-11T23:59:28"
+          },
+          {
+            "event_date": "2026-07-12",
+            "n": 2061,
+            "min_ts": "2026-07-12T00:02:20",
+            "max_ts": "2026-07-12T23:58:38"
+          },
+          {
+            "event_date": "2026-07-13",
+            "n": 2426,
+            "min_ts": "2026-07-13T00:01:07",
+            "max_ts": "2026-07-13T23:59:41"
+          },
+          {
+            "event_date": "2026-07-14",
+            "n": 2516,
+            "min_ts": "2026-07-14T00:02:10",
+            "max_ts": "2026-07-14T23:59:56"
+          },
+          {
+            "event_date": "2026-07-15",
+            "n": 2562,
+            "min_ts": "2026-07-15T00:00:57",
+            "max_ts": "2026-07-15T23:58:49"
+          },
+          {
+            "event_date": "2026-07-16",
+            "n": 2685,
+            "min_ts": "2026-07-16T00:03:00",
+            "max_ts": "2026-07-16T23:58:34"
+          },
+          {
+            "event_date": "2026-07-17",
+            "n": 2790,
+            "min_ts": "2026-07-17T00:04:52",
+            "max_ts": "2026-07-17T23:59:53"
+          },
+          {
+            "event_date": "2026-07-18",
+            "n": 2228,
+            "min_ts": "2026-07-18T00:12:20",
+            "max_ts": "2026-07-18T23:59:41"
+          },
+          {
+            "event_date": "2026-07-19",
+            "n": 2121,
+            "min_ts": "2026-07-19T00:03:40",
+            "max_ts": "2026-07-19T23:57:51"
+          },
+          {
+            "event_date": "2026-07-20",
+            "n": 2496,
+            "min_ts": "2026-07-20T00:01:57",
+            "max_ts": "2026-07-20T23:59:29"
+          },
+          {
+            "event_date": "2026-07-21",
+            "n": 2483,
+            "min_ts": "2026-07-21T00:00:40",
+            "max_ts": "2026-07-21T23:59:31"
+          },
+          {
+            "event_date": "2026-07-22",
+            "n": 2549,
+            "min_ts": "2026-07-22T00:05:11",
+            "max_ts": "2026-07-22T23:58:57"
+          },
+          {
+            "event_date": "2026-07-23",
+            "n": 2542,
+            "min_ts": "2026-07-23T00:01:10",
+            "max_ts": "2026-07-23T23:58:57"
+          },
+          {
+            "event_date": "2026-07-24",
+            "n": 2675,
+            "min_ts": "2026-07-24T00:01:12",
+            "max_ts": "2026-07-24T23:59:44"
+          },
+          {
+            "event_date": "2026-07-25",
+            "n": 2252,
+            "min_ts": "2026-07-25T00:02:15",
+            "max_ts": "2026-07-25T23:58:28"
+          },
+          {
+            "event_date": "2026-07-26",
+            "n": 2117,
+            "min_ts": "2026-07-26T00:00:20",
+            "max_ts": "2026-07-26T23:59:27"
+          },
+          {
+            "event_date": "2026-07-27",
+            "n": 2487,
+            "min_ts": "2026-07-27T00:02:38",
+            "max_ts": "2026-07-27T23:59:26"
+          },
+          {
+            "event_date": "2026-07-28",
+            "n": 2504,
+            "min_ts": "2026-07-28T00:01:41",
+            "max_ts": "2026-07-28T23:59:05"
+          },
+          {
+            "event_date": "2026-07-29",
+            "n": 2579,
+            "min_ts": "2026-07-29T00:02:45",
+            "max_ts": "2026-07-29T23:58:33"
+          },
+          {
+            "event_date": "2026-07-30",
+            "n": 2614,
+            "min_ts": "2026-07-30T00:04:08",
+            "max_ts": "2026-07-30T23:59:41"
+          },
+          {
+            "event_date": "2026-07-31",
+            "n": 2673,
+            "min_ts": "2026-07-31T00:01:32",
+            "max_ts": "2026-07-31T23:58:58"
+          },
+          {
+            "event_date": "2026-08-01",
+            "n": 2323,
+            "min_ts": "2026-08-01T00:00:06",
+            "max_ts": "2026-08-01T23:59:02"
+          },
+          {
+            "event_date": "2026-08-02",
+            "n": 2192,
+            "min_ts": "2026-08-02T00:01:44",
+            "max_ts": "2026-08-02T23:59:54"
+          },
+          {
+            "event_date": "2026-08-03",
+            "n": 2463,
+            "min_ts": "2026-08-03T00:03:22",
+            "max_ts": "2026-08-03T23:59:45"
+          },
+          {
+            "event_date": "2026-08-04",
+            "n": 2543,
+            "min_ts": "2026-08-04T00:00:40",
+            "max_ts": "2026-08-04T23:59:09"
+          },
+          {
+            "event_date": "2026-08-05",
+            "n": 2530,
+            "min_ts": "2026-08-05T00:00:02",
+            "max_ts": "2026-08-05T23:59:39"
+          },
+          {
+            "event_date": "2026-08-06",
+            "n": 2632,
+            "min_ts": "2026-08-06T00:00:32",
+            "max_ts": "2026-08-06T23:58:43"
+          },
+          {
+            "event_date": "2026-08-07",
+            "n": 2680,
+            "min_ts": "2026-08-07T00:04:07",
+            "max_ts": "2026-08-07T23:59:34"
+          },
+          {
+            "event_date": "2026-08-08",
+            "n": 2346,
+            "min_ts": "2026-08-08T00:01:08",
+            "max_ts": "2026-08-08T23:59:14"
+          },
+          {
+            "event_date": "2026-08-09",
+            "n": 2190,
+            "min_ts": "2026-08-09T00:02:41",
+            "max_ts": "2026-08-09T23:59:07"
+          },
+          {
+            "event_date": "2026-08-10",
+            "n": 2611,
+            "min_ts": "2026-08-10T00:01:14",
+            "max_ts": "2026-08-10T23:59:24"
+          },
+          {
+            "event_date": "2026-08-11",
+            "n": 2551,
+            "min_ts": "2026-08-11T00:00:38",
+            "max_ts": "2026-08-11T23:56:13"
+          },
+          {
+            "event_date": "2026-08-12",
+            "n": 2662,
+            "min_ts": "2026-08-12T00:00:05",
+            "max_ts": "2026-08-12T23:58:54"
+          },
+          {
+            "event_date": "2026-08-13",
+            "n": 2666,
+            "min_ts": "2026-08-13T00:03:47",
+            "max_ts": "2026-08-13T23:59:53"
+          },
+          {
+            "event_date": "2026-08-14",
+            "n": 2816,
+            "min_ts": "2026-08-14T00:03:37",
+            "max_ts": "2026-08-14T23:59:07"
+          },
+          {
+            "event_date": "2026-08-15",
+            "n": 2279,
+            "min_ts": "2026-08-15T00:01:55",
+            "max_ts": "2026-08-15T23:59:06"
+          },
+          {
+            "event_date": "2026-08-16",
+            "n": 2221,
+            "min_ts": "2026-08-16T00:09:16",
+            "max_ts": "2026-08-16T23:59:06"
+          },
+          {
+            "event_date": "2026-08-17",
+            "n": 2555,
+            "min_ts": "2026-08-17T00:02:03",
+            "max_ts": "2026-08-17T23:59:33"
+          },
+          {
+            "event_date": "2026-08-18",
+            "n": 2578,
+            "min_ts": "2026-08-18T00:03:03",
+            "max_ts": "2026-08-18T23:55:34"
+          },
+          {
+            "event_date": "2026-08-19",
+            "n": 2576,
+            "min_ts": "2026-08-19T00:05:54",
+            "max_ts": "2026-08-19T23:59:57"
+          },
+          {
+            "event_date": "2026-08-20",
+            "n": 2635,
+            "min_ts": "2026-08-20T00:03:11",
+            "max_ts": "2026-08-20T23:59:31"
+          },
+          {
+            "event_date": "2026-08-21",
+            "n": 2895,
+            "min_ts": "2026-08-21T00:01:38",
+            "max_ts": "2026-08-21T23:59:53"
+          },
+          {
+            "event_date": "2026-08-22",
+            "n": 2309,
+            "min_ts": "2026-08-22T00:01:07",
+            "max_ts": "2026-08-22T23:59:45"
+          },
+          {
+            "event_date": "2026-08-23",
+            "n": 2225,
+            "min_ts": "2026-08-23T00:01:39",
+            "max_ts": "2026-08-23T23:59:54"
+          },
+          {
+            "event_date": "2026-08-24",
+            "n": 2621,
+            "min_ts": "2026-08-24T00:01:11",
+            "max_ts": "2026-08-24T23:59:58"
+          },
+          {
+            "event_date": "2026-08-25",
+            "n": 2613,
+            "min_ts": "2026-08-25T00:02:33",
+            "max_ts": "2026-08-25T23:59:40"
+          },
+          {
+            "event_date": "2026-08-26",
+            "n": 2604,
+            "min_ts": "2026-08-26T00:03:39",
+            "max_ts": "2026-08-26T23:58:58"
+          },
+          {
+            "event_date": "2026-08-27",
+            "n": 2844,
+            "min_ts": "2026-08-27T00:01:01",
+            "max_ts": "2026-08-27T23:59:40"
+          },
+          {
+            "event_date": "2026-08-28",
+            "n": 2803,
+            "min_ts": "2026-08-28T00:02:18",
+            "max_ts": "2026-08-28T23:59:49"
+          },
+          {
+            "event_date": "2026-08-29",
+            "n": 2421,
+            "min_ts": "2026-08-29T00:00:16",
+            "max_ts": "2026-08-29T23:59:26"
+          },
+          {
+            "event_date": "2026-08-30",
+            "n": 2275,
+            "min_ts": "2026-08-30T00:05:58",
+            "max_ts": "2026-08-30T23:59:18"
+          },
+          {
+            "event_date": "2026-08-31",
+            "n": 2623,
+            "min_ts": "2026-08-31T00:02:25",
+            "max_ts": "2026-08-31T23:58:59"
+          },
+          {
+            "event_date": "2026-09-01",
+            "n": 2539,
+            "min_ts": "2026-09-01T00:02:14",
+            "max_ts": "2026-09-01T23:59:48"
+          },
+          {
+            "event_date": "2026-09-02",
+            "n": 2695,
+            "min_ts": "2026-09-02T00:00:31",
+            "max_ts": "2026-09-02T23:58:41"
+          },
+          {
+            "event_date": "2026-09-03",
+            "n": 2839,
+            "min_ts": "2026-09-03T00:00:48",
+            "max_ts": "2026-09-03T23:58:51"
+          },
+          {
+            "event_date": "2026-09-04",
+            "n": 2988,
+            "min_ts": "2026-09-04T00:05:14",
+            "max_ts": "2026-09-04T23:59:35"
+          },
+          {
+            "event_date": "2026-09-05",
+            "n": 2396,
+            "min_ts": "2026-09-05T00:05:56",
+            "max_ts": "2026-09-05T23:59:53"
+          },
+          {
+            "event_date": "2026-09-06",
+            "n": 2235,
+            "min_ts": "2026-09-06T00:01:10",
+            "max_ts": "2026-09-06T23:59:51"
+          },
+          {
+            "event_date": "2026-09-07",
+            "n": 2659,
+            "min_ts": "2026-09-07T00:02:11",
+            "max_ts": "2026-09-07T23:59:56"
+          },
+          {
+            "event_date": "2026-09-08",
+            "n": 2639,
+            "min_ts": "2026-09-08T00:00:04",
+            "max_ts": "2026-09-08T23:58:19"
+          },
+          {
+            "event_date": "2026-09-09",
+            "n": 2737,
+            "min_ts": "2026-09-09T00:00:15",
+            "max_ts": "2026-09-09T23:59:31"
+          },
+          {
+            "event_date": "2026-09-10",
+            "n": 2805,
+            "min_ts": "2026-09-10T00:00:47",
+            "max_ts": "2026-09-10T23:59:16"
+          },
+          {
+            "event_date": "2026-09-11",
+            "n": 2834,
+            "min_ts": "2026-09-11T00:05:06",
+            "max_ts": "2026-09-11T23:57:50"
+          },
+          {
+            "event_date": "2026-09-12",
+            "n": 2450,
+            "min_ts": "2026-09-12T00:03:06",
+            "max_ts": "2026-09-12T23:59:30"
+          },
+          {
+            "event_date": "2026-09-13",
+            "n": 2296,
+            "min_ts": "2026-09-13T00:00:14",
+            "max_ts": "2026-09-13T23:58:27"
+          },
+          {
+            "event_date": "2026-09-14",
+            "n": 2622,
+            "min_ts": "2026-09-14T00:00:48",
+            "max_ts": "2026-09-14T23:58:18"
+          },
+          {
+            "event_date": "2026-09-15",
+            "n": 2714,
+            "min_ts": "2026-09-15T00:00:23",
+            "max_ts": "2026-09-15T23:58:21"
+          },
+          {
+            "event_date": "2026-09-16",
+            "n": 2846,
+            "min_ts": "2026-09-16T00:00:18",
+            "max_ts": "2026-09-16T23:59:47"
+          },
+          {
+            "event_date": "2026-09-17",
+            "n": 2750,
+            "min_ts": "2026-09-17T00:01:24",
+            "max_ts": "2026-09-17T23:59:20"
+          },
+          {
+            "event_date": "2026-09-18",
+            "n": 3061,
+            "min_ts": "2026-09-18T00:06:59",
+            "max_ts": "2026-09-18T23:59:06"
+          },
+          {
+            "event_date": "2026-09-19",
+            "n": 2441,
+            "min_ts": "2026-09-19T00:05:08",
+            "max_ts": "2026-09-19T23:57:36"
+          },
+          {
+            "event_date": "2026-09-20",
+            "n": 2320,
+            "min_ts": "2026-09-20T00:02:48",
+            "max_ts": "2026-09-20T23:59:58"
+          },
+          {
+            "event_date": "2026-09-21",
+            "n": 2794,
+            "min_ts": "2026-09-21T00:03:43",
+            "max_ts": "2026-09-21T23:58:28"
+          },
+          {
+            "event_date": "2026-09-22",
+            "n": 2658,
+            "min_ts": "2026-09-22T00:04:46",
+            "max_ts": "2026-09-22T23:59:51"
+          },
+          {
+            "event_date": "2026-09-23",
+            "n": 2709,
+            "min_ts": "2026-09-23T00:04:12",
+            "max_ts": "2026-09-23T23:59:57"
+          },
+          {
+            "event_date": "2026-09-24",
+            "n": 2814,
+            "min_ts": "2026-09-24T00:03:52",
+            "max_ts": "2026-09-24T23:59:19"
+          },
+          {
+            "event_date": "2026-09-25",
+            "n": 3022,
+            "min_ts": "2026-09-25T00:06:35",
+            "max_ts": "2026-09-25T23:58:09"
+          },
+          {
+            "event_date": "2026-09-26",
+            "n": 2487,
+            "min_ts": "2026-09-26T00:01:33",
+            "max_ts": "2026-09-26T23:59:31"
+          },
+          {
+            "event_date": "2026-09-27",
+            "n": 2285,
+            "min_ts": "2026-09-27T00:04:27",
+            "max_ts": "2026-09-27T23:58:50"
+          },
+          {
+            "event_date": "2026-09-28",
+            "n": 2728,
+            "min_ts": "2026-09-28T00:01:42",
+            "max_ts": "2026-09-28T23:59:10"
+          },
+          {
+            "event_date": "2026-09-29",
+            "n": 2746,
+            "min_ts": "2026-09-29T00:00:46",
+            "max_ts": "2026-09-29T23:58:52"
+          },
+          {
+            "event_date": "2026-09-30",
+            "n": 2798,
+            "min_ts": "2026-09-30T00:00:44",
+            "max_ts": "2026-09-30T23:59:36"
+          },
+          {
+            "event_date": "2026-10-01",
+            "n": 2891,
+            "min_ts": "2026-10-01T00:01:16",
+            "max_ts": "2026-10-01T23:59:03"
+          },
+          {
+            "event_date": "2026-10-02",
+            "n": 3069,
+            "min_ts": "2026-10-02T00:01:03",
+            "max_ts": "2026-10-02T23:58:27"
+          },
+          {
+            "event_date": "2026-10-03",
+            "n": 2484,
+            "min_ts": "2026-10-03T00:00:12",
+            "max_ts": "2026-10-03T23:59:42"
+          },
+          {
+            "event_date": "2026-10-04",
+            "n": 2403,
+            "min_ts": "2026-10-04T00:03:44",
+            "max_ts": "2026-10-04T23:59:25"
+          },
+          {
+            "event_date": "2026-10-05",
+            "n": 2890,
+            "min_ts": "2026-10-05T00:05:07",
+            "max_ts": "2026-10-05T23:59:51"
+          },
+          {
+            "event_date": "2026-10-06",
+            "n": 2778,
+            "min_ts": "2026-10-06T00:01:28",
+            "max_ts": "2026-10-06T23:59:53"
+          },
+          {
+            "event_date": "2026-10-07",
+            "n": 2859,
+            "min_ts": "2026-10-07T00:02:52",
+            "max_ts": "2026-10-07T23:58:31"
+          },
+          {
+            "event_date": "2026-10-08",
+            "n": 2989,
+            "min_ts": "2026-10-08T00:00:56",
+            "max_ts": "2026-10-08T23:59:28"
+          },
+          {
+            "event_date": "2026-10-09",
+            "n": 3054,
+            "min_ts": "2026-10-09T00:05:40",
+            "max_ts": "2026-10-09T23:59:55"
+          },
+          {
+            "event_date": "2026-10-10",
+            "n": 2530,
+            "min_ts": "2026-10-10T00:01:12",
+            "max_ts": "2026-10-10T23:59:33"
+          },
+          {
+            "event_date": "2026-10-11",
+            "n": 2440,
+            "min_ts": "2026-10-11T00:02:39",
+            "max_ts": "2026-10-11T23:57:28"
+          },
+          {
+            "event_date": "2026-10-12",
+            "n": 2805,
+            "min_ts": "2026-10-12T00:01:46",
+            "max_ts": "2026-10-12T23:59:51"
+          },
+          {
+            "event_date": "2026-10-13",
+            "n": 2839,
+            "min_ts": "2026-10-13T00:01:37",
+            "max_ts": "2026-10-13T23:59:46"
+          },
+          {
+            "event_date": "2026-10-14",
+            "n": 2990,
+            "min_ts": "2026-10-14T00:00:32",
+            "max_ts": "2026-10-14T23:59:35"
+          },
+          {
+            "event_date": "2026-10-15",
+            "n": 3017,
+            "min_ts": "2026-10-15T00:05:19",
+            "max_ts": "2026-10-15T23:59:58"
+          },
+          {
+            "event_date": "2026-10-16",
+            "n": 3154,
+            "min_ts": "2026-10-16T00:00:50",
+            "max_ts": "2026-10-16T23:59:45"
+          },
+          {
+            "event_date": "2026-10-17",
+            "n": 2592,
+            "min_ts": "2026-10-17T00:01:28",
+            "max_ts": "2026-10-17T23:59:44"
+          },
+          {
+            "event_date": "2026-10-18",
+            "n": 2415,
+            "min_ts": "2026-10-18T00:02:15",
+            "max_ts": "2026-10-18T23:59:49"
+          },
+          {
+            "event_date": "2026-10-19",
+            "n": 2789,
+            "min_ts": "2026-10-19T00:04:22",
+            "max_ts": "2026-10-19T23:59:41"
+          },
+          {
+            "event_date": "2026-10-20",
+            "n": 3648,
+            "min_ts": "2026-10-20T00:00:16",
+            "max_ts": "2026-10-20T23:59:39"
+          },
+          {
+            "event_date": "2026-10-21",
+            "n": 3833,
+            "min_ts": "2026-10-21T00:00:04",
+            "max_ts": "2026-10-21T23:58:51"
+          },
+          {
+            "event_date": "2026-10-22",
+            "n": 3249,
+            "min_ts": "2026-10-22T00:00:02",
+            "max_ts": "2026-10-22T23:58:06"
+          },
+          {
+            "event_date": "2026-10-23",
+            "n": 3282,
+            "min_ts": "2026-10-23T00:01:15",
+            "max_ts": "2026-10-23T23:59:24"
+          },
+          {
+            "event_date": "2026-10-24",
+            "n": 5437,
+            "min_ts": "2026-10-24T00:01:25",
+            "max_ts": "2026-10-24T23:59:18"
+          },
+          {
+            "event_date": "2026-10-25",
+            "n": 2585,
+            "min_ts": "2026-10-25T00:08:02",
+            "max_ts": "2026-10-25T23:59:50"
+          },
+          {
+            "event_date": "2026-10-26",
+            "n": 2976,
+            "min_ts": "2026-10-26T00:02:24",
+            "max_ts": "2026-10-26T23:59:51"
+          },
+          {
+            "event_date": "2026-10-27",
+            "n": 3064,
+            "min_ts": "2026-10-27T00:01:16",
+            "max_ts": "2026-10-27T23:59:52"
+          },
+          {
+            "event_date": "2026-10-28",
+            "n": 3032,
+            "min_ts": "2026-10-28T00:02:35",
+            "max_ts": "2026-10-28T23:59:48"
+          },
+          {
+            "event_date": "2026-10-29",
+            "n": 3250,
+            "min_ts": "2026-10-29T00:00:55",
+            "max_ts": "2026-10-29T23:58:57"
+          },
+          {
+            "event_date": "2026-10-30",
+            "n": 3417,
+            "min_ts": "2026-10-30T00:01:27",
+            "max_ts": "2026-10-30T23:57:37"
+          },
+          {
+            "event_date": "2026-10-31",
+            "n": 2781,
+            "min_ts": "2026-10-31T00:00:41",
+            "max_ts": "2026-10-31T23:59:34"
+          }
+        ],
+        "median_daily_count": 2555
+      },
+      "details": {
+        "flags": [
+          "trailing week is incomplete: last date 2026-10-31 is not Sunday"
+        ]
+      }
+    },
+    {
+      "name": "join_reconciliation_fanout",
+      "status": "PASS",
+      "summary": "Single-table view preserves 398403 rows and amount 51691006.68999969.",
+      "sql": [
+        "SELECT COUNT(*) AS n\n        FROM information_schema.tables\n        WHERE table_schema = 'main' AND table_name = 'fraud_events'",
+        "SELECT COUNT(*) AS n, SUM(TRY_CAST(\"amount_usd\" AS DOUBLE)) AS total_amount\n        FROM \"transactions\"",
+        "SELECT COUNT(*) AS n, SUM(TRY_CAST(amount AS DOUBLE)) AS total_amount\n        FROM \"fraud_events\""
+      ],
+      "result": {
+        "base": {
+          "n": 398403,
+          "total_amount": 51691006.689999685
+        },
+        "view": {
+          "n": 398403,
+          "total_amount": 51691006.68999969
+        },
+        "joins": []
+      },
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+[
+  {
+    "id": "q_001",
+    "query_id": "q_001",
+    "name": "q_001",
+    "role": "analyst",
+    "purpose": "monthly fraud rate",
+    "sql": "SELECT CAST(date_trunc('month', ts) AS DATE) AS month,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1",
+    "row_count": 5,
+    "truncated": false,
+    "result": [
+      {
+        "month": "2026-06-01",
+        "n": 70451,
+        "fraud_n": 65,
+        "fraud_rate": 0.000922627074136634
+      },
+      {
+        "month": "2026-07-01",
+        "n": 76221,
+        "fraud_n": 62,
+        "fraud_rate": 0.0008134241219611393
+      },
+      {
+        "month": "2026-08-01",
+        "n": 78282,
+        "fraud_n": 76,
+        "fraud_rate": 0.0009708489818860019
+      },
+      {
+        "month": "2026-09-01",
+        "n": 79907,
+        "fraud_n": 133,
+        "fraud_rate": 0.0016644349055777341
+      },
+      {
+        "month": "2026-10-01",
+        "n": 93542,
+        "fraud_n": 641,
+        "fraud_rate": 0.0068525368283765585
+      }
+    ]
+  },
+  {
+    "id": "q_002",
+    "query_id": "q_002",
+    "name": "q_002",
+    "role": "analyst",
+    "purpose": "new vs established cards by month, new = first 7 days after first seen",
+    "sql": "WITH firsts AS (\n  SELECT pan, MIN(CAST(ts AS DATE)) AS first_day\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CAST(date_trunc('month', t.ts) AS DATE) AS month,\n       CASE WHEN CAST(t.ts AS DATE) <= f.first_day + INTERVAL 7 DAY THEN 'new_card_7d' ELSE 'established' END AS cohort,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN firsts f ON t.pan = f.pan\nGROUP BY 1, 2\nORDER BY 1, 2",
+    "row_count": 10,
+    "truncated": false,
+    "result": [
+      {
+        "month": "2026-06-01",
+        "cohort": "established",
+        "n": 39405,
+        "fraud_n": 38,
+        "fraud_rate": 0.0009643446263164573
+      },
+      {
+        "month": "2026-06-01",
+        "cohort": "new_card_7d",
+        "n": 31046,
+        "fraud_n": 27,
+        "fraud_rate": 0.000869677253108291
+      },
+      {
+        "month": "2026-07-01",
+        "cohort": "established",
+        "n": 73713,
+        "fraud_n": 59,
+        "fraud_rate": 0.0008004015573915049
+      },
+      {
+        "month": "2026-07-01",
+        "cohort": "new_card_7d",
+        "n": 2508,
+        "fraud_n": 3,
+        "fraud_rate": 0.0011961722488038277
+      },
+      {
+        "month": "2026-08-01",
+        "cohort": "established",
+        "n": 76653,
+        "fraud_n": 75,
+        "fraud_rate": 0.0009784352862901647
+      },
+      {
+        "month": "2026-08-01",
+        "cohort": "new_card_7d",
+        "n": 1629,
+        "fraud_n": 1,
+        "fraud_rate": 0.0006138735420503376
+      },
+      {
+        "month": "2026-09-01",
+        "cohort": "established",
+        "n": 78526,
+        "fraud_n": 132,
+        "fraud_rate": 0.0016809719073937295
+      },
+      {
+        "month": "2026-09-01",
+        "cohort": "new_card_7d",
+        "n": 1381,
+        "fraud_n": 1,
+        "fraud_rate": 0.000724112961622013
+      },
+      {
+        "month": "2026-10-01",
+        "cohort": "established",
+        "n": 88898,
+        "fraud_n": 638,
+        "fraud_rate": 0.007176764381650881
+      },
+      {
+        "month": "2026-10-01",
+        "cohort": "new_card_7d",
+        "n": 4644,
+        "fraud_n": 3,
+        "fraud_rate": 0.0006459948320413437
+      }
+    ]
+  },
+  {
+    "id": "q_003",
+    "query_id": "q_003",
+    "name": "q_003",
+    "role": "analyst",
+    "purpose": "device identifier availability",
+    "sql": "SELECT COUNT(*) AS n,\n       COUNT(DISTINCT pan) AS cards,\n       COUNT(DISTINCT ip) AS ips,\n       COUNT(DISTINCT device_type) AS device_types\nFROM transactions",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "n": 398403,
+        "cards": 17826,
+        "ips": 12994,
+        "device_types": 3
+      }
+    ]
+  },
+  {
+    "id": "q_004",
+    "query_id": "q_004",
+    "name": "q_004",
+    "role": "analyst",
+    "purpose": "fraud by device age bucket",
+    "sql": "SELECT CASE\n         WHEN device_age_days < 7 THEN 'new_device_lt_7d'\n         WHEN device_age_days < 30 THEN 'device_7_30d'\n         ELSE 'device_30d_plus'\n       END AS device_age_bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1",
+    "row_count": 3,
+    "truncated": false,
+    "result": [
+      {
+        "device_age_bucket": "device_30d_plus",
+        "n": 382916,
+        "fraud_n": 917,
+        "fraud_rate": 0.0023947811008158447
+      },
+      {
+        "device_age_bucket": "device_7_30d",
+        "n": 11736,
+        "fraud_n": 7,
+        "fraud_rate": 0.0005964553510565781
+      },
+      {
+        "device_age_bucket": "new_device_lt_7d",
+        "n": 3751,
+        "fraud_n": 53,
+        "fraud_rate": 0.014129565449213543
+      }
+    ]
+  },
+  {
+    "id": "q_005",
+    "query_id": "q_005",
+    "name": "q_005",
+    "role": "analyst",
+    "purpose": "October fraud by merchant category",
+    "sql": "SELECT merchant_category,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY fraud_n DESC",
+    "row_count": 10,
+    "truncated": false,
+    "result": [
+      {
+        "merchant_category": "electronics",
+        "n": 11143,
+        "fraud_n": 564,
+        "fraud_rate": 0.05061473570851656
+      },
+      {
+        "merchant_category": "digital_goods",
+        "n": 6393,
+        "fraud_n": 33,
+        "fraud_rate": 0.005161895823557016
+      },
+      {
+        "merchant_category": "gift_cards",
+        "n": 4822,
+        "fraud_n": 20,
+        "fraud_rate": 0.00414765657403567
+      },
+      {
+        "merchant_category": "food_delivery",
+        "n": 12758,
+        "fraud_n": 5,
+        "fraud_rate": 0.00039191095783038096
+      },
+      {
+        "merchant_category": "gaming",
+        "n": 5599,
+        "fraud_n": 5,
+        "fraud_rate": 0.000893016610108948
+      },
+      {
+        "merchant_category": "travel",
+        "n": 8709,
+        "fraud_n": 4,
+        "fraud_rate": 0.00045929498220231943
+      },
+      {
+        "merchant_category": "grocery",
+        "n": 10491,
+        "fraud_n": 4,
+        "fraud_rate": 0.0003812791916881136
+      },
+      {
+        "merchant_category": "fashion",
+        "n": 12983,
+        "fraud_n": 2,
+        "fraud_rate": 0.00015404760070861895
+      },
+      {
+        "merchant_category": "subscriptions",
+        "n": 6468,
+        "fraud_n": 2,
+        "fraud_rate": 0.00030921459492888067
+      },
+      {
+        "merchant_category": "marketplace",
+        "n": 14176,
+        "fraud_n": 2,
+        "fraud_rate": 0.00014108352144469525
+      }
+    ]
+  },
+  {
+    "id": "q_006",
+    "query_id": "q_006",
+    "name": "q_006",
+    "role": "analyst",
+    "purpose": "shared IP proxy: cards per IP vs fraud",
+    "sql": "WITH ip_cards AS (\n  SELECT ip, COUNT(DISTINCT pan) AS n_pan\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CASE WHEN n_pan = 1 THEN 'unique_ip' WHEN n_pan <= 3 THEN '2_3_cards' ELSE '4plus_cards' END AS ip_share_bucket,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN ip_cards i ON t.ip = i.ip\nGROUP BY 1\nORDER BY 1",
+    "row_count": 3,
+    "truncated": false,
+    "result": [
+      {
+        "ip_share_bucket": "2_3_cards",
+        "n": 185437,
+        "fraud_n": 516,
+        "fraud_rate": 0.002782616198493289
+      },
+      {
+        "ip_share_bucket": "4plus_cards",
+        "n": 115560,
+        "fraud_n": 235,
+        "fraud_rate": 0.002033575631706473
+      },
+      {
+        "ip_share_bucket": "unique_ip",
+        "n": 97406,
+        "fraud_n": 226,
+        "fraud_rate": 0.002320185614849188
+      }
+    ]
+  },
+  {
+    "id": "q_007",
+    "query_id": "q_007",
+    "name": "q_007",
+    "role": "analyst",
+    "purpose": "October new device share of fraud",
+    "sql": "SELECT CASE WHEN device_age_days < 7 THEN 'new_device_lt_7d' ELSE 'older_device' END AS bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nWHERE ts >= TIMESTAMP '2026-10-01'\nGROUP BY 1\nORDER BY 1",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "bucket": "new_device_lt_7d",
+        "n": 1050,
+        "fraud_n": 51,
+        "fraud_rate": 0.04857142857142857
+      },
+      {
+        "bucket": "older_device",
+        "n": 92492,
+        "fraud_n": 590,
+        "fraud_rate": 0.006378930069627644
+      }
+    ]
+  },
+  {
+    "id": "q_008",
+    "query_id": "q_008",
+    "name": "q_008",
+    "role": "analyst",
+    "purpose": "timestamp range and trailing day",
+    "sql": "SELECT MIN(ts) AS min_ts, MAX(ts) AS max_ts, COUNT(*) AS n\nFROM transactions",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "min_ts": "2026-06-01T00:03:04",
+        "max_ts": "2026-10-31T23:59:34",
+        "n": 398403
+      }
+    ]
+  },
+  {
+    "id": "rule_sim",
+    "query_id": "rule_sim",
+    "name": "rule_sim",
+    "role": "analyst",
+    "purpose": "rule_simulation",
+    "sql": "(CAST(\"merchant_category\" AS VARCHAR) = 'electronics')",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "split": "train",
+        "precision": 0.0008252009184845006,
+        "recall": 0.09787234042553192,
+        "fp": 27849,
+        "fn": 212,
+        "tp": 23,
+        "flagged": 27872,
+        "net_benefit": -132428.51
+      },
+      {
+        "split": "holdout",
+        "precision": 0.041057623595140647,
+        "recall": 0.8517520215633423,
+        "fp": 14761,
+        "fn": 110,
+        "tp": 632,
+        "flagged": 15393,
+        "net_benefit": 118622.15000000002
+      }
+    ],
+    "simulation": {
+      "conditions": [
+        {
+          "column": "merchant_category",
+          "op": "eq",
+          "value": "electronics"
+        }
+      ],
+      "windows": {
+        "train_start": "2026-06-01",
+        "train_end": "2026-09-15",
+        "holdout_start": "2026-09-16",
+        "holdout_end": "2026-10-31"
+      },
+      "train": {
+        "n": 264402,
+        "flagged": 27872,
+        "fraud_total": 235,
+        "tp": 23,
+        "fp": 27849,
+        "fn": 212,
+        "tn": 236318,
+        "tp_amount": 6816.49,
+        "fp_amount": 8381059.390000018,
+        "fraud_amount": 32273.369999999995,
+        "precision": 0.0008252009184845006,
+        "recall": 0.09787234042553192,
+        "net_benefit": -132428.51,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-09-15'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant_category",
+              "op": "eq",
+              "value": "electronics"
+            }
+          ],
+          "start": "2026-06-01",
+          "end": "2026-09-15"
+        }
+      },
+      "holdout": {
+        "n": 134001,
+        "flagged": 15393,
+        "fraud_total": 742,
+        "tp": 632,
+        "fp": 14761,
+        "fn": 110,
+        "tn": 118498,
+        "tp_amount": 192427.15000000002,
+        "fp_amount": 4463103.710000006,
+        "fraud_amount": 199077.34000000003,
+        "precision": 0.041057623595140647,
+        "recall": 0.8517520215633423,
+        "net_benefit": 118622.15000000002,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-09-16' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-31'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant_category",
+              "op": "eq",
+              "value": "electronics"
+            }
+          ],
+          "start": "2026-09-16",
+          "end": "2026-10-31"
+        }
+      },
+      "status": "needs_review"
+    }
+  },
+  {
+    "id": "simulate_daily_periods",
+    "query_id": "simulate_daily_periods",
+    "name": "simulate_daily_periods",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT CAST(\"timestamp\" AS DATE) AS period, COUNT(*) AS volume, MAX(\"timestamp\") AS max_ts FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL GROUP BY 1 ORDER BY 1",
+    "result": {
+      "row_count": 153,
+      "truncated": true,
+      "preview": [
+        {
+          "period": "2026-06-01",
+          "volume": 2238,
+          "max_ts": "2026-06-01T23:59:02"
+        },
+        {
+          "period": "2026-06-02",
+          "volume": 2329,
+          "max_ts": "2026-06-02T23:59:58"
+        },
+        {
+          "period": "2026-06-03",
+          "volume": 2413,
+          "max_ts": "2026-06-03T23:58:32"
+        },
+        {
+          "period": "2026-06-04",
+          "volume": 2448,
+          "max_ts": "2026-06-04T23:56:42"
+        },
+        {
+          "period": "2026-06-05",
+          "volume": 2632,
+          "max_ts": "2026-06-05T23:59:43"
+        },
+        {
+          "period": "2026-06-06",
+          "volume": 2084,
+          "max_ts": "2026-06-06T23:59:32"
+        },
+        {
+          "period": "2026-06-07",
+          "volume": 2070,
+          "max_ts": "2026-06-07T23:59:57"
+        },
+        {
+          "period": "2026-06-08",
+          "volume": 2389,
+          "max_ts": "2026-06-08T23:59:27"
+        },
+        {
+          "period": "2026-06-09",
+          "volume": 2364,
+          "max_ts": "2026-06-09T23:59:55"
+        },
+        {
+          "period": "2026-06-10",
+          "volume": 2421,
+          "max_ts": "2026-06-10T23:59:40"
+        },
+        {
+          "period": "2026-06-11",
+          "volume": 2546,
+          "max_ts": "2026-06-11T23:58:20"
+        },
+        {
+          "period": "2026-06-12",
+          "volume": 2541,
+          "max_ts": "2026-06-12T23:59:26"
+        },
+        {
+          "period": "2026-06-13",
+          "volume": 2114,
+          "max_ts": "2026-06-13T23:59:03"
+        },
+        {
+          "period": "2026-06-14",
+          "volume": 2031,
+          "max_ts": "2026-06-14T23:59:54"
+        },
+        {
+          "period": "2026-06-15",
+          "volume": 2351,
+          "max_ts": "2026-06-15T23:59:21"
+        },
+        {
+          "period": "2026-06-16",
+          "volume": 2307,
+          "max_ts": "2026-06-16T23:57:52"
+        },
+        {
+          "period": "2026-06-17",
+          "volume": 2467,
+          "max_ts": "2026-06-17T23:58:43"
+        },
+        {
+          "period": "2026-06-18",
+          "volume": 2482,
+          "max_ts": "2026-06-18T23:58:53"
+        },
+        {
+          "period": "2026-06-19",
+          "volume": 2568,
+          "max_ts": "2026-06-19T23:59:54"
+        },
+        {
+          "period": "2026-06-20",
+          "volume": 2101,
+          "max_ts": "2026-06-20T23:58:51"
+        },
+        {
+          "period": "2026-06-21",
+          "volume": 2022,
+          "max_ts": "2026-06-21T23:59:58"
+        },
+        {
+          "period": "2026-06-22",
+          "volume": 2462,
+          "max_ts": "2026-06-22T23:59:13"
+        },
+        {
+          "period": "2026-06-23",
+          "volume": 2396,
+          "max_ts": "2026-06-23T23:59:00"
+        },
+        {
+          "period": "2026-06-24",
+          "volume": 2517,
+          "max_ts": "2026-06-24T23:59:59"
+        },
+        {
+          "period": "2026-06-25",
+          "volume": 2575,
+          "max_ts": "2026-06-25T23:59:32"
+        }
+      ]
+    }
+  },
+  {
+    "id": "simulate_train",
+    "query_id": "simulate_train",
+    "name": "simulate_train",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-09-15'",
+    "result": [
+      {
+        "n": 264402,
+        "flagged": 27872,
+        "fraud_total": 235,
+        "tp": 23,
+        "fp": 27849,
+        "fn": 212,
+        "tn": 236318,
+        "tp_amount": 6816.49,
+        "fp_amount": 8381059.390000018,
+        "fraud_amount": 32273.369999999995
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout",
+    "query_id": "simulate_holdout",
+    "name": "simulate_holdout",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-09-16' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-31'",
+    "result": [
+      {
+        "n": 134001,
+        "flagged": 15393,
+        "fraud_total": 742,
+        "tp": 632,
+        "fp": 14761,
+        "fn": 110,
+        "tn": 118498,
+        "tp_amount": 192427.15000000002,
+        "fp_amount": 4463103.710000006,
+        "fraud_amount": 199077.34000000003
+      }
+    ]
+  },
+  {
+    "id": "simulate_full",
+    "query_id": "simulate_full",
+    "name": "simulate_full",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant_category\" AS VARCHAR) = 'electronics')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant_category\" AS VARCHAR) = 'electronics') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+    "result": [
+      {
+        "n": 398403,
+        "flagged": 43265,
+        "fraud_total": 977,
+        "tp": 655,
+        "fp": 42610,
+        "fn": 322,
+        "tn": 354816,
+        "tp_amount": 199243.64,
+        "fp_amount": 12844163.100000039,
+        "fraud_amount": 231350.71
+      }
+    ]
+  }
+]

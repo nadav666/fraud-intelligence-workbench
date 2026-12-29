@@ -1,0 +1,38 @@
+{
+  "id": "q_006",
+  "query_id": "q_006",
+  "role": "analyst",
+  "purpose": "peak payer devices",
+  "sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT p.payer_acct, d.n_dev, COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nWHERE p.payer_acct='ACCT-0000'\nGROUP BY 1,2",
+  "executed_sql": "SELECT * FROM (WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT p.payer_acct, d.n_dev, COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nWHERE p.payer_acct='ACCT-0000'\nGROUP BY 1,2) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "payer_acct",
+    "n_dev",
+    "n",
+    "fraud_n"
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "rows": [
+    {
+      "payer_acct": "ACCT-0000",
+      "n_dev": 1,
+      "n": 36,
+      "fraud_n": 19
+    }
+  ],
+  "fanout": {
+    "checked": true,
+    "fanout": false,
+    "join_rows": 36,
+    "grain_table": "payments",
+    "grain_rows": 1200,
+    "tables": [
+      "devices",
+      "payments"
+    ],
+    "from_clause": "FROM payments p JOIN d ON p.payer_acct=d.acct_no\nWHERE p.payer_acct='ACCT-0000'",
+    "count_sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1) SELECT COUNT(*) AS n FROM (SELECT 1 AS _fanout_probe FROM payments p JOIN d ON p.payer_acct=d.acct_no\nWHERE p.payer_acct='ACCT-0000') AS _fanout_q"
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

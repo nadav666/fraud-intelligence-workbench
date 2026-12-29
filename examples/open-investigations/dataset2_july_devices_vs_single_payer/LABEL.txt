@@ -1,0 +1,2 @@
+MCP_ANALYST_WALKTHROUGH: this run was produced by calling the fraud-workbench MCP tools directly in the analyst role. It is not a live Claude Code session and not a live API model run.
+

@@ -1,0 +1,37 @@
+{
+  "question": "Was the July fraud increase caused by accounts with many devices, or is it a single-payer spike?",
+  "hypotheses": [
+    {
+      "id": "h1",
+      "statement": "Accounts with more devices have a higher fraud rate and explain the July increase."
+    },
+    {
+      "id": "h2",
+      "statement": "The July increase is a single-payer spike rather than a multi-device pattern."
+    },
+    {
+      "id": "h3",
+      "statement": "A naive payments-to-devices join fans out and would distort any device comparison."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "description": "Measure monthly and peak-day fraud, and flag the partial trailing day."
+    },
+    {
+      "id": "t2",
+      "description": "Aggregate devices per account, then compare fraud rates by device-count bucket."
+    },
+    {
+      "id": "t3",
+      "description": "Identify the top payer on the peak fraud day with a deterministic ORDER BY."
+    },
+    {
+      "id": "t4",
+      "description": "Confirm naive device joins fan out, then use an aggregated join."
+    }
+  ],
+  "notes": "",
+  "saved_at": "2026-12-29T10:57:04Z"
+}

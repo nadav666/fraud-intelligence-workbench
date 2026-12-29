@@ -1,0 +1,49 @@
+{
+  "id": "q_006",
+  "query_id": "q_006",
+  "role": "analyst",
+  "purpose": "shared IP proxy: cards per IP vs fraud",
+  "sql": "WITH ip_cards AS (\n  SELECT ip, COUNT(DISTINCT pan) AS n_pan\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CASE WHEN n_pan = 1 THEN 'unique_ip' WHEN n_pan <= 3 THEN '2_3_cards' ELSE '4plus_cards' END AS ip_share_bucket,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN ip_cards i ON t.ip = i.ip\nGROUP BY 1\nORDER BY 1",
+  "executed_sql": "SELECT * FROM (WITH ip_cards AS (\n  SELECT ip, COUNT(DISTINCT pan) AS n_pan\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CASE WHEN n_pan = 1 THEN 'unique_ip' WHEN n_pan <= 3 THEN '2_3_cards' ELSE '4plus_cards' END AS ip_share_bucket,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN ip_cards i ON t.ip = i.ip\nGROUP BY 1\nORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "ip_share_bucket",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 3,
+  "truncated": false,
+  "rows": [
+    {
+      "ip_share_bucket": "2_3_cards",
+      "n": 185437,
+      "fraud_n": 516,
+      "fraud_rate": 0.002782616198493289
+    },
+    {
+      "ip_share_bucket": "4plus_cards",
+      "n": 115560,
+      "fraud_n": 235,
+      "fraud_rate": 0.002033575631706473
+    },
+    {
+      "ip_share_bucket": "unique_ip",
+      "n": 97406,
+      "fraud_n": 226,
+      "fraud_rate": 0.002320185614849188
+    }
+  ],
+  "fanout": {
+    "checked": true,
+    "fanout": false,
+    "join_rows": 398403,
+    "grain_table": "transactions",
+    "grain_rows": 398403,
+    "tables": [
+      "transactions"
+    ],
+    "from_clause": "FROM transactions t\nJOIN ip_cards i ON t.ip = i.ip",
+    "count_sql": "WITH ip_cards AS (\n  SELECT ip, COUNT(DISTINCT pan) AS n_pan\n  FROM transactions\n  GROUP BY 1\n) SELECT COUNT(*) AS n FROM (SELECT 1 AS _fanout_probe FROM transactions t\nJOIN ip_cards i ON t.ip = i.ip) AS _fanout_q"
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

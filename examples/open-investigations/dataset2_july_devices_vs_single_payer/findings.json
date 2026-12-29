@@ -1,0 +1,208 @@
+{
+  "outcome": "answered",
+  "summary": "July fraud_n is 25 of n 390, versus June fraud_n 26 of n 810. On 2026-07-10, fraud_n is 18 of n 33. ACCT-0000 had fraud_n 18 of n 18 that day and has n_dev 1. 3plus device accounts have fraud_rate 0.03074141048824593, lower than 1-device accounts at 0.07627118644067797. A naive payments-to-devices join was rejected for fan-out. The trailing day is partial.",
+  "claims": [
+    {
+      "id": "c_months",
+      "text": "July vs June fraud totals. July is an incomplete month.",
+      "sample_size": 390,
+      "denominator": 390,
+      "numbers": [
+        {
+          "value": 810,
+          "query_id": "q_001",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 26,
+          "query_id": "q_001",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 0.03209876543209877,
+          "query_id": "q_001",
+          "column": "fraud_rate",
+          "row": 0
+        },
+        {
+          "value": 390,
+          "query_id": "q_001",
+          "column": "n",
+          "row": 1
+        },
+        {
+          "value": 25,
+          "query_id": "q_001",
+          "column": "fraud_n",
+          "row": 1
+        },
+        {
+          "value": 0.0641025641025641,
+          "query_id": "q_001",
+          "column": "fraud_rate",
+          "row": 1
+        }
+      ]
+    },
+    {
+      "id": "c_devices",
+      "text": "Fraud rate by devices per account after aggregating the devices table.",
+      "sample_size": 553,
+      "denominator": 553,
+      "numbers": [
+        {
+          "value": 354,
+          "query_id": "q_002",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 27,
+          "query_id": "q_002",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 0.07627118644067797,
+          "query_id": "q_002",
+          "column": "fraud_rate",
+          "row": 0
+        },
+        {
+          "value": 553,
+          "query_id": "q_002",
+          "column": "n",
+          "row": 2
+        },
+        {
+          "value": 17,
+          "query_id": "q_002",
+          "column": "fraud_n",
+          "row": 2
+        },
+        {
+          "value": 0.03074141048824593,
+          "query_id": "q_002",
+          "column": "fraud_rate",
+          "row": 2
+        }
+      ]
+    },
+    {
+      "id": "c_spike",
+      "text": "Peak-day payer concentration. Small sample.",
+      "sample_size": 18,
+      "denominator": 18,
+      "numbers": [
+        {
+          "value": 18,
+          "query_id": "q_003",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 18,
+          "query_id": "q_003",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 265910.3,
+          "query_id": "q_003",
+          "column": "amount",
+          "row": 0
+        },
+        {
+          "value": 33,
+          "query_id": "q_004",
+          "column": "n",
+          "row": 0
+        },
+        {
+          "value": 18,
+          "query_id": "q_004",
+          "column": "fraud_n",
+          "row": 0
+        },
+        {
+          "value": 0.5454545454545454,
+          "query_id": "q_004",
+          "column": "fraud_rate",
+          "row": 0
+        },
+        {
+          "value": 1,
+          "query_id": "q_006",
+          "column": "n_dev",
+          "row": 0
+        }
+      ]
+    },
+    {
+      "id": "c_partial",
+      "text": "Trailing day volume.",
+      "sample_size": 40,
+      "denominator": 40,
+      "numbers": [
+        {
+          "value": 40,
+          "query_id": "q_005",
+          "column": "n",
+          "row": 0
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "h1",
+      "status": "rejected",
+      "statement": "Many-device accounts caused the July increase.",
+      "evidence_query_ids": [
+        "q_002",
+        "q_006"
+      ]
+    },
+    {
+      "id": "h2",
+      "status": "supported",
+      "statement": "The peak is a single-payer spike.",
+      "evidence_query_ids": [
+        "q_003",
+        "q_004"
+      ]
+    },
+    {
+      "id": "h3",
+      "status": "supported",
+      "statement": "Naive device joins fan out.",
+      "evidence_query_ids": [
+        "q_002"
+      ]
+    }
+  ],
+  "alternative_explanations": [
+    "July is an incomplete month and the trailing day is partial.",
+    "ACCT-0000 concentration can lift the July rate without a multi-device effect.",
+    "1-device accounts have a higher baseline fraud rate than 3plus-device accounts."
+  ],
+  "limitations": [
+    "July comparisons use an incomplete trailing month.",
+    "Device sharing is measured as devices per account; device_fp values are unique.",
+    "The peak-payer day sample is small."
+  ],
+  "proposed_rule": {
+    "conditions": [
+      {
+        "column": "account",
+        "op": "eq",
+        "value": "ACCT-0000"
+      }
+    ],
+    "status": "needs_review"
+  },
+  "approval_required": true,
+  "saved_at": "2026-12-29T10:57:04Z"
+}

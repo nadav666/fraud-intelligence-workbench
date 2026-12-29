@@ -1065,6 +1065,20 @@ def audit_run(
     db_path: str | Path | None = None,
     write: bool = True,
 ) -> dict[str, Any]:
+    root = resolve_user_path(run_dir)
+    meta_path = root / "metadata.json"
+    if meta_path.exists():
+        kind = json.loads(meta_path.read_text(encoding="utf-8")).get("kind")
+        if kind == "open_investigation":
+            from fraud_workbench.investigation_audit import audit_open_investigation
+
+            return audit_open_investigation(
+                run_dir,
+                goal=goal,
+                schema_map_path=schema_map_path,
+                db_path=db_path,
+                write=write,
+            )
     ctx = load_audit_context(
         run_dir,
         goal=goal,

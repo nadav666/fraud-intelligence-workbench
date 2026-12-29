@@ -1,0 +1,28 @@
+{
+  "id": "q_004",
+  "query_id": "q_004",
+  "role": "analyst",
+  "purpose": "peak totals",
+  "sql": "SELECT COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments WHERE CAST(booked_at AS DATE) = DATE '2026-07-10'",
+  "executed_sql": "SELECT * FROM (SELECT COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments WHERE CAST(booked_at AS DATE) = DATE '2026-07-10') AS _readonly_q LIMIT 1000",
+  "columns": [
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 1,
+  "truncated": false,
+  "rows": [
+    {
+      "n": 33,
+      "fraud_n": 18,
+      "fraud_rate": 0.5454545454545454
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:57:04Z"
+}

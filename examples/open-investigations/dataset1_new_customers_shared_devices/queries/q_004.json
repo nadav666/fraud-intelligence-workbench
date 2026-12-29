@@ -1,0 +1,42 @@
+{
+  "id": "q_004",
+  "query_id": "q_004",
+  "role": "analyst",
+  "purpose": "fraud by device age bucket",
+  "sql": "SELECT CASE\n         WHEN device_age_days < 7 THEN 'new_device_lt_7d'\n         WHEN device_age_days < 30 THEN 'device_7_30d'\n         ELSE 'device_30d_plus'\n       END AS device_age_bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1",
+  "executed_sql": "SELECT * FROM (SELECT CASE\n         WHEN device_age_days < 7 THEN 'new_device_lt_7d'\n         WHEN device_age_days < 30 THEN 'device_7_30d'\n         ELSE 'device_30d_plus'\n       END AS device_age_bucket,\n       COUNT(*) AS n,\n       SUM(fraud_reported) AS fraud_n,\n       SUM(fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions\nGROUP BY 1\nORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "device_age_bucket",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 3,
+  "truncated": false,
+  "rows": [
+    {
+      "device_age_bucket": "device_30d_plus",
+      "n": 382916,
+      "fraud_n": 917,
+      "fraud_rate": 0.0023947811008158447
+    },
+    {
+      "device_age_bucket": "device_7_30d",
+      "n": 11736,
+      "fraud_n": 7,
+      "fraud_rate": 0.0005964553510565781
+    },
+    {
+      "device_age_bucket": "new_device_lt_7d",
+      "n": 3751,
+      "fraud_n": 53,
+      "fraud_rate": 0.014129565449213543
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}

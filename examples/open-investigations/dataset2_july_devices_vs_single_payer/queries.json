@@ -1,0 +1,551 @@
+[
+  {
+    "id": "q_001",
+    "query_id": "q_001",
+    "name": "q_001",
+    "role": "analyst",
+    "purpose": "monthly",
+    "sql": "SELECT CAST(date_trunc('month', booked_at) AS DATE) AS month, COUNT(*) AS n, SUM(fraud_case) AS fraud_n,\n       SUM(fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments GROUP BY 1 ORDER BY 1",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "month": "2026-06-01",
+        "n": 810,
+        "fraud_n": 26,
+        "fraud_rate": 0.03209876543209877
+      },
+      {
+        "month": "2026-07-01",
+        "n": 390,
+        "fraud_n": 25,
+        "fraud_rate": 0.0641025641025641
+      }
+    ]
+  },
+  {
+    "id": "q_002",
+    "query_id": "q_002",
+    "name": "q_002",
+    "role": "analyst",
+    "purpose": "device buckets",
+    "sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT CASE WHEN d.n_dev=1 THEN '1_device' WHEN d.n_dev=2 THEN '2_devices' ELSE '3plus_devices' END AS device_bucket,\n       COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n, SUM(p.fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nGROUP BY 1 ORDER BY 1",
+    "row_count": 3,
+    "truncated": false,
+    "result": [
+      {
+        "device_bucket": "1_device",
+        "n": 354,
+        "fraud_n": 27,
+        "fraud_rate": 0.07627118644067797
+      },
+      {
+        "device_bucket": "2_devices",
+        "n": 293,
+        "fraud_n": 7,
+        "fraud_rate": 0.023890784982935155
+      },
+      {
+        "device_bucket": "3plus_devices",
+        "n": 553,
+        "fraud_n": 17,
+        "fraud_rate": 0.03074141048824593
+      }
+    ]
+  },
+  {
+    "id": "q_003",
+    "query_id": "q_003",
+    "name": "q_003",
+    "role": "analyst",
+    "purpose": "peak payers",
+    "sql": "SELECT payer_acct, COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(gross_amt) AS amount\nFROM payments\nWHERE CAST(booked_at AS DATE) = DATE '2026-07-10'\nGROUP BY 1\nORDER BY fraud_n DESC, n DESC, payer_acct ASC\nLIMIT 5",
+    "row_count": 5,
+    "truncated": false,
+    "result": [
+      {
+        "payer_acct": "ACCT-0000",
+        "n": 18,
+        "fraud_n": 18,
+        "amount": 265910.3
+      },
+      {
+        "payer_acct": "ACCT-0016",
+        "n": 2,
+        "fraud_n": 0,
+        "amount": 21533.019999999997
+      },
+      {
+        "payer_acct": "ACCT-0001",
+        "n": 1,
+        "fraud_n": 0,
+        "amount": 4626.37
+      },
+      {
+        "payer_acct": "ACCT-0002",
+        "n": 1,
+        "fraud_n": 0,
+        "amount": 10754.45
+      },
+      {
+        "payer_acct": "ACCT-0012",
+        "n": 1,
+        "fraud_n": 0,
+        "amount": 13561.59
+      }
+    ]
+  },
+  {
+    "id": "q_004",
+    "query_id": "q_004",
+    "name": "q_004",
+    "role": "analyst",
+    "purpose": "peak totals",
+    "sql": "SELECT COUNT(*) AS n, SUM(fraud_case) AS fraud_n, SUM(fraud_case)*1.0/COUNT(*) AS fraud_rate\nFROM payments WHERE CAST(booked_at AS DATE) = DATE '2026-07-10'",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "n": 33,
+        "fraud_n": 18,
+        "fraud_rate": 0.5454545454545454
+      }
+    ]
+  },
+  {
+    "id": "q_005",
+    "query_id": "q_005",
+    "name": "q_005",
+    "role": "analyst",
+    "purpose": "trailing day",
+    "sql": "SELECT CAST(booked_at AS DATE) AS day, COUNT(*) AS n, MAX(booked_at) AS max_ts\nFROM payments GROUP BY 1 ORDER BY 1 DESC LIMIT 1",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "day": "2026-07-15",
+        "n": 40,
+        "max_ts": "2026-07-15T09:18:00"
+      }
+    ]
+  },
+  {
+    "id": "q_006",
+    "query_id": "q_006",
+    "name": "q_006",
+    "role": "analyst",
+    "purpose": "peak payer devices",
+    "sql": "WITH d AS (SELECT acct_no, COUNT(*) AS n_dev FROM devices GROUP BY 1)\nSELECT p.payer_acct, d.n_dev, COUNT(*) AS n, SUM(p.fraud_case) AS fraud_n\nFROM payments p JOIN d ON p.payer_acct=d.acct_no\nWHERE p.payer_acct='ACCT-0000'\nGROUP BY 1,2",
+    "row_count": 1,
+    "truncated": false,
+    "result": [
+      {
+        "payer_acct": "ACCT-0000",
+        "n_dev": 1,
+        "n": 36,
+        "fraud_n": 19
+      }
+    ]
+  },
+  {
+    "id": "rule_sim",
+    "query_id": "rule_sim",
+    "name": "rule_sim",
+    "role": "analyst",
+    "purpose": "rule_simulation",
+    "sql": "(CAST(\"account\" AS VARCHAR) = 'ACCT-0000')",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "split": "train",
+        "precision": 0.07142857142857142,
+        "recall": 0.038461538461538464,
+        "fp": 13,
+        "fn": 25,
+        "tp": 1,
+        "flagged": 14,
+        "net_benefit": 8793.88
+      },
+      {
+        "split": "holdout",
+        "precision": 0.8571428571428571,
+        "recall": 0.782608695652174,
+        "fp": 3,
+        "fn": 5,
+        "tp": 18,
+        "flagged": 21,
+        "net_benefit": 265895.3
+      }
+    ],
+    "simulation": {
+      "conditions": [
+        {
+          "column": "account",
+          "op": "eq",
+          "value": "ACCT-0000"
+        }
+      ],
+      "windows": {
+        "train_start": "2026-06-01",
+        "train_end": "2026-07-01",
+        "holdout_start": "2026-07-02",
+        "holdout_end": "2026-07-14"
+      },
+      "train": {
+        "n": 839,
+        "flagged": 14,
+        "fraud_total": 26,
+        "tp": 1,
+        "fp": 13,
+        "fn": 25,
+        "tn": 800,
+        "tp_amount": 8858.88,
+        "fp_amount": 115297.85,
+        "fraud_amount": 273677.31,
+        "precision": 0.07142857142857142,
+        "recall": 0.038461538461538464,
+        "net_benefit": 8793.88,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-01'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "account",
+              "op": "eq",
+              "value": "ACCT-0000"
+            }
+          ],
+          "start": "2026-06-01",
+          "end": "2026-07-01"
+        }
+      },
+      "holdout": {
+        "n": 321,
+        "flagged": 21,
+        "fraud_total": 23,
+        "tp": 18,
+        "fp": 3,
+        "fn": 5,
+        "tn": 295,
+        "tp_amount": 265910.3,
+        "fp_amount": 30384.89,
+        "fraud_amount": 327295.9199999999,
+        "precision": 0.8571428571428571,
+        "recall": 0.782608695652174,
+        "net_benefit": 265895.3,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-07-02' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-14'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "account",
+              "op": "eq",
+              "value": "ACCT-0000"
+            }
+          ],
+          "start": "2026-07-02",
+          "end": "2026-07-14"
+        }
+      },
+      "status": "needs_review"
+    }
+  },
+  {
+    "id": "simulate_daily_periods",
+    "query_id": "simulate_daily_periods",
+    "name": "simulate_daily_periods",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT CAST(\"timestamp\" AS DATE) AS period, COUNT(*) AS volume, MAX(\"timestamp\") AS max_ts FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL GROUP BY 1 ORDER BY 1",
+    "result": {
+      "row_count": 45,
+      "truncated": true,
+      "preview": [
+        {
+          "period": "2026-06-01",
+          "volume": 27,
+          "max_ts": "2026-06-01T21:55:07"
+        },
+        {
+          "period": "2026-06-02",
+          "volume": 28,
+          "max_ts": "2026-06-02T23:10:33"
+        },
+        {
+          "period": "2026-06-03",
+          "volume": 21,
+          "max_ts": "2026-06-03T23:53:54"
+        },
+        {
+          "period": "2026-06-04",
+          "volume": 28,
+          "max_ts": "2026-06-04T21:20:10"
+        },
+        {
+          "period": "2026-06-05",
+          "volume": 30,
+          "max_ts": "2026-06-05T21:58:42"
+        },
+        {
+          "period": "2026-06-06",
+          "volume": 31,
+          "max_ts": "2026-06-06T23:21:42"
+        },
+        {
+          "period": "2026-06-07",
+          "volume": 24,
+          "max_ts": "2026-06-07T23:51:02"
+        },
+        {
+          "period": "2026-06-08",
+          "volume": 31,
+          "max_ts": "2026-06-08T21:53:50"
+        },
+        {
+          "period": "2026-06-09",
+          "volume": 24,
+          "max_ts": "2026-06-09T23:43:32"
+        },
+        {
+          "period": "2026-06-10",
+          "volume": 32,
+          "max_ts": "2026-06-10T21:14:44"
+        },
+        {
+          "period": "2026-06-11",
+          "volume": 24,
+          "max_ts": "2026-06-11T23:34:39"
+        },
+        {
+          "period": "2026-06-12",
+          "volume": 20,
+          "max_ts": "2026-06-12T23:36:59"
+        },
+        {
+          "period": "2026-06-13",
+          "volume": 30,
+          "max_ts": "2026-06-13T23:43:59"
+        },
+        {
+          "period": "2026-06-14",
+          "volume": 15,
+          "max_ts": "2026-06-14T23:52:53"
+        },
+        {
+          "period": "2026-06-15",
+          "volume": 37,
+          "max_ts": "2026-06-15T23:55:05"
+        },
+        {
+          "period": "2026-06-16",
+          "volume": 21,
+          "max_ts": "2026-06-16T20:02:13"
+        },
+        {
+          "period": "2026-06-17",
+          "volume": 20,
+          "max_ts": "2026-06-17T23:39:14"
+        },
+        {
+          "period": "2026-06-18",
+          "volume": 29,
+          "max_ts": "2026-06-18T23:20:24"
+        },
+        {
+          "period": "2026-06-19",
+          "volume": 41,
+          "max_ts": "2026-06-19T23:44:11"
+        },
+        {
+          "period": "2026-06-20",
+          "volume": 34,
+          "max_ts": "2026-06-20T23:13:22"
+        },
+        {
+          "period": "2026-06-21",
+          "volume": 27,
+          "max_ts": "2026-06-21T23:29:20"
+        },
+        {
+          "period": "2026-06-22",
+          "volume": 27,
+          "max_ts": "2026-06-22T23:59:07"
+        },
+        {
+          "period": "2026-06-23",
+          "volume": 22,
+          "max_ts": "2026-06-23T23:50:23"
+        },
+        {
+          "period": "2026-06-24",
+          "volume": 29,
+          "max_ts": "2026-06-24T23:24:43"
+        },
+        {
+          "period": "2026-06-25",
+          "volume": 32,
+          "max_ts": "2026-06-25T23:47:41"
+        }
+      ]
+    }
+  },
+  {
+    "id": "simulate_train",
+    "query_id": "simulate_train",
+    "name": "simulate_train",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-01'",
+    "result": [
+      {
+        "n": 839,
+        "flagged": 14,
+        "fraud_total": 26,
+        "tp": 1,
+        "fp": 13,
+        "fn": 25,
+        "tn": 800,
+        "tp_amount": 8858.88,
+        "fp_amount": 115297.85,
+        "fraud_amount": 273677.31
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout",
+    "query_id": "simulate_holdout",
+    "name": "simulate_holdout",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-07-02' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-14'",
+    "result": [
+      {
+        "n": 321,
+        "flagged": 21,
+        "fraud_total": 23,
+        "tp": 18,
+        "fp": 3,
+        "fn": 5,
+        "tn": 295,
+        "tp_amount": 265910.3,
+        "fp_amount": 30384.89,
+        "fraud_amount": 327295.9199999999
+      }
+    ]
+  },
+  {
+    "id": "simulate_full",
+    "query_id": "simulate_full",
+    "name": "simulate_full",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"account\" AS VARCHAR) = 'ACCT-0000')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"account\" AS VARCHAR) = 'ACCT-0000') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+    "result": [
+      {
+        "n": 1200,
+        "flagged": 36,
+        "fraud_total": 51,
+        "tp": 19,
+        "fp": 17,
+        "fn": 32,
+        "tn": 1132,
+        "tp_amount": 274769.18,
+        "fp_amount": 162663.98,
+        "fraud_amount": 625844.49
+      }
+    ]
+  },
+  {
+    "id": "simulate_train_score_rates",
+    "query_id": "simulate_train_score_rates",
+    "name": "simulate_train_score_rates",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT CAST(\"score\" AS VARCHAR) AS score, COUNT(*) AS n, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS fraud_rate FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND \"score\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-01' GROUP BY 1 ORDER BY fraud_rate DESC, n DESC, score",
+    "result": [
+      {
+        "score": "medium",
+        "n": 291,
+        "fraud_rate": 0.037800687285223365
+      },
+      {
+        "score": "high",
+        "n": 287,
+        "fraud_rate": 0.0313588850174216
+      },
+      {
+        "score": "low",
+        "n": 261,
+        "fraud_rate": 0.022988505747126436
+      }
+    ]
+  },
+  {
+    "id": "simulate_train_score_baseline",
+    "query_id": "simulate_train_score_baseline",
+    "name": "simulate_train_score_baseline",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('medium')) THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('medium')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('medium')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"score\" AS VARCHAR) IN ('medium'))) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"score\" AS VARCHAR) IN ('medium'))) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('medium')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('medium')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-01'",
+    "result": [
+      {
+        "n": 839,
+        "flagged": 291,
+        "fraud_total": 26,
+        "tp": 11,
+        "fp": 280,
+        "fn": 15,
+        "tn": 533,
+        "tp_amount": 104302.99999999999,
+        "fp_amount": 2621951.3899999987,
+        "fraud_amount": 273677.31
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout_score_rates",
+    "query_id": "simulate_holdout_score_rates",
+    "name": "simulate_holdout_score_rates",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT CAST(\"score\" AS VARCHAR) AS score, COUNT(*) AS n, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS fraud_rate FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND \"score\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-07-02' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-14' GROUP BY 1 ORDER BY fraud_rate DESC, n DESC, score",
+    "result": [
+      {
+        "score": "high",
+        "n": 115,
+        "fraud_rate": 0.19130434782608696
+      },
+      {
+        "score": "medium",
+        "n": 88,
+        "fraud_rate": 0.011363636363636364
+      },
+      {
+        "score": "low",
+        "n": 118,
+        "fraud_rate": 0.0
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout_score_baseline",
+    "query_id": "simulate_holdout_score_baseline",
+    "name": "simulate_holdout_score_baseline",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('high')) THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('high')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('high')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"score\" AS VARCHAR) IN ('high'))) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"score\" AS VARCHAR) IN ('high'))) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('high')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"score\" AS VARCHAR) IN ('high')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-07-02' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-07-14'",
+    "result": [
+      {
+        "n": 321,
+        "flagged": 115,
+        "fraud_total": 23,
+        "tp": 22,
+        "fp": 93,
+        "fn": 1,
+        "tn": 205,
+        "tp_amount": 313869.37999999995,
+        "fp_amount": 832117.3199999997,
+        "fraud_amount": 327295.9199999999
+      }
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "run_id": "openinv_20261229T105547Z_ad530557",
+  "kind": "open_investigation",
+  "dataset_name": "cnp_3ds",
+  "schema_map_path": "/workspace/output/dataset1/schema_map.yaml",
+  "schema_map_hash": "bdedf198332d70a81abc382b3831dcf048ab004eb34e96acfcae9f62f4172c68",
+  "timestamp": "2026-12-29T10:55:48Z",
+  "db_path": "/workspace/output/dataset1/warehouse.duckdb",
+  "goal": "Why did the fraud rate rise among new customers, and is it related to shared devices?",
+  "question": "Why did the fraud rate rise among new customers, and is it related to shared devices?",
+  "mode": "mcp",
+  "scripted": false,
+  "provider": "mcp",
+  "parameters": {
+    "sql_row_limit": 1000,
+    "sql_timeout_seconds": 15.0,
+    "preview_rows": 12
+  },
+  "query_count": 8,
+  "status": "findings_saved",
+  "approval_required": true,
+  "outcome": "premise_false"
+}

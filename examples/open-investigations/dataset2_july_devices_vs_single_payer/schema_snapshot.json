@@ -1,0 +1,270 @@
+{
+  "dataset_name": "b2b_payments",
+  "base_table": "payments",
+  "view_name": "fraud_events",
+  "canonical_fields": {
+    "timestamp": "payments.booked_at",
+    "amount": "payments.gross_amt",
+    "transaction_id": "payments.pmt_ref",
+    "entity": "payments.payer_acct",
+    "account": "payments.payer_acct",
+    "card": null,
+    "counterparty": "payments.payee_iban",
+    "merchant": null,
+    "label": "payments.fraud_case",
+    "fraud_flag": "payments.fraud_case",
+    "score": "payments.risk_band",
+    "status": "payments.outcome",
+    "decision": "payments.outcome"
+  },
+  "joins": [
+    {
+      "left": "accounts.acct_no",
+      "right": "devices.acct_no",
+      "cardinality": "one_to_many",
+      "preserve_grain": true
+    },
+    {
+      "left": "payments.pmt_ref",
+      "right": "disputes.pmt_ref",
+      "cardinality": "one_to_one",
+      "preserve_grain": true
+    },
+    {
+      "left": "payments.payer_acct",
+      "right": "accounts.acct_no",
+      "cardinality": "many_to_one",
+      "preserve_grain": true
+    }
+  ],
+  "relations": [
+    {
+      "name": "accounts",
+      "kind": "table",
+      "rows": 80,
+      "columns": [
+        {
+          "name": "acct_no",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "legal_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "kyc_tier",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "opened_on",
+          "type": "DATE"
+        }
+      ]
+    },
+    {
+      "name": "devices",
+      "kind": "table",
+      "rows": 198,
+      "columns": [
+        {
+          "name": "device_fp",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "acct_no",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "first_seen",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "last_seen",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "os_family",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    {
+      "name": "disputes",
+      "kind": "table",
+      "rows": 104,
+      "columns": [
+        {
+          "name": "case_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "pmt_ref",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "opened_at",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "reason_code",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "dispute_status",
+          "type": "VARCHAR"
+        }
+      ]
+    },
+    {
+      "name": "payments",
+      "kind": "table",
+      "rows": 1200,
+      "columns": [
+        {
+          "name": "pmt_ref",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "booked_at",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "payer_acct",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "payee_iban",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "gross_amt",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "ccy",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "risk_band",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "outcome",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "fraud_case",
+          "type": "BIGINT"
+        }
+      ]
+    },
+    {
+      "name": "fraud_events",
+      "kind": "view",
+      "rows": 1200,
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "timestamp",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "amount",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "entity",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "account",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "counterparty",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "label",
+          "type": "BIGINT"
+        },
+        {
+          "name": "fraud_flag",
+          "type": "BIGINT"
+        },
+        {
+          "name": "score",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "decision",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ccy",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "accounts__acct_no",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "accounts__legal_name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "accounts__country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "accounts__kyc_tier",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "accounts__opened_on",
+          "type": "DATE"
+        },
+        {
+          "name": "devices__acct_no",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "devices__devices_row_count",
+          "type": "BIGINT"
+        },
+        {
+          "name": "disputes__case_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "disputes__pmt_ref",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "disputes__opened_at",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "disputes__reason_code",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "disputes__dispute_status",
+          "type": "VARCHAR"
+        }
+      ]
+    }
+  ],
+  "sql_rules": "Read-only SELECT/WITH only. Query base tables, related tables, and fraud_events. Aggregate one-to-many tables before joining to the fact grain. Every finding number must cite a saved query_id."
+}

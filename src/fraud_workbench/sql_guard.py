@@ -89,8 +89,9 @@ _LINE_COMMENT = re.compile(r"--[^\n]*")
 _BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 _STRING_LITERAL = re.compile(r"('([^']|'')*')|(\"([^\"]|\"\")*\")")
 _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# Single-quoted literals after FROM/JOIN are file reads. Double-quoted names are identifiers.
 _FROM_STRING = re.compile(
-    r"\b(FROM|JOIN)\s+('([^']|'')*'|\"([^\"]|\"\")*\")",
+    r"\b(FROM|JOIN)\s+'([^']|'')*'",
     re.IGNORECASE,
 )
 _FILE_LIKE = re.compile(
@@ -121,22 +122,28 @@ def strip_comments(sql: str) -> str:
 
 
 def _mask_strings(sql: str) -> str:
-    return _STRING_LITERAL.sub("''", sql)
+    """Replace quoted literals with same-length placeholders, keeping indexes aligned."""
+
+    def repl(match: re.Match[str]) -> str:
+        text = match.group(0)
+        if len(text) < 2:
+            return text
+        return text[0] + ("x" * (len(text) - 2)) + text[-1]
+
+    return _STRING_LITERAL.sub(repl, sql)
 
 
 def _split_statements(sql: str) -> list[str]:
     masked = _mask_strings(sql)
     parts: list[str] = []
-    buf: list[str] = []
-    for ch in masked:
+    start = 0
+    for idx, ch in enumerate(masked):
         if ch == ";":
-            stmt = "".join(buf).strip()
+            stmt = sql[start:idx].strip()
             if stmt:
                 parts.append(stmt)
-            buf = []
-        else:
-            buf.append(ch)
-    tail = "".join(buf).strip()
+            start = idx + 1
+    tail = sql[start:].strip()
     if tail:
         parts.append(tail)
     return parts
@@ -185,7 +192,11 @@ def validate_readonly_sql(sql: str) -> str:
         raise SqlGuardError("Reading tables from file path literals is not allowed.")
 
     for match in _STRING_LITERAL.finditer(statement):
-        literal = match.group(0)[1:-1]
+        token = match.group(0)
+        if token.startswith('"'):
+            # Double-quoted tokens are identifiers, not file paths.
+            continue
+        literal = token[1:-1]
         if _FILE_LIKE.search(literal) or "/" in literal or "\\" in literal:
             raise SqlGuardError(
                 "File-path string literals are not allowed in read-only SQL."

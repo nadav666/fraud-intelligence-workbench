@@ -1,0 +1,102 @@
+{
+  "id": "q_002",
+  "query_id": "q_002",
+  "role": "analyst",
+  "purpose": "new vs established cards by month, new = first 7 days after first seen",
+  "sql": "WITH firsts AS (\n  SELECT pan, MIN(CAST(ts AS DATE)) AS first_day\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CAST(date_trunc('month', t.ts) AS DATE) AS month,\n       CASE WHEN CAST(t.ts AS DATE) <= f.first_day + INTERVAL 7 DAY THEN 'new_card_7d' ELSE 'established' END AS cohort,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN firsts f ON t.pan = f.pan\nGROUP BY 1, 2\nORDER BY 1, 2",
+  "executed_sql": "SELECT * FROM (WITH firsts AS (\n  SELECT pan, MIN(CAST(ts AS DATE)) AS first_day\n  FROM transactions\n  GROUP BY 1\n)\nSELECT CAST(date_trunc('month', t.ts) AS DATE) AS month,\n       CASE WHEN CAST(t.ts AS DATE) <= f.first_day + INTERVAL 7 DAY THEN 'new_card_7d' ELSE 'established' END AS cohort,\n       COUNT(*) AS n,\n       SUM(t.fraud_reported) AS fraud_n,\n       SUM(t.fraud_reported) * 1.0 / COUNT(*) AS fraud_rate\nFROM transactions t\nJOIN firsts f ON t.pan = f.pan\nGROUP BY 1, 2\nORDER BY 1, 2) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "month",
+    "cohort",
+    "n",
+    "fraud_n",
+    "fraud_rate"
+  ],
+  "row_count": 10,
+  "truncated": false,
+  "rows": [
+    {
+      "month": "2026-06-01",
+      "cohort": "established",
+      "n": 39405,
+      "fraud_n": 38,
+      "fraud_rate": 0.0009643446263164573
+    },
+    {
+      "month": "2026-06-01",
+      "cohort": "new_card_7d",
+      "n": 31046,
+      "fraud_n": 27,
+      "fraud_rate": 0.000869677253108291
+    },
+    {
+      "month": "2026-07-01",
+      "cohort": "established",
+      "n": 73713,
+      "fraud_n": 59,
+      "fraud_rate": 0.0008004015573915049
+    },
+    {
+      "month": "2026-07-01",
+      "cohort": "new_card_7d",
+      "n": 2508,
+      "fraud_n": 3,
+      "fraud_rate": 0.0011961722488038277
+    },
+    {
+      "month": "2026-08-01",
+      "cohort": "established",
+      "n": 76653,
+      "fraud_n": 75,
+      "fraud_rate": 0.0009784352862901647
+    },
+    {
+      "month": "2026-08-01",
+      "cohort": "new_card_7d",
+      "n": 1629,
+      "fraud_n": 1,
+      "fraud_rate": 0.0006138735420503376
+    },
+    {
+      "month": "2026-09-01",
+      "cohort": "established",
+      "n": 78526,
+      "fraud_n": 132,
+      "fraud_rate": 0.0016809719073937295
+    },
+    {
+      "month": "2026-09-01",
+      "cohort": "new_card_7d",
+      "n": 1381,
+      "fraud_n": 1,
+      "fraud_rate": 0.000724112961622013
+    },
+    {
+      "month": "2026-10-01",
+      "cohort": "established",
+      "n": 88898,
+      "fraud_n": 638,
+      "fraud_rate": 0.007176764381650881
+    },
+    {
+      "month": "2026-10-01",
+      "cohort": "new_card_7d",
+      "n": 4644,
+      "fraud_n": 3,
+      "fraud_rate": 0.0006459948320413437
+    }
+  ],
+  "fanout": {
+    "checked": true,
+    "fanout": false,
+    "join_rows": 398403,
+    "grain_table": "transactions",
+    "grain_rows": 398403,
+    "tables": [
+      "transactions"
+    ],
+    "from_clause": "FROM transactions t\nJOIN firsts f ON t.pan = f.pan",
+    "count_sql": "WITH firsts AS (\n  SELECT pan, MIN(CAST(ts AS DATE)) AS first_day\n  FROM transactions\n  GROUP BY 1\n) SELECT COUNT(*) AS n FROM (SELECT 1 AS _fanout_probe FROM transactions t\nJOIN firsts f ON t.pan = f.pan) AS _fanout_q"
+  },
+  "saved_at": "2026-12-29T10:55:55Z"
+}
