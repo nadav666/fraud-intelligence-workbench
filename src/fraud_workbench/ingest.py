@@ -182,6 +182,8 @@ def ingest_path(
 ) -> IngestResult:
     """Load one file or a directory of files into a DuckDB database."""
     source_path = resolve_user_path(source)
+    if "ground_truth" in source_path.name.lower() or source_path.name.lower().startswith("evaluation"):
+        raise ValueError("Evaluation ground truth is not an investigation input")
     db = resolve_user_path(db_path)
     db.parent.mkdir(parents=True, exist_ok=True)
     if replace and db.exists():

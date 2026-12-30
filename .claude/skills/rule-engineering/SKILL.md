@@ -48,6 +48,10 @@ Do not call bare `python`.
 4. **Present proposals for approval**
    - For each proposal show: conditions, train vs holdout metrics, score-baseline comparison, Net Benefit, and reject reasons.
    - Keep raw reported metrics. If maturity is unknown, say so. Show mature-only metrics only when the simulation returns them. Do not call the remaining days mature unless labels were confirmed complete.
+   - Name the label used by every metric. When both fraud_reported and chargeback exist, show both and do not mix them.
+   - State whether maturity was measured from report dates or inferred.
+   - Prefer a forward-in-time test when a later period and report dates exist. Flag holdout overlap when a forward test is not possible.
+   - Report added value: catches already denied or already challenged, and incremental precision on the rest.
    - Ask the analyst to approve, reject, or mark needs_review, with a rationale.
 
 5. **Record the decision**

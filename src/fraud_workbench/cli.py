@@ -10,6 +10,7 @@ from pathlib import Path
 from fraud_workbench.config import WorkbenchConfig
 from fraud_workbench.db import connect
 from fraud_workbench.paths import resolve_user_path
+from fraud_workbench.dataset1_generate import write_dataset1
 from fraud_workbench.generate import generate_b2b_payments
 from fraud_workbench.rules import RuleCostConfig
 from fraud_workbench.runs import list_past_runs, read_knowledge, record_decision
@@ -99,6 +100,19 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--output", default="data/generated/b2b_payments")
     gen.add_argument("--seed", type=int, default=42)
 
+    gen1 = sub.add_parser(
+        "generate-dataset1",
+        help="Write a seeded synthetic Dataset 1 extract. v1 matches the original June-October file.",
+    )
+    gen1.add_argument("--version", choices=["v1", "v2"], default="v2")
+    gen1.add_argument("--output", default=None)
+    gen1.add_argument("--seed", type=int, default=11)
+    gen1.add_argument(
+        "--evaluation-dir",
+        default=None,
+        help="Evaluation-only ground truth directory. Not used by investigation tools.",
+    )
+
     investigate = sub.add_parser("investigate", help="Run anomaly triage and segment attribution")
     investigate.add_argument("--db", required=True)
     investigate.add_argument("--schema-map", required=True)
@@ -129,6 +143,9 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Override the schema maturity assumption for this simulation",
     )
+    simulate.add_argument("--primary-label", default=None, help="fraud_reported or chargeback")
+    simulate.add_argument("--forward-cutoff", default=None, help="Discovery cutoff date YYYY-MM-DD")
+    simulate.add_argument("--goal", default=None, help="Optional goal text used to choose the primary label")
     _add_rule_cost_args(simulate)
 
     runs = sub.add_parser("list-runs", help="List persisted investigation / rule runs")
@@ -267,6 +284,16 @@ def main(argv: list[str] | None = None) -> int:
         _print({"written": written})
         return 0
 
+    if args.command == "generate-dataset1":
+        output = args.output or (
+            "data/external/transactions.csv.gz"
+            if args.version == "v1"
+            else "data/external/transactions_v2.csv.gz"
+        )
+        evaluation = args.evaluation_dir or f"data/evaluation/dataset1_{args.version}"
+        _print(write_dataset1(output, version=args.version, seed=args.seed, evaluation_dir=evaluation))
+        return 0
+
     if args.command == "investigate":
         findings = investigate_dataset(
             args.db,
@@ -327,6 +354,9 @@ def main(argv: list[str] | None = None) -> int:
             costs=_costs_from_args(args),
             maturity_window_days=args.maturity_window_days,
             maturity_status=args.maturity_status,
+            primary_label=args.primary_label,
+            goal=args.goal,
+            forward_cutoff=args.forward_cutoff,
         )
         _print(result)
         return 0

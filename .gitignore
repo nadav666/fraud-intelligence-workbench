@@ -27,6 +27,7 @@ runs/
 # Large source datasets (keep small samples in git)
 data/external/
 data/generated/
+data/evaluation/
 *.csv.gz
 !data/samples/**
 

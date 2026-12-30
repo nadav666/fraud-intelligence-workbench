@@ -26,6 +26,7 @@ Workflow:
    block a deterministic PASS. It cannot override a deterministic FAIL.
 6. Re-run `audit_open_investigation` after recording the conclusion.
 7. Return PASS or FAIL, failed assertions, fix instructions, label-maturity caveats,
+   the label used, the maturity method, forward-test independence, added-value caveats,
    holdout-overlap caveats, and the alternative explanations you considered.
 8. The MCP server cannot prove which agent called a tool. Do not claim otherwise.
 

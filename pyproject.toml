@@ -13,6 +13,8 @@ authors = [{ name = "Nadav Lantzet" }]
 dependencies = [
   "duckdb>=1.4.2",
   "mcp>=2.0",
+  "numpy>=2.0",
+  "pandas>=2.2",
   "pydantic>=2.12",
   "pyyaml>=6.0",
 ]

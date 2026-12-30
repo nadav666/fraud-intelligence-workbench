@@ -124,7 +124,13 @@ def find_report_timestamp(con: duckdb.DuckDBPyConnection, schema: SchemaMap) -> 
         except Exception:
             continue
         lowered = {c.lower(): c for c in cols}
-        for alias in REPORT_TS_ALIASES:
+        mapped = schema.fields.get("fraud_flag") or schema.fields.get("label")
+        preferred = list(REPORT_TS_ALIASES)
+        if mapped and mapped.column.lower() == "chargeback":
+            preferred = ["chargeback_at", "chargeback_ts", *preferred]
+        elif "fraud_reported_at" in lowered:
+            preferred = ["fraud_reported_at", *preferred]
+        for alias in preferred:
             if alias in lowered:
                 return {"table": relation, "column": lowered[alias]}
     return None
@@ -612,7 +618,12 @@ def assess_label_maturity(
     signal_days = sorted({day for signal in signals for day in signal.get("immature_days") or []})
     immature = sorted(set(assumed_days) | set(signal_days))
 
-    if config.status == "complete" and config.confirmed and not signal_days:
+    measured = report_assessment if report_assessment and report_assessment.get("method") == "report_timestamp" else None
+    if measured:
+        immature = sorted(set(assumed_days) | set(measured.get("immature_days") or []))
+        maturity_status = "measured_report_dates"
+        method = "report_timestamp"
+    elif config.status == "complete" and config.confirmed and not signal_days:
         immature = []
         maturity_status = "confirmed_complete"
         method = "confirmed_complete"

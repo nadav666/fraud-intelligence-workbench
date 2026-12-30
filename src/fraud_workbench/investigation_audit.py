@@ -382,6 +382,29 @@ def gate_fraud_logic(ctx: dict[str, Any], con) -> GateResult:
         overlap = sim.get("holdout_discovery_overlap") or {}
         if overlap.get("overlap") and "overlap" not in report_l and "discover" not in report_l:
             failed.append("holdout overlap with the discovery period is not flagged in the report")
+        if sim.get("primary_label") and str(sim.get("primary_label")).lower() not in report_l:
+            failed.append("the report does not state which label the rule metrics use")
+        if sim.get("label_method") and str(sim.get("label_method")).replace("_", " ") not in report_l and str(sim.get("label_method")) not in report_l:
+            failed.append("the report does not state the label maturity method")
+        if maturity.get("method") and str(maturity.get("method")).replace("_", " ") not in report_l and "matur" not in report_l:
+            failed.append("the report does not state the maturity method")
+        comparison = sim.get("label_comparison") or {}
+        if len(comparison) > 1:
+            for name in comparison:
+                if name.lower() not in report_l:
+                    failed.append(f"side-by-side label {name} is not named in the report")
+        if sim.get("forward_test"):
+            if "forward" not in report_l:
+                failed.append("forward-test results are not discussed in the report")
+            plan = (sim.get("forward_test") or {}).get("plan") or {}
+            if plan.get("independent") and "not used" not in report_l and "independent" not in report_l:
+                failed.append("forward-test independence is not stated in the report")
+        added_blocks = [
+            (block or {}).get("added_value_full")
+            for block in comparison.values()
+        ]
+        if any(added_blocks) and "added value" not in report_l and "incremental" not in report_l:
+            failed.append("added value versus existing controls is not reported")
     if proposal:
         if proposal.get("status") not in {None, "needs_review"}:
             failed.append("proposed rule must remain needs_review")
@@ -404,6 +427,7 @@ def gate_fraud_logic(ctx: dict[str, Any], con) -> GateResult:
                     end=windows.get("holdout_end"),
                     costs=costs,
                     label="audit_open_holdout",
+                    fraud_sql=((sim or {}).get("holdout") or {}).get("label_sql"),
                 )
             except Exception as exc:  # noqa: BLE001
                 failed.append(f"proposed rule could not be recomputed: {exc}")
