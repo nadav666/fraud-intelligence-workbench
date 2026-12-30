@@ -2,6 +2,8 @@
 
 Run these from the project root in PowerShell after `.\scripts\setup.ps1`.
 
+`--accept-proposal` is a demo shortcut that auto-accepts the proposed mapping. For a reviewed mapping, omit that flag, answer `questions.md`, set `approved: true` on `schema_map.yaml`, then onboard again with `--schema-map`.
+
 Dataset 1 sample:
 
 ```powershell

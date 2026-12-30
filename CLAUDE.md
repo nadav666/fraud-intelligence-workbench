@@ -1,6 +1,6 @@
 # Claude Code guide
 
-This is a local, offline-first fraud analytics workbench. Both bundled datasets are synthetic. The verified path is mock / deterministic mode plus MCP tool execution. Live Claude Code and live API adapters have not been verified in this environment.
+This is a local, offline-first fraud analytics workbench. Both bundled datasets are synthetic. The verified automated path is mock / deterministic mode plus MCP tool execution. Live Claude Code sessions via MCP were run on synthetic data; the Dataset 1 v2 run is saved as a fixture at `tests/fixtures/openinv_live_run/`. Live headless API-adapter loops are not verified.
 
 ## Ground rules
 
@@ -14,12 +14,18 @@ This is a local, offline-first fraud analytics workbench. Both bundled datasets 
 
 ## First-time setup
 
-From PowerShell in `C:\dev\fraud-intelligence-workbench`:
+Clone the repository, then from PowerShell in the project folder:
 
 ```powershell
+git clone https://github.com/nadav666/fraud-intelligence-workbench.git
+cd fraud-intelligence-workbench
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\demo.ps1
 ```
+
+On macOS or Linux, clone the same repository, `cd fraud-intelligence-workbench`, then follow the README setup commands.
+
+`--accept-proposal` in the demo is a shortcut that auto-accepts the proposed mapping. The reviewed path is onboard without that flag, answer `questions.md`, set `approved: true`, then onboard again with `--schema-map`.
 
 Then start Claude Code in this folder, approve the `fraud-workbench` MCP server, and confirm `/skills` lists:
 
@@ -48,4 +54,4 @@ Place the full synthetic file at `data/external/transactions.csv.gz`. It stays o
 
 ## What is deterministic
 
-The original investigation, rule search, integrity checks, SQL guardrails, and seven auditor gates remain deterministic Python. Open investigations add a plan / SQL / findings loop. Offline `investigate-question` uses a scripted analyst and auditor and labels that output `SCRIPTED_OUTPUT`. Optional live adapters can drive the same loop with token, round, and cost caps. One live Claude Code investigation has been run by the owner. Live headless API loops have not been verified here.
+The original investigation, rule search, integrity checks, SQL guardrails, and seven auditor gates remain deterministic Python. Open investigations add a plan / SQL / findings loop. Offline `investigate-question` uses a scripted analyst and auditor and labels that output `SCRIPTED_OUTPUT`. Optional live adapters can drive the same loop with token, round, and cost caps. Live Claude Code sessions via MCP were run on synthetic data; the Dataset 1 v2 run is saved as a fixture. Live headless API-adapter loops are not verified.
