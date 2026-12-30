@@ -8,29 +8,36 @@ The same path is available from a CLI, a local MCP server, and Claude Code skill
 
 ## Worked example
 
-This example is the saved live Claude Code run in `tests/fixtures/openinv_live_run/`. The data is synthetic Dataset 1 v2. Ground truth was not an input to the investigation.
+This example is the saved live Claude Code run in `tests/fixtures/openinv_live_run/`. Dataset 1 v2 is the synthetic card-not-present extract with report dates and November–December, generated to `data/external/transactions_v2.csv.gz`. Ground truth was not an input to the investigation.
 
 Question: what drove the October 2026 fraud increase, and which single rule would have caught most of it?
 
-The rule `merchant = MERCH_12 AND card_country = DE` was chosen using only labels known as of 2026-10-31. On that date, October precision for `fraud_reported` was 25.4% (`q_006`). Measured label lag explains why that number was low: `fraud_reported` arrived up to 40 days after the transaction, and `chargeback` up to 60 days (`q_012`, June–August labels known by 2026-10-31).
+The rule `merchant = MERCH_12 AND card_country = DE` was chosen using only labels known as of 2026-10-31. On that date, October precision for `fraud_reported` was 25.4% ([q_006](tests/fixtures/openinv_live_run/queries/q_006.json)). The same rule on the same October transactions, scored with `fraud_reported` labels known as of the 2026-12-31 snapshot, had 76.9% precision: 1,730 of 2,249 flagged transactions ([q_007](tests/fixtures/openinv_live_run/queries/q_007.json)). October `fraud_reported` labels in that extract were complete by 2026-12-10 ([q_001](tests/fixtures/openinv_live_run/queries/q_001.json)). Measured label lag explains why the 31 October number was low: `fraud_reported` arrived up to 40 days after the transaction, and `chargeback` up to 60 days ([q_012](tests/fixtures/openinv_live_run/queries/q_012.json), June–August labels known by 2026-10-31).
 
 The mature forward window is 1–21 November 2026, after the rule was frozen:
 
 | Measure | `fraud_reported` | Source |
 | --- | ---: | --- |
-| Caught | 1,434 of 1,470 | `q_007` |
-| Recall | 97.6% | `q_007` |
-| Precision | 80.2% | `q_007` |
-| Flagged | 1,789 | `q_007` |
-| Already denied | 11 | `q_007` |
-| Already challenged | 124 | `q_007` |
-| New catches | 1,299 | `q_007` |
+| Caught | 1,434 of 1,470 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Recall | 97.6% | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Precision | 80.2% | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Flagged | 1,789 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Already denied | 11 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Already challenged | 124 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| Of those challenged, already failed | 68 | [q_008](tests/fixtures/openinv_live_run/queries/q_008.json), [a_002](tests/fixtures/openinv_live_run/queries/a_002.json) |
+| Of those challenged, passed | 56 | [q_008](tests/fixtures/openinv_live_run/queries/q_008.json), [a_002](tests/fixtures/openinv_live_run/queries/a_002.json) |
+| New catches | 1,299 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
+| New alerts on non-fraud | 324 | [q_007](tests/fixtures/openinv_live_run/queries/q_007.json) |
 
-All seven auditor gates passed. The saved proposal stayed `needs_review`. The human later approved that same rule. The approval is recorded in `decisions.jsonl`.
+Of the 124 already challenged, 68 already failed the challenge and were likely already stopped ([q_008](tests/fixtures/openinv_live_run/queries/q_008.json), [a_002](tests/fixtures/openinv_live_run/queries/a_002.json)). The rule added 324 alerts on transactions not reported as fraud and not denied or challenged ([q_007](tests/fixtures/openinv_live_run/queries/q_007.json)). The data is synthetic with a planted pattern, so 97.6% recall is a result on that planted pattern.
+
+All seven auditor gates passed. The saved proposal stayed `needs_review`. The human later approved that same rule. The approval is recorded in [decisions.jsonl](tests/fixtures/openinv_live_run/decisions.jsonl).
 
 Two limits from that run are part of the record. Month-level November and December totals were visible before the rule was chosen. The automatic snapshot rule simulation used a different label window from the forward test. Later changes require a findings summary, label snapshot metrics separately from the forward test, and list look-ahead queries automatically.
 
 ## Architecture
+
+Fixed audited workflow:
 
 ```mermaid
 flowchart TD
@@ -46,12 +53,18 @@ flowchart TD
     auditor -->|FAIL| retry[Bounded fix-and-retry harness]
     retry --> draft
     executive --> human[Human approve / reject / needs_review]
+```
+
+Open investigations:
+
+```mermaid
+flowchart TD
     question[Analyst question] --> plan[Saved investigation plan]
     plan --> sql[Persisted read-only SQL with query ids]
     sql --> findings[Findings linked to query results]
     findings --> openaudit[Isolated investigation auditor]
     openaudit -->|FAIL| findings
-    openaudit -->|PASS| human
+    openaudit -->|PASS| human[Human approve / reject / needs_review]
 ```
 
 The auditor never reads the analyst conversation. It receives only the original goal, `schema_map.yaml`, the DuckDB path, and saved `runs/<run_id>/` artifacts.
@@ -92,19 +105,23 @@ Public research datasets such as PaySim or IEEE-CIS can be pointed at with the s
 
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/). Python 3.12 is installed by uv. Claude Code is optional and only needed for the MCP skills path.
 
+`--accept-proposal` is a demo shortcut. It auto-accepts the proposed mapping and creates `fraud_events` without waiting for answers in `questions.md`. The reviewed path is: onboard without that flag, answer the questions in `questions.md`, set `approved: true` on `schema_map.yaml`, then onboard again with `--schema-map`.
+
 ### Windows (PowerShell)
 
 ```powershell
-cd C:\dev\fraud-intelligence-workbench
+git clone https://github.com/nadav666/fraud-intelligence-workbench.git
+cd fraud-intelligence-workbench
 powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1
 powershell -ExecutionPolicy Bypass -File .\scripts\demo.ps1
 ```
 
-`setup.ps1` installs uv-managed Python 3.12, syncs dependencies from `uv.lock`, and runs the test suite. The demo generates Dataset 2, onboards `output/demo/warehouse.duckdb`, runs the integrity gate, and executes the audited workflow offline.
+`setup.ps1` installs uv-managed Python 3.12, syncs dependencies from `uv.lock`, and runs the test suite. The demo generates Dataset 2, onboards `output/demo/warehouse.duckdb` with the `--accept-proposal` shortcut, runs the integrity gate, and executes the audited workflow offline.
 
 ### macOS or Linux
 
 ```bash
+git clone https://github.com/nadav666/fraud-intelligence-workbench.git
 cd fraud-intelligence-workbench
 uv sync --frozen --extra dev
 uv run --frozen python -m pytest
@@ -122,12 +139,22 @@ Copy `.env.example` to `.env` only to change defaults. Leave `FRAUD_LLM_PROVIDER
 
 Use uv so the command does not depend on `python` being on PATH. The same commands work in PowerShell and in a macOS or Linux shell.
 
+The onboard line below uses the `--accept-proposal` demo shortcut. For a reviewed mapping, omit that flag, answer `questions.md`, then rerun onboard with `--schema-map output/dataset1_v2/schema_map.yaml`.
+
 ```bash
 uv run --frozen python -m fraud_workbench generate-dataset1 --version v2 --output data/external/transactions_v2.csv.gz --evaluation-dir data/evaluation/dataset1_v2
 uv run --frozen python -m fraud_workbench onboard --path data/external/transactions_v2.csv.gz --output output/dataset1_v2 --dataset-name cnp_3ds_v2 --accept-proposal
 uv run --frozen python -m fraud_workbench integrity --db output/dataset1_v2/warehouse.duckdb --schema-map output/dataset1_v2/schema_map.yaml --output output/dataset1_v2
 uv run --frozen python -m fraud_workbench investigate-question --question "What drove the October fraud increase?" --db output/dataset1_v2/warehouse.duckdb --schema-map output/dataset1_v2/schema_map.yaml --scripted
 uv run --frozen python -m fraud_workbench audit --run-dir runs/<run_id>
+```
+
+Reviewed schema approval:
+
+```bash
+uv run --frozen python -m fraud_workbench onboard --path data/external/transactions_v2.csv.gz --output output/dataset1_v2 --dataset-name cnp_3ds_v2
+# Answer questions.md, record the answers on schema_map.yaml, and set approved: true.
+uv run --frozen python -m fraud_workbench onboard --path data/external/transactions_v2.csv.gz --output output/dataset1_v2 --schema-map output/dataset1_v2/schema_map.yaml
 ```
 
 Dataset 2 uses different column names, including `pmt_ref`, `booked_at`, `fraud_case`, and `outcome`. Its generator plants a partial trailing day and a one-to-many `devices` table that fans out if joined without preserving grain.
@@ -150,9 +177,9 @@ uv run --frozen python scripts/verify_mcp.py
 ## What has been verified
 
 - The default pipeline is offline. Tests, the demo, and the deterministic CLI path do not call a live model.
-- Several live Claude Code investigations have been run on the synthetic datasets, including the Dataset 1 v2 run cited above. Those sessions are not re-executed by the automated tests. The saved Dataset 1 v2 run is kept as a regression fixture.
+- Live Claude Code sessions via MCP were run on synthetic data. The Dataset 1 v2 run is saved as a fixture at `tests/fixtures/openinv_live_run/`. Those sessions are not re-executed by the automated tests.
 - Scripted investigation output is labeled `SCRIPTED_OUTPUT`.
-- Live headless Anthropic, OpenAI, and Gemini loops have not been verified here. Optional adapters exist, with token, round, and cost caps.
+- Live headless API-adapter loops have not been verified here. Optional Anthropic, OpenAI, and Gemini adapters exist, with token, round, and cost caps.
 - Proposed rules are never auto-applied.
 
 ## Tests
