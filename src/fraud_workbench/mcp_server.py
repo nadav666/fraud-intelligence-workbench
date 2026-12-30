@@ -265,6 +265,9 @@ def simulate_rule_tool(
     loss_rate: float = 1.0,
     maturity_window_days: int | None = None,
     maturity_status: str | None = None,
+    primary_label: str | None = None,
+    goal: str | None = None,
+    forward_cutoff: str | None = None,
 ) -> str:
     conditions = json.loads(conditions_json)
     result = simulate_rule_dataset(
@@ -274,6 +277,9 @@ def simulate_rule_tool(
         costs=RuleCostConfig(fp_cost=fp_cost, loss_rate=loss_rate),
         maturity_window_days=maturity_window_days,
         maturity_status=maturity_status,
+        primary_label=primary_label,
+        goal=goal,
+        forward_cutoff=forward_cutoff,
     )
     return _json(result)
 

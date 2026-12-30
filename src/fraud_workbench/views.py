@@ -21,6 +21,8 @@ CANONICAL_SELECT_ORDER = (
     "score",
     "status",
     "decision",
+    "fraud_reported_at",
+    "chargeback_at",
 )
 
 

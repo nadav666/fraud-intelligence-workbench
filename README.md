@@ -116,8 +116,16 @@ uv run --frozen python -m fraud_workbench investigate-question --question "Was t
 
 ### Dataset 1 (synthetic 3DS card-not-present)
 
+The original extract stays `data/external/transactions.csv.gz` (June-October, no report dates). Dataset 1 v2 is a separate file with report dates and November-December. Ground truth is written under `data/evaluation/` and is not an investigation input.
+
 ```powershell
+uv run --frozen python -m fraud_workbench generate-dataset1 --version v1 --output data/external/transactions.csv.gz --evaluation-dir data/evaluation/dataset1_v1
+
+uv run --frozen python -m fraud_workbench generate-dataset1 --version v2 --output data/external/transactions_v2.csv.gz --evaluation-dir data/evaluation/dataset1_v2
+
 uv run --frozen python -m fraud_workbench onboard --path data/external/transactions.csv.gz --output output/dataset1 --dataset-name cnp_3ds --accept-proposal
+
+uv run --frozen python -m fraud_workbench onboard --path data/external/transactions_v2.csv.gz --output output/dataset1_v2 --dataset-name cnp_3ds_v2 --accept-proposal
 
 uv run --frozen python -m fraud_workbench integrity --db output/dataset1/warehouse.duckdb --schema-map output/dataset1/schema_map.yaml --output output/dataset1
 
@@ -125,6 +133,8 @@ uv run --frozen python -m fraud_workbench run-workflow --db output/dataset1/ware
 ```
 
 Sample columns: `trx_id`, `ts`, `pan`, `bin`, `issuer`, `card_country`, `merchant`, `merchant_category`, `amount_usd`, `ip`, `ip_country`, `device_type`, `device_age_days`, `decision`, `challenge_result`, `fraud_reported`, `chargeback`, `is_synthetic`.
+
+v2 adds optional `fraud_reported_at` and `chargeback_at`. Empty means the label was not yet known at the snapshot. When those columns exist, the workbench measures lag directly and can rebuild labels as of a cutoff. When they are absent, maturity stays inferred.
 
 ### Dataset 2 (multi-table, different schema)
 

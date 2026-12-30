@@ -44,7 +44,7 @@ The MCP default warehouse is `output/demo/warehouse.duckdb` after the demo.
 
 ## Dataset 1
 
-Place the full synthetic file at `data/external/transactions.csv.gz`. It stays out of git. A 300-row sample is at `data/samples/transactions_sample.csv`.
+Place the full synthetic file at `data/external/transactions.csv.gz`. It stays out of git. A 300-row sample is at `data/samples/transactions_sample.csv`. Dataset 1 v2, with report dates and November-December, is generated separately to `data/external/transactions_v2.csv.gz`. Evaluation ground truth stays under `data/evaluation/` and is not an investigation input.
 
 ## What is deterministic
 

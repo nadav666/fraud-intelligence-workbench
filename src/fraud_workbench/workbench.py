@@ -232,6 +232,9 @@ def simulate_rule_dataset(
     costs: RuleCostConfig | None = None,
     maturity_window_days: int | None = None,
     maturity_status: str | None = None,
+    primary_label: str | None = None,
+    goal: str | None = None,
+    forward_cutoff: str | None = None,
 ) -> dict[str, Any]:
     schema = load_schema_map(resolve_user_path(schema_map_path))
     con = connect(resolve_user_path(db_path))
@@ -243,6 +246,9 @@ def simulate_rule_dataset(
             costs=costs,
             maturity_window_days=maturity_window_days,
             maturity_status=maturity_status,
+            primary_label=primary_label,
+            goal=goal,
+            forward_cutoff=forward_cutoff,
         )
     finally:
         con.close()

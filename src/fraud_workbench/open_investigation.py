@@ -724,6 +724,9 @@ def simulate_investigation_rule(
         if maturity_window_days is not None
         else params.get("maturity_window_days"),
         maturity_status=maturity_status or params.get("maturity_status"),
+        primary_label=params.get("primary_label"),
+        goal=meta.get("goal") or meta.get("question"),
+        forward_cutoff=params.get("forward_cutoff"),
     )
     result["holdout_discovery_overlap"] = _holdout_discovery_overlap(run_dir, result.get("windows") or {})
     write_json(run_dir / "label_maturity.json", result.get("label_maturity") or {})
@@ -967,6 +970,61 @@ def build_investigation_report(
             lines.append(
                 "- No maturity-adjusted precision is estimated."
             )
+        sim_result = (rule_simulation or {}).get("result") or rule_simulation or {}
+        if sim_result.get("primary_label"):
+            lines.append(
+                f"- Primary label: `{sim_result.get('primary_label')}`. "
+                f"Label method: `{sim_result.get('label_method') or 'inferred'}`."
+            )
+        comparison = sim_result.get("label_comparison") or {}
+        for name, block in comparison.items():
+            full = block.get("full") or {}
+            lines.append(
+                f"- Label `{name}` full-period precision {_fmt(full.get('precision'))}, "
+                f"recall {_fmt(full.get('recall'))}, flagged {_fmt(full.get('flagged'))}, "
+                f"TP {_fmt(full.get('tp'))}. This number uses `{name}` only."
+            )
+            added = block.get("added_value_full") or {}
+            if added:
+                lines.append(
+                    f"- Added value for `{name}`: caught {_fmt(added.get('caught'))}, "
+                    f"already denied {_fmt(added.get('already_denied'))}, "
+                    f"already challenged {_fmt(added.get('already_challenged'))}, "
+                    f"incremental TP {_fmt(added.get('incremental_tp'))}, "
+                    f"incremental precision {_fmt(added.get('incremental_precision'))}."
+                )
+        lag = sim_result.get("measured_lag") or {}
+        for name, measured in lag.items():
+            if measured.get("lag_p90_days") is not None:
+                lines.append(
+                    f"- Measured {name} lag from `{measured.get('report_date_column')}`: "
+                    f"p50 {_fmt(measured.get('lag_p50_days'))} days, "
+                    f"p90 {_fmt(measured.get('lag_p90_days'))} days, "
+                    f"n {_fmt(measured.get('n'))}."
+                )
+        forward = sim_result.get("forward_test") or {}
+        if forward:
+            plan = forward.get("plan") or {}
+            lines.append(
+                f"- Forward test: discovery through {plan.get('discovery_end')} with labels as of "
+                f"{plan.get('discovery_labels_as_of')}; forward window {plan.get('forward_start')} to "
+                f"{plan.get('forward_end')} with labels as of {plan.get('forward_labels_as_of')}. "
+                "The forward window was not used to choose the rule."
+            )
+            for name, block in (forward.get("labels") or {}).items():
+                later = block.get("forward") or {}
+                lines.append(
+                    f"- Forward `{name}` precision {_fmt(later.get('precision'))}, "
+                    f"recall {_fmt(later.get('recall'))}, flagged {_fmt(later.get('flagged'))}, "
+                    f"TP {_fmt(later.get('tp'))}. {block.get('maturity_statement') or ''}"
+                )
+                mature_forward = block.get("forward_mature") or {}
+                if mature_forward:
+                    lines.append(
+                        f"- Mature forward `{name}` precision {_fmt(mature_forward.get('precision'))}, "
+                        f"recall {_fmt(mature_forward.get('recall'))}, flagged {_fmt(mature_forward.get('flagged'))}, "
+                        f"TP {_fmt(mature_forward.get('tp'))}."
+                    )
         overlap = (rule_simulation or {}).get("result", {}).get("holdout_discovery_overlap") or {}
         if overlap.get("overlap"):
             lines.append(

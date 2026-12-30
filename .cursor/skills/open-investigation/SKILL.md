@@ -36,6 +36,10 @@ Do not call bare `python`.
   maturity-adjusted precision. A per-investigation override is
   `--maturity-window-days` or `--maturity-status`.
 - If a rule holdout overlaps the period used to discover it, say so in the findings.
+- State which label each rule number uses. When both `fraud_reported` and `chargeback` exist, show them side by side and do not mix them. Default primary label is `fraud_reported` for fast detection; use `chargeback` when the goal is confirmed financial loss.
+- State the maturity method: measured report dates when those columns exist, otherwise inferred.
+- When a later period exists, prefer the forward test: discovery uses labels known as of the cutoff, and the later window is not used to choose the rule.
+- Report added value: already denied, already challenged, and incremental catches on what existing controls missed.
 - Valid outcomes: `answered`, `cannot_answer`, `premise_false`.
 - A proposed rule stays `needs_review`. Use `simulate_investigation_rule`.
 - Never self-approve. After findings are saved, launch the independent auditor

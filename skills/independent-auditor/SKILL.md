@@ -48,6 +48,8 @@ Do not call bare `python`.
    `cannot_answer` and `premise_false` are valid investigation outcomes.
    If label maturity is unknown, the report must say so. Days outside a detected
    or confirmed window are not certified mature.
+   Check that the report names the label used, the maturity method, forward-test
+   independence when a forward test exists, and added value versus existing controls.
 6. **Adversarial review** — probe concentration vs broad volume growth,
    partial-period distortion, target/decision leakage, and alternative explanations.
 7. **Human approval** — every proposal remains `needs_review` and the final

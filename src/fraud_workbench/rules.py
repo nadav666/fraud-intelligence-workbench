@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 import duckdb
@@ -104,8 +105,9 @@ def evaluate_rule(
     costs: RuleCostConfig,
     label: str,
     exclude_dates: list[str] | None = None,
+    fraud_sql: str | None = None,
 ) -> dict[str, Any]:
-    fraud = fraud_expr(schema)
+    fraud = fraud_sql or fraud_expr(schema)
     amt = amount_expr()
     pred = rule_predicate(conditions)
     view = quote_ident(schema.view_name)
@@ -522,6 +524,9 @@ def simulate_rule(
     costs: RuleCostConfig | None = None,
     maturity_window_days: int | None = None,
     maturity_status: str | None = None,
+    primary_label: str | None = None,
+    goal: str | None = None,
+    forward_cutoff: str | None = None,
 ) -> dict[str, Any]:
     costs = costs or RuleCostConfig()
     create_unified_view(con, schema)
@@ -544,8 +549,14 @@ def simulate_rule(
     ]
     train_end, holdout_start, holdout_end = _split_windows(complete, costs.holdout_fraction)
     train_start = str(complete[0]["period"])[:10]
+    from fraud_workbench.label_context import choose_primary_label, discover_label_context, label_sql
+
+    label_context = discover_label_context(con, schema)
+    primary = choose_primary_label(label_context, requested=primary_label, goal=goal)
+    primary_spec = next((item for item in label_context["labels"] if item["name"] == primary), None)
+    primary_sql = label_sql(primary_spec) if primary_spec else None
     train = evaluate_rule(
-        con, schema, evidence, conditions, start=train_start, end=train_end, costs=costs, label="simulate_train"
+        con, schema, evidence, conditions, start=train_start, end=train_end, costs=costs, label="simulate_train", fraud_sql=primary_sql
     )
     holdout = evaluate_rule(
         con,
@@ -556,10 +567,14 @@ def simulate_rule(
         end=holdout_end,
         costs=costs,
         label="simulate_holdout",
+        fraud_sql=primary_sql,
     )
     full = evaluate_rule(
-        con, schema, evidence, conditions, start=None, end=None, costs=costs, label="simulate_full"
+        con, schema, evidence, conditions, start=None, end=None, costs=costs, label="simulate_full", fraud_sql=primary_sql
     )
+    for block in (train, holdout, full):
+        block["label_name"] = primary
+        block["label_sql"] = primary_sql or fraud_expr(schema)
     maturity = assess_label_maturity(
         con,
         schema,
@@ -581,6 +596,7 @@ def simulate_rule(
             costs=costs,
             label="simulate_train_mature",
             exclude_dates=immature,
+            fraud_sql=primary_sql,
         )
         mature_holdout = evaluate_rule(
             con,
@@ -592,8 +608,11 @@ def simulate_rule(
             costs=costs,
             label="simulate_holdout_mature",
             exclude_dates=immature,
+            fraud_sql=primary_sql,
         )
-    return {
+        mature_train["label_name"] = primary
+        mature_holdout["label_name"] = primary
+    result = {
         "conditions": conditions,
         "predicate_sql": rule_predicate(conditions),
         "status": "needs_review",
@@ -658,6 +677,243 @@ def simulate_rule(
         ),
         "cost_config": costs.__dict__,
         "evidence": evidence.to_list(),
+        "primary_label": primary,
+    }
+    result.update(
+        _label_validation_block(
+            con,
+            schema,
+            evidence,
+            conditions,
+            costs=costs,
+            primary_label=primary_label,
+            goal=goal,
+            forward_cutoff=forward_cutoff,
+            snapshot_metrics={"train": train, "holdout": holdout, "full": full},
+        )
+    )
+    return result
+
+
+def _metric_for_label(
+    con: duckdb.DuckDBPyConnection,
+    schema: SchemaMap,
+    evidence: EvidenceLog,
+    conditions: list[dict[str, Any]],
+    *,
+    start: str | None,
+    end: str | None,
+    costs: RuleCostConfig,
+    label_name: str,
+    fraud_sql: str,
+    tag: str,
+) -> dict[str, Any]:
+    metrics = evaluate_rule(
+        con,
+        schema,
+        evidence,
+        conditions,
+        start=start,
+        end=end,
+        costs=costs,
+        label=tag,
+        fraud_sql=fraud_sql,
+    )
+    metrics["label_name"] = label_name
+    metrics["label_sql"] = fraud_sql
+    return metrics
+
+
+def _added_value(
+    con: duckdb.DuckDBPyConnection,
+    schema: SchemaMap,
+    evidence: EvidenceLog,
+    conditions: list[dict[str, Any]],
+    *,
+    start: str | None,
+    end: str | None,
+    fraud_sql: str,
+    label_name: str,
+    decision_column: str | None,
+    tag: str,
+) -> dict[str, Any] | None:
+    from fraud_workbench.label_context import added_value_sql
+
+    template = added_value_sql(rule_predicate(conditions), fraud_sql, decision_column=decision_column)
+    if not template:
+        return None
+    filters = ['"timestamp" IS NOT NULL']
+    if start:
+        filters.append(f'CAST("timestamp" AS DATE) >= DATE \'{start}\'')
+    if end:
+        filters.append(f'CAST("timestamp" AS DATE) <= DATE \'{end}\'')
+    sql = template.format(view=quote_ident(schema.view_name), where=" AND ".join(filters))
+    row = evidence.run(con, tag, sql, {"label": label_name, "start": start, "end": end})[0]
+    incremental_flagged = int(row["incremental_flagged"] or 0)
+    incremental_tp = int(row["incremental_tp"] or 0)
+    return {
+        "label_name": label_name,
+        "caught": int(row["caught"] or 0),
+        "already_denied": int(row["already_denied"] or 0),
+        "already_challenged": int(row["already_challenged"] or 0),
+        "already_handled": int(row["already_handled"] or 0),
+        "incremental_tp": incremental_tp,
+        "incremental_fp": int(row["incremental_fp"] or 0),
+        "incremental_flagged": incremental_flagged,
+        "incremental_precision": (incremental_tp / incremental_flagged) if incremental_flagged else 0.0,
+        "note": (
+            "Already denied or already challenged catches are not treated as new value. "
+            "Incremental precision uses only rows existing controls did not already deny or challenge."
+        ),
+    }
+
+
+def _label_validation_block(
+    con: duckdb.DuckDBPyConnection,
+    schema: SchemaMap,
+    evidence: EvidenceLog,
+    conditions: list[dict[str, Any]],
+    *,
+    costs: RuleCostConfig,
+    primary_label: str | None,
+    goal: str | None,
+    forward_cutoff: str | None,
+    snapshot_metrics: dict[str, Any],
+) -> dict[str, Any]:
+    from fraud_workbench.label_context import (
+        choose_primary_label,
+        discover_label_context,
+        label_sql,
+        measure_lag,
+        plan_forward_test,
+        snapshot_date,
+    )
+
+    context = discover_label_context(con, schema)
+    primary = choose_primary_label(context, requested=primary_label, goal=goal)
+    labels = {item["name"]: item for item in context["labels"]}
+    snap = snapshot_date(con, schema)
+    bounds = con.execute(
+        f'SELECT MIN(CAST("timestamp" AS DATE)), MAX(CAST("timestamp" AS DATE)) FROM {quote_ident(schema.view_name)}'
+    ).fetchone()
+    start = str(bounds[0])[:10] if bounds and bounds[0] is not None else None
+    end = str(bounds[1])[:10] if bounds and bounds[1] is not None else None
+    lag = {}
+    for item in context["labels"]:
+        measured = measure_lag(con, schema, item)
+        if measured:
+            lag[item["name"]] = measured
+
+    by_label: dict[str, Any] = {}
+    for name, item in labels.items():
+        sql = label_sql(item, as_of=None)
+        by_label[name] = {
+            "label_name": name,
+            "label_column": item["column"],
+            "report_date_column": item.get("report_date_column"),
+            "role": item.get("role"),
+            "snapshot_holdout": None,
+        }
+
+    forward = None
+    if start and end:
+        forward = plan_forward_test(
+            start=start,
+            end=end,
+            report_dates_available=bool(context["report_dates_available"]),
+            cutoff=forward_cutoff,
+        )
+    forward_results = None
+    if forward:
+        forward_results = {"plan": forward, "labels": {}}
+        for name, item in labels.items():
+            discovery_sql = label_sql(item, as_of=forward["discovery_labels_as_of"])
+            forward_sql = label_sql(item, as_of=forward["forward_labels_as_of"])
+            discovery = _metric_for_label(
+                con, schema, evidence, conditions,
+                start=forward["discovery_start"], end=forward["discovery_end"],
+                costs=costs, label_name=name, fraud_sql=discovery_sql, tag=f"forward_discovery_{name}",
+            )
+            later = _metric_for_label(
+                con, schema, evidence, conditions,
+                start=forward["forward_start"], end=forward["forward_end"],
+                costs=costs, label_name=name, fraud_sql=forward_sql, tag=f"forward_eval_{name}",
+            )
+            measured = lag.get(name) or {}
+            p90 = measured.get("lag_p90_days")
+            maturity_note = (
+                f"Forward labels are as known on {forward['forward_labels_as_of']}."
+            )
+            if p90 is not None:
+                maturity_note += (
+                    f" Measured {name} lag p90 is {p90} days. "
+                    "Later forward days can still be immature if the snapshot is sooner than that lag."
+                )
+            else:
+                maturity_note += " No report-date lag was measured for this label."
+            mature_forward = None
+            if p90 is not None:
+                mature_end = (
+                    datetime.fromisoformat(forward["forward_labels_as_of"]) - timedelta(days=int(p90))
+                ).date().isoformat()
+                if mature_end >= forward["forward_start"]:
+                    mature_forward = _metric_for_label(
+                        con, schema, evidence, conditions,
+                        start=forward["forward_start"], end=mature_end,
+                        costs=costs, label_name=name, fraud_sql=forward_sql, tag=f"forward_mature_{name}",
+                    )
+                    maturity_note += (
+                        f" Forward days through {mature_end} are at least {p90} days before the snapshot."
+                    )
+            forward_results["labels"][name] = {
+                "label_name": name,
+                "discovery": discovery,
+                "forward": later,
+                "forward_mature": mature_forward,
+                "maturity_statement": maturity_note,
+                "added_value_forward": _added_value(
+                    con, schema, evidence, conditions,
+                    start=forward["forward_start"], end=forward["forward_end"],
+                    fraud_sql=forward_sql, label_name=name,
+                    decision_column=context.get("decision_column"),
+                    tag=f"forward_added_value_{name}",
+                ),
+            }
+
+    # Snapshot side-by-side metrics for every available label, using the stored snapshot flags.
+    holdout_start = snapshot_metrics["holdout"] and None
+    label_comparison = {}
+    windows_holdout = None
+    # Reuse the already computed primary snapshot holdout window from the caller via evidence is unnecessary.
+    # Compute comparison on the same holdout window encoded in snapshot holdout SQL dates if present.
+    # The caller stores train/holdout separately; comparison is filled by simulate_rule after this helper
+    # if needed. Here we compute full-period comparison so both labels are always visible.
+    for name, item in labels.items():
+        sql = label_sql(item)
+        label_comparison[name] = {
+            "label_name": name,
+            "label_column": item["column"],
+            "full": _metric_for_label(
+                con, schema, evidence, conditions,
+                start=None, end=None, costs=costs, label_name=name, fraud_sql=sql, tag=f"label_full_{name}",
+            ),
+            "added_value_full": _added_value(
+                con, schema, evidence, conditions,
+                start=None, end=None, fraud_sql=sql, label_name=name,
+                decision_column=context.get("decision_column"),
+                tag=f"added_value_full_{name}",
+            ),
+        }
+
+    method = "report_dates" if context["report_dates_available"] else "inferred"
+    return {
+        "primary_label": primary,
+        "label_method": method,
+        "label_context": context,
+        "measured_lag": lag,
+        "label_comparison": label_comparison,
+        "forward_test": forward_results,
+        "snapshot_as_of": snap,
     }
 
 

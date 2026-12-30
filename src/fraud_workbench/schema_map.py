@@ -24,6 +24,8 @@ CANONICAL_FIELDS = (
     "score",
     "status",
     "decision",
+    "fraud_reported_at",
+    "chargeback_at",
 )
 
 FIELD_ALIASES: dict[str, tuple[str, ...]] = {
@@ -127,6 +129,13 @@ FIELD_ALIASES: dict[str, tuple[str, ...]] = {
     "score": ("score", "risk_score", "fraud_score", "model_score", "risk_band"),
     "status": ("status", "decision", "outcome", "result", "auth_result", "state"),
     "decision": ("decision", "outcome", "status", "challenge_result", "auth_decision"),
+    "fraud_reported_at": (
+        "fraud_reported_at",
+        "reported_at",
+        "fraud_report_date",
+        "label_reported_at",
+    ),
+    "chargeback_at": ("chargeback_at", "chargeback_date", "chargeback_reported_at"),
 }
 
 
@@ -350,6 +359,9 @@ def build_questions(schema: SchemaMap, profile: DatasetProfile) -> list[Clarifyi
     label_candidates: list[str] = []
     for table in profile.tables:
         for col in table.columns:
+            name = _norm(col.name)
+            if name.endswith("_at") or name.endswith("_date") or name.endswith("_ts"):
+                continue
             if _score_column(col.name, FIELD_ALIASES["label"]) >= 0.7:
                 label_candidates.append(f"{table.name}.{col.name}")
     unique_labels = list(dict.fromkeys(label_candidates))
