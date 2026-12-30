@@ -1,0 +1,123 @@
+{
+  "id": "q_008",
+  "query_id": "q_008",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "Decision and challenge_result values among rule catches, by window",
+  "sql": "SELECT CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'a Oct' WHEN ts<TIMESTAMP '2026-11-22' THEN 'c Nov1-21' ELSE 'd Nov22-Dec31' END AS win, decision, challenge_result, COUNT(*) AS flagged, SUM(fraud_reported) AS fr, SUM(chargeback) AS cb FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND merchant='MERCH_12' AND card_country='DE' GROUP BY 1,2,3 ORDER BY 1,2,3",
+  "executed_sql": "SELECT * FROM (SELECT CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'a Oct' WHEN ts<TIMESTAMP '2026-11-22' THEN 'c Nov1-21' ELSE 'd Nov22-Dec31' END AS win, decision, challenge_result, COUNT(*) AS flagged, SUM(fraud_reported) AS fr, SUM(chargeback) AS cb FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND merchant='MERCH_12' AND card_country='DE' GROUP BY 1,2,3 ORDER BY 1,2,3) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "win",
+    "decision",
+    "challenge_result",
+    "flagged",
+    "fr",
+    "cb"
+  ],
+  "row_count": 12,
+  "truncated": false,
+  "rows": [
+    {
+      "win": "a Oct",
+      "decision": "challenge",
+      "challenge_result": "failed",
+      "flagged": 85,
+      "fr": 80,
+      "cb": 0
+    },
+    {
+      "win": "a Oct",
+      "decision": "challenge",
+      "challenge_result": "passed",
+      "flagged": 100,
+      "fr": 61,
+      "cb": 47
+    },
+    {
+      "win": "a Oct",
+      "decision": "deny",
+      "challenge_result": null,
+      "flagged": 18,
+      "fr": 14,
+      "cb": 0
+    },
+    {
+      "win": "a Oct",
+      "decision": "frictionless",
+      "challenge_result": null,
+      "flagged": 2046,
+      "fr": 1575,
+      "cb": 1172
+    },
+    {
+      "win": "c Nov1-21",
+      "decision": "challenge",
+      "challenge_result": "failed",
+      "flagged": 70,
+      "fr": 68,
+      "cb": 0
+    },
+    {
+      "win": "c Nov1-21",
+      "decision": "challenge",
+      "challenge_result": "passed",
+      "flagged": 82,
+      "fr": 56,
+      "cb": 26
+    },
+    {
+      "win": "c Nov1-21",
+      "decision": "deny",
+      "challenge_result": null,
+      "flagged": 14,
+      "fr": 11,
+      "cb": 0
+    },
+    {
+      "win": "c Nov1-21",
+      "decision": "frictionless",
+      "challenge_result": null,
+      "flagged": 1623,
+      "fr": 1299,
+      "cb": 767
+    },
+    {
+      "win": "d Nov22-Dec31",
+      "decision": "challenge",
+      "challenge_result": "failed",
+      "flagged": 131,
+      "fr": 55,
+      "cb": 0
+    },
+    {
+      "win": "d Nov22-Dec31",
+      "decision": "challenge",
+      "challenge_result": "passed",
+      "flagged": 127,
+      "fr": 48,
+      "cb": 13
+    },
+    {
+      "win": "d Nov22-Dec31",
+      "decision": "deny",
+      "challenge_result": null,
+      "flagged": 21,
+      "fr": 6,
+      "cb": 0
+    },
+    {
+      "win": "d Nov22-Dec31",
+      "decision": "frictionless",
+      "challenge_result": null,
+      "flagged": 3117,
+      "fr": 1258,
+      "cb": 430
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:21Z"
+}

@@ -1,0 +1,1 @@
+{"ts": "2026-12-30T14:56:44Z", "run_id": "openinv_20261230T140321Z_54fc61e5", "kind": "decision", "dataset": "cnp_3ds_v2", "item_id": "rule_sim", "decision": "approved", "rationale": "Analyst wrote \"Approve the rule\" in chat. Rule: merchant = MERCH_12 AND card_country = DE. Recorded by Claude on the analyst's instruction."}

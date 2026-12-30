@@ -57,6 +57,7 @@ ALLOWED_INVESTIGATION_ARTIFACTS = {
     "auditor_conclusion.json",
     "tool_events.jsonl",
     "label_maturity.json",
+    "lookahead.json",
 }
 
 PLAN_SCHEMA = {
@@ -630,6 +631,8 @@ def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[
         errors.append(
             "outcome must be answered, cannot_answer, or premise_false"
         )
+    if not str(findings.get("summary") or "").strip():
+        errors.append("summary is required and must be a non-empty string")
     if not claims:
         errors.append("findings must include at least one claim")
     for hyp in findings.get("hypotheses") or []:
@@ -667,6 +670,12 @@ def validate_findings_numbers(findings: dict[str, Any], queries: dict[str, dict[
                     f"does not match {qid}.{column}[{row}]={actual}"
                 )
     return errors
+
+
+def _inferred_cutoff(run_dir: Path) -> str | None:
+    from fraud_workbench.lookahead import infer_discovery_cutoff
+
+    return infer_discovery_cutoff(run_dir)
 
 
 def _holdout_discovery_overlap(run_dir: Path, windows: dict[str, Any]) -> dict[str, Any]:
@@ -726,7 +735,7 @@ def simulate_investigation_rule(
         maturity_status=maturity_status or params.get("maturity_status"),
         primary_label=params.get("primary_label"),
         goal=meta.get("goal") or meta.get("question"),
-        forward_cutoff=params.get("forward_cutoff"),
+        forward_cutoff=params.get("forward_cutoff") or _inferred_cutoff(run_dir),
     )
     result["holdout_discovery_overlap"] = _holdout_discovery_overlap(run_dir, result.get("windows") or {})
     write_json(run_dir / "label_maturity.json", result.get("label_maturity") or {})
@@ -827,6 +836,7 @@ def build_investigation_report(
     integrity: dict[str, Any] | None,
     scripted: bool,
     rule_simulation: dict[str, Any] | None = None,
+    lookahead: dict[str, Any] | None = None,
 ) -> str:
     lines = [
         f"# Open investigation — {findings.get('outcome')}",
@@ -921,22 +931,30 @@ def build_investigation_report(
         lines.append(f"- Status: `{proposal.get('status') or 'needs_review'}`")
         lines.append(f"- Conditions: `{json.dumps(proposal.get('conditions') or [], default=str)}`")
         if rule_simulation:
-            train = (rule_simulation.get("result") or {}).get("train") or rule_simulation.get("train") or {}
-            holdout = (rule_simulation.get("result") or {}).get("holdout") or rule_simulation.get("holdout") or {}
-            if train:
+            sim_head = (rule_simulation.get("result") or rule_simulation)
+            forward_head = sim_head.get("forward_test") or {}
+            if forward_head:
                 lines.append(
-                    f"- Train precision {_fmt(train.get('precision'))}, recall {_fmt(train.get('recall'))}, "
-                    f"flagged {_fmt(train.get('flagged'))}, FP {_fmt(train.get('fp'))}, "
-                    f"FN {_fmt(train.get('fn'))}, net benefit {_fmt(train.get('net_benefit'))} "
-                    f"from `rule_sim`"
+                    "- Automatic `rule_sim` snapshot train/holdout metrics are not the forward test. "
+                    "The forward test below uses as-of labels and a later window that was not used to choose the rule."
                 )
-            if holdout:
-                lines.append(
-                    f"- Holdout precision {_fmt(holdout.get('precision'))}, recall {_fmt(holdout.get('recall'))}, "
-                    f"flagged {_fmt(holdout.get('flagged'))}, FP {_fmt(holdout.get('fp'))}, "
-                    f"FN {_fmt(holdout.get('fn'))}, net benefit {_fmt(holdout.get('net_benefit'))} "
-                    f"from `rule_sim`"
-                )
+            else:
+                train = sim_head.get("train") or {}
+                holdout = sim_head.get("holdout") or {}
+                if train:
+                    lines.append(
+                        f"- Train precision {_fmt(train.get('precision'))}, recall {_fmt(train.get('recall'))}, "
+                        f"flagged {_fmt(train.get('flagged'))}, FP {_fmt(train.get('fp'))}, "
+                        f"FN {_fmt(train.get('fn'))}, net benefit {_fmt(train.get('net_benefit'))} "
+                        f"from `rule_sim`"
+                    )
+                if holdout:
+                    lines.append(
+                        f"- Holdout precision {_fmt(holdout.get('precision'))}, recall {_fmt(holdout.get('recall'))}, "
+                        f"flagged {_fmt(holdout.get('flagged'))}, FP {_fmt(holdout.get('fp'))}, "
+                        f"FN {_fmt(holdout.get('fn'))}, net benefit {_fmt(holdout.get('net_benefit'))} "
+                        f"from `rule_sim`"
+                    )
         maturity = (rule_simulation or {}).get("result", {}).get("label_maturity") or (rule_simulation or {}).get("label_maturity") or {}
         if maturity:
             lines.append(
@@ -951,7 +969,15 @@ def build_investigation_report(
             for assumption in maturity.get("assumptions") or []:
                 lines.append(f"- Maturity assumption: {assumption}")
             mature_holdout = (rule_simulation.get("result") or {}).get("mature_holdout") or {}
-            if mature_holdout:
+            forward_present = bool((rule_simulation.get("result") or {}).get("forward_test"))
+            if mature_holdout and forward_present:
+                lines.append(
+                    f"- Snapshot mature-only holdout precision {_fmt(mature_holdout.get('precision'))}, "
+                    f"recall {_fmt(mature_holdout.get('recall'))}, "
+                    f"flagged {_fmt(mature_holdout.get('flagged'))}. "
+                    "This snapshot mature-only holdout is not the forward test."
+                )
+            elif mature_holdout:
                 lines.append(
                     f"- Mature-only holdout precision {_fmt(mature_holdout.get('precision'))}, "
                     f"recall {_fmt(mature_holdout.get('recall'))}, "
@@ -1026,10 +1052,16 @@ def build_investigation_report(
                         f"TP {_fmt(mature_forward.get('tp'))}."
                     )
         overlap = (rule_simulation or {}).get("result", {}).get("holdout_discovery_overlap") or {}
-        if overlap.get("overlap"):
+        forward_plan = ((rule_simulation or {}).get("result") or {}).get("forward_test") or {}
+        if overlap.get("overlap") and not forward_plan:
             lines.append(
                 "- Holdout overlap: the holdout window overlaps the period used to discover this rule. "
                 + str(overlap.get("note") or "")
+            )
+        elif overlap.get("overlap") and forward_plan:
+            lines.append(
+                "- Snapshot holdout overlap: the automatic snapshot holdout overlaps dates named in the investigation. "
+                "That snapshot holdout is not the forward test."
             )
         if proposal.get("leakage_risk"):
             lines.append(
@@ -1037,6 +1069,16 @@ def build_investigation_report(
                 "A human must review this before any approval."
             )
         lines.append("- No rule has been applied.")
+        lines.append("")
+
+    if lookahead and (lookahead.get("queries") or lookahead.get("cutoff")):
+        lines.extend(["## Look-ahead disclosure", ""])
+        lines.append(f"- Discovery cutoff: {lookahead.get('cutoff') or 'not identified'}.")
+        lines.append(f"- {lookahead.get('note')}")
+        for item in lookahead.get("queries") or []:
+            lines.append(
+                f"- `{item.get('query_id')}` touched data after the discovery cutoff before the rule was chosen."
+            )
         lines.append("")
 
     lines.extend(["## Evidence links", ""])
@@ -1083,6 +1125,24 @@ def save_findings(
         simulate_investigation_rule(run_id, proposal["conditions"], runs_dir=runs_dir)
     if (run_dir / "rule_simulation.json").exists():
         rule_simulation = _read_json(run_dir / "rule_simulation.json")
+    lookahead = None
+    if proposal and proposal.get("conditions"):
+        from fraud_workbench.lookahead import detect_lookahead, infer_discovery_cutoff, lookahead_limitation
+
+        forward = ((rule_simulation or {}).get("result") or {}).get("forward_test") or {}
+        cutoff_day = (forward.get("plan") or {}).get("cutoff") or infer_discovery_cutoff(run_dir)
+        lookahead = detect_lookahead(
+            run_dir,
+            cutoff=cutoff_day,
+            conditions=proposal.get("conditions") or [],
+        )
+        write_json(run_dir / "lookahead.json", lookahead)
+        note = lookahead_limitation(lookahead)
+        limits = list(payload.get("limitations") or [])
+        if note and note not in limits:
+            limits.append(note)
+            payload["limitations"] = limits
+    if rule_simulation:
         if proposal is None:
             payload["proposed_rule"] = {
                 "conditions": (rule_simulation.get("result") or {}).get("conditions"),
@@ -1114,6 +1174,7 @@ def save_findings(
         integrity=integrity,
         scripted=bool(meta.get("scripted")),
         rule_simulation=rule_simulation,
+        lookahead=lookahead,
     )
     write_text(run_dir / "report.md", markdown)
     write_text(run_dir / "executive_report.md", markdown)
@@ -1122,6 +1183,7 @@ def save_findings(
         {
             "question": meta.get("question"),
             "outcome": payload.get("outcome"),
+            "summary": payload.get("summary"),
             "approval_required": True,
             "scripted": bool(meta.get("scripted")),
         },

@@ -1,0 +1,51 @@
+{
+  "id": "q_012",
+  "query_id": "q_012",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "Label lag measured with only information known on 2026-10-31 (transactions Jun-Aug), and onset of main segment fraud",
+  "sql": "SELECT 'fraud_reported lag Jun-Aug' AS item, COUNT(*) AS n, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.5) AS p50, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.95) AS p95, MAX(date_diff('day',CAST(ts AS DATE),fraud_reported_at)) AS max_lag, MIN(ts) AS first_ts FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' UNION ALL SELECT 'chargeback lag Jun-Aug', COUNT(*), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.5), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.95), MAX(date_diff('day',CAST(ts AS DATE),chargeback_at)), MIN(ts) FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND chargeback=1 AND chargeback_at<=DATE '2026-10-31' UNION ALL SELECT 'main segment fraud onset', COUNT(*), NULL, NULL, NULL, MIN(ts) FROM transactions_v2 WHERE merchant='MERCH_12' AND card_country='DE' AND fraud_reported=1",
+  "executed_sql": "SELECT * FROM (SELECT 'fraud_reported lag Jun-Aug' AS item, COUNT(*) AS n, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.5) AS p50, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.95) AS p95, MAX(date_diff('day',CAST(ts AS DATE),fraud_reported_at)) AS max_lag, MIN(ts) AS first_ts FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' UNION ALL SELECT 'chargeback lag Jun-Aug', COUNT(*), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.5), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.95), MAX(date_diff('day',CAST(ts AS DATE),chargeback_at)), MIN(ts) FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND chargeback=1 AND chargeback_at<=DATE '2026-10-31' UNION ALL SELECT 'main segment fraud onset', COUNT(*), NULL, NULL, NULL, MIN(ts) FROM transactions_v2 WHERE merchant='MERCH_12' AND card_country='DE' AND fraud_reported=1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "item",
+    "n",
+    "p50",
+    "p95",
+    "max_lag",
+    "first_ts"
+  ],
+  "row_count": 3,
+  "truncated": false,
+  "rows": [
+    {
+      "item": "fraud_reported lag Jun-Aug",
+      "n": 159,
+      "p50": 21.0,
+      "p95": 39.0,
+      "max_lag": 40,
+      "first_ts": "2026-06-01T19:24:20"
+    },
+    {
+      "item": "chargeback lag Jun-Aug",
+      "n": 112,
+      "p50": 37.0,
+      "p95": 58.0,
+      "max_lag": 60,
+      "first_ts": "2026-06-01T19:24:20"
+    },
+    {
+      "item": "main segment fraud onset",
+      "n": 4590,
+      "p50": null,
+      "p95": null,
+      "max_lag": null,
+      "first_ts": "2026-09-25T10:49:41"
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:36Z"
+}

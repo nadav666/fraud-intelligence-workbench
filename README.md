@@ -51,7 +51,7 @@ The auditor never reads the analyst conversation. It receives only the original 
 3. **Investigation** — daily / weekly / monthly volume and fraud metrics against a recent baseline and an older baseline, plus segment attribution.
 4. **Rule engineering** — stepwise 1–3 condition search, time-based holdout, optional same-volume score baseline, and Net Benefit. Proposals stay `needs_review`. Raw reported metrics stay visible. Mature-only metrics are shown only after a confirmed maturity window or a lag signal. If maturity is unknown, the workbench says so and does not label the rest of the extract mature.
 5. **Independent auditor** — seven pass/fail gates, including a Number Audit. FAIL feeds a bounded retry loop (`--max-retries`, default 2).
-6. **Open investigation** — given a question, save a plan, persist read-only SQL against the relevant tables, write findings linked to query ids, then audit in isolation. `cannot_answer` and `premise_false` are valid outcomes.
+6. **Open investigation** — given a question, save a plan, persist read-only SQL against the relevant tables, write findings linked to query ids, then audit in isolation. `cannot_answer` and `premise_false` are valid outcomes. Findings require a non-empty summary. If a forward test exists, the automatic snapshot rule metrics are labeled separately. Queries that saw data after the discovery cutoff before the rule was chosen are listed as look-ahead.
 7. **MCP + skills** — local stdio tools and Claude Code skills for onboarding, deterministic investigation, open investigation, rules, and audit.
 
 ## Hard constraints

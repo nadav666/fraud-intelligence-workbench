@@ -1,0 +1,61 @@
+{
+  "id": "a_004",
+  "query_id": "a_004",
+  "role": "auditor",
+  "status": "active",
+  "purpose": "Test H3: decision mix by month, Jun-Oct, all traffic and main segment",
+  "sql": "SELECT strftime(ts,'%Y-%m') AS m, ROUND(100.0*AVG(CASE WHEN decision='deny' THEN 1 ELSE 0 END),2) AS deny_pct, ROUND(100.0*AVG(CASE WHEN decision='challenge' THEN 1 ELSE 0 END),2) AS chal_pct, COUNT(*) FILTER (WHERE merchant='MERCH_12' AND card_country='DE') AS seg_n, ROUND(100.0*AVG(CASE WHEN decision IN ('deny','challenge') THEN 1 ELSE 0 END) FILTER (WHERE merchant='MERCH_12' AND card_country='DE'),2) AS seg_interv_pct FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01' GROUP BY 1 ORDER BY 1",
+  "executed_sql": "SELECT * FROM (SELECT strftime(ts,'%Y-%m') AS m, ROUND(100.0*AVG(CASE WHEN decision='deny' THEN 1 ELSE 0 END),2) AS deny_pct, ROUND(100.0*AVG(CASE WHEN decision='challenge' THEN 1 ELSE 0 END),2) AS chal_pct, COUNT(*) FILTER (WHERE merchant='MERCH_12' AND card_country='DE') AS seg_n, ROUND(100.0*AVG(CASE WHEN decision IN ('deny','challenge') THEN 1 ELSE 0 END) FILTER (WHERE merchant='MERCH_12' AND card_country='DE'),2) AS seg_interv_pct FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01' GROUP BY 1 ORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "m",
+    "deny_pct",
+    "chal_pct",
+    "seg_n",
+    "seg_interv_pct"
+  ],
+  "row_count": 5,
+  "truncated": false,
+  "rows": [
+    {
+      "m": "2026-06",
+      "deny_pct": 0.9,
+      "chal_pct": 5.1,
+      "seg_n": 403,
+      "seg_interv_pct": 9.68
+    },
+    {
+      "m": "2026-07",
+      "deny_pct": 0.87,
+      "chal_pct": 5.18,
+      "seg_n": 414,
+      "seg_interv_pct": 10.39
+    },
+    {
+      "m": "2026-08",
+      "deny_pct": 0.9,
+      "chal_pct": 5.09,
+      "seg_n": 441,
+      "seg_interv_pct": 6.8
+    },
+    {
+      "m": "2026-09",
+      "deny_pct": 0.87,
+      "chal_pct": 5.21,
+      "seg_n": 528,
+      "seg_interv_pct": 7.39
+    },
+    {
+      "m": "2026-10",
+      "deny_pct": 0.89,
+      "chal_pct": 5.24,
+      "seg_n": 2249,
+      "seg_interv_pct": 9.03
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:06:20Z"
+}

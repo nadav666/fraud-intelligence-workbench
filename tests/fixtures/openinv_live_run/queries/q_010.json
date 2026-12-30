@@ -1,0 +1,91 @@
+{
+  "id": "q_010",
+  "query_id": "q_010",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "Second cluster: device_age 0 outside the main segment in Oct (full hindsight, descriptive), concentration by dimension",
+  "sql": "WITH b AS (SELECT merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, card_country, ip_country, device_type, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, CASE WHEN amount_usd<100 THEN '<100' WHEN amount_usd<300 THEN '100-300' ELSE '300+' END AS amt, fraud_reported AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE')), u AS (UNPIVOT b ON merchant, merchant_category, bin, card_country, ip_country, device_type, geo, amt INTO NAME dim VALUE val) SELECT dim, val, COUNT(*) AS n, SUM(y) AS fr FROM u GROUP BY 1,2 HAVING SUM(y)>=30 ORDER BY dim, fr DESC",
+  "executed_sql": "SELECT * FROM (WITH b AS (SELECT merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, card_country, ip_country, device_type, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, CASE WHEN amount_usd<100 THEN '<100' WHEN amount_usd<300 THEN '100-300' ELSE '300+' END AS amt, fraud_reported AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE')), u AS (UNPIVOT b ON merchant, merchant_category, bin, card_country, ip_country, device_type, geo, amt INTO NAME dim VALUE val) SELECT dim, val, COUNT(*) AS n, SUM(y) AS fr FROM u GROUP BY 1,2 HAVING SUM(y)>=30 ORDER BY dim, fr DESC) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "dim",
+    "val",
+    "n",
+    "fr"
+  ],
+  "row_count": 11,
+  "truncated": false,
+  "rows": [
+    {
+      "dim": "amt",
+      "val": "<100",
+      "n": 324,
+      "fr": 247
+    },
+    {
+      "dim": "bin",
+      "val": "999107",
+      "n": 255,
+      "fr": 247
+    },
+    {
+      "dim": "card_country",
+      "val": "GB",
+      "n": 264,
+      "fr": 247
+    },
+    {
+      "dim": "device_type",
+      "val": "desktop",
+      "n": 274,
+      "fr": 247
+    },
+    {
+      "dim": "geo",
+      "val": "mismatch",
+      "n": 252,
+      "fr": 247
+    },
+    {
+      "dim": "ip_country",
+      "val": "RO",
+      "n": 163,
+      "fr": 163
+    },
+    {
+      "dim": "ip_country",
+      "val": "VN",
+      "n": 84,
+      "fr": 84
+    },
+    {
+      "dim": "merchant",
+      "val": "MERCH_04",
+      "n": 163,
+      "fr": 153
+    },
+    {
+      "dim": "merchant",
+      "val": "MERCH_09",
+      "n": 104,
+      "fr": 94
+    },
+    {
+      "dim": "merchant_category",
+      "val": "digital_goods",
+      "n": 163,
+      "fr": 153
+    },
+    {
+      "dim": "merchant_category",
+      "val": "gift_cards",
+      "n": 104,
+      "fr": 94
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:35Z"
+}

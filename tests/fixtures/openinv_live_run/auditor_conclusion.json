@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-30T14:06:28Z",
+  "summary": "No serious objection. Auditor checks (a_001 to a_004) support the main findings: the lag maxima of 40 days (fraud_reported) and 60 days (chargeback) hold for every transaction month and no report is dated after 2026-12-31; the second-cluster wording matches the data and that cluster has no fraud_reported in November or December; monthly decision mix is flat from June to October. The selection queries q_003 and q_006 apply the 2026-10-31 as-of filter to the labels, and no simpler rule tested was materially better. The remaining concerns are about presentation and disclosure, not about the cited numbers. No rule is approved; the proposal stays needs_review.",
+  "concerns": [
+    "report.md carries two different mature definitions. Claims C8/C9 use the observed max lag (fraud_reported Nov 1-21, 80.2% precision, 97.6% recall, 1789 flagged; chargeback Nov 1 only). The automatic rule_sim section uses p90 lag (Nov 1-26, 79.1% precision, 2180 flagged; chargeback Nov 1-9). Only the C8/C9 figures meet the stated maturity method.",
+    "The rule_sim section's train/holdout, full-period and added-value figures use full-hindsight labels and a holdout starting 2026-10-29 that overlaps discovery. They must not be quoted as the forward test or as added value for the forward window.",
+    "Added value: of the 124 catches already challenged in Nov 1-21, 68 had a failed challenge and 56 passed (a_002). Catches with a failed challenge were probably stopped already; say so.",
+    "The rule is not identifiable among equivalent forms: MERCH_12 AND BIN in (999109, 999110) gives identical flagged and caught counts as-of Oct 31 and Nov 1-21 (a_002). Adding ip_country = DE gives the same catches with slightly fewer flags.",
+    "Month-level lag distributions for Nov and Dec with full-hindsight labels (q_002) were also queried before the rule was frozen. The limitation text names only the first query.",
+    "Cluster figures in C5 rely on as-of-unrestricted labels; they are descriptive and were not used to choose the rule.",
+    "report.md has an empty Summary section."
+  ],
+  "serious_objection": false,
+  "model": null,
+  "note": "This is the auditor model's own conclusion. It can block a deterministic PASS. It cannot override a deterministic FAIL."
+}

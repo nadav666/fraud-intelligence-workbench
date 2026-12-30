@@ -1,0 +1,151 @@
+{
+  "verdict": "PASS",
+  "run_id": "openinv_20261230T140321Z_54fc61e5",
+  "run_dir": "<repo>\\runs\\openinv_20261230T140321Z_54fc61e5",
+  "goal": "What drove the increase in fraud in October 2026, and which single rule (may combine several conditions) would have caught most of it?",
+  "dataset_name": "cnp_3ds_v2",
+  "schema_map_path": "<repo>\\output\\dataset1_v2\\schema_map.yaml",
+  "schema_map_hash": "fa87c8694617dc273cc8e95eddb812c0ef3c5794f53751b9113e433dc8213e88",
+  "db_path": "<repo>\\output\\dataset1_v2\\warehouse.duckdb",
+  "audited_at": "2026-12-30T14:05:27Z",
+  "isolated_context": true,
+  "loaded_files": [
+    "metadata.json",
+    "findings.json",
+    "queries.json",
+    "executive_report.md",
+    "integrity_report.json",
+    "plan.json",
+    "question.txt",
+    "rule_simulation.json"
+  ],
+  "ignored_writer_files": [
+    "analyst_notes.md",
+    "conversation.json",
+    "messages.json",
+    "scratchpad.md",
+    "transcript.md"
+  ],
+  "gates": [
+    {
+      "gate": "data_integrity",
+      "status": "PASS",
+      "summary": "Integrity gate ran independently; WARNs are surfaced.",
+      "failed_assertions": [],
+      "details": {
+        "live_overall_status": "PASS"
+      }
+    },
+    {
+      "gate": "sql_validation",
+      "status": "PASS",
+      "summary": "Independent SQL re-execution matched recorded investigation queries.",
+      "failed_assertions": [],
+      "details": {
+        "base_rows": 589106,
+        "view_rows": 589106,
+        "queries_reexecuted": 12
+      }
+    },
+    {
+      "gate": "reproducibility",
+      "status": "PASS",
+      "summary": "Investigation metadata, plan, and query list are complete.",
+      "failed_assertions": [],
+      "details": {
+        "schema_map_hash": "fa87c8694617dc273cc8e95eddb812c0ef3c5794f53751b9113e433dc8213e88",
+        "query_count": 19
+      }
+    },
+    {
+      "gate": "evidence_traceability",
+      "status": "PASS",
+      "summary": "Every finding number traces to a saved query result.",
+      "failed_assertions": [],
+      "details": {
+        "untraceable_numbers": [],
+        "claim_errors": []
+      }
+    },
+    {
+      "gate": "fraud_logic",
+      "status": "PASS",
+      "summary": "Investigation outcomes, denominators, sample sizes, and any rule metrics check out.",
+      "failed_assertions": [],
+      "details": {
+        "outcome": "answered",
+        "rule_proposed": true
+      }
+    },
+    {
+      "gate": "adversarial_review",
+      "status": "PASS",
+      "summary": "Adversarial review recorded alternative explanations and leakage caveats.",
+      "failed_assertions": [],
+      "details": {
+        "challenge_ids": [
+          "residual_uncertainty"
+        ]
+      }
+    },
+    {
+      "gate": "human_approval",
+      "status": "PASS",
+      "summary": "Findings remain unapproved and the report ends with a human-approval checklist.",
+      "failed_assertions": [],
+      "details": {}
+    }
+  ],
+  "failed_assertions": [],
+  "adversarial_challenges": [
+    {
+      "id": "residual_uncertainty",
+      "severity": "note",
+      "summary": "No automatic trigger fired. A human must still review residual uncertainty.",
+      "evidence": []
+    }
+  ],
+  "fix_instructions": [],
+  "deterministic_verdict": "PASS",
+  "auditor_commentary": {
+    "provider": "none",
+    "model": null,
+    "text": "No live auditor conclusion was recorded. Scripted mock commentary is not used for a live investigation.",
+    "scripted": false,
+    "isolated_context": true
+  },
+  "auditor_conclusion": null,
+  "kind": "open_investigation",
+  "scripted": false,
+  "integrity": {
+    "overall_status": "PASS",
+    "checks": [
+      {
+        "name": "row_counts_and_schema_conformance",
+        "status": "PASS",
+        "summary": "Base table transactions_v2 has 589106 rows; schema columns resolved."
+      },
+      {
+        "name": "primary_key_uniqueness",
+        "status": "PASS",
+        "summary": "transactions_v2.trx_id is unique across 589106 rows."
+      },
+      {
+        "name": "null_rates_critical_fields",
+        "status": "PASS",
+        "summary": "NULL rates on mapped fields are within tolerance."
+      },
+      {
+        "name": "timestamp_range_and_partial_period",
+        "status": "PASS",
+        "summary": "Timestamp range 2026-06-01T00:03:35 \u2192 2026-12-31T23:59:26 looks complete at day/month grain."
+      },
+      {
+        "name": "join_reconciliation_fanout",
+        "status": "PASS",
+        "summary": "Single-table view preserves 589106 rows and amount 77274939.98000035."
+      }
+    ]
+  },
+  "audit_version": 1
+}

@@ -1,0 +1,261 @@
+{
+  "id": "q_003",
+  "query_id": "q_003",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "AS OF 2026-10-31 only: segment lift for Oct vs Jun-Aug using labels reported by Oct 31",
+  "sql": "WITH b AS (SELECT CASE WHEN ts>=TIMESTAMP '2026-10-01' THEN 'oct' WHEN ts<TIMESTAMP '2026-09-01' THEN 'base' END AS p, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, issuer, card_country, ip_country, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, device_type, CASE WHEN device_age_days<=0 THEN '0' WHEN device_age_days<=1 THEN '1' WHEN device_age_days<=7 THEN '2-7' WHEN device_age_days<=30 THEN '8-30' ELSE '31+' END AS dev_age, CASE WHEN amount_usd<20 THEN 'a<20' WHEN amount_usd<100 THEN 'b20-100' WHEN amount_usd<300 THEN 'c100-300' WHEN amount_usd<1000 THEN 'd300-1000' ELSE 'e1000+' END AS amt FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01'), u AS (UNPIVOT b ON merchant, merchant_category, bin, issuer, card_country, ip_country, geo, device_type, dev_age, amt INTO NAME dim VALUE val), g AS (SELECT dim, val, COUNT(*) FILTER (WHERE p='oct') AS n_oct, SUM(y) FILTER (WHERE p='oct') AS f_oct, COUNT(*) FILTER (WHERE p='base') AS n_base, SUM(y) FILTER (WHERE p='base') AS f_base FROM u WHERE p IS NOT NULL GROUP BY 1,2) SELECT dim, val, n_oct, f_oct, ROUND(100.0*f_oct/NULLIF(n_oct,0),2) AS rate_oct, ROUND(100.0*f_oct/660,1) AS share_of_oct_fraud, n_base, f_base, ROUND(100.0*f_base/NULLIF(n_base,0),3) AS rate_base FROM g WHERE f_oct>=40 ORDER BY dim, f_oct DESC",
+  "executed_sql": "SELECT * FROM (WITH b AS (SELECT CASE WHEN ts>=TIMESTAMP '2026-10-01' THEN 'oct' WHEN ts<TIMESTAMP '2026-09-01' THEN 'base' END AS p, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, issuer, card_country, ip_country, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, device_type, CASE WHEN device_age_days<=0 THEN '0' WHEN device_age_days<=1 THEN '1' WHEN device_age_days<=7 THEN '2-7' WHEN device_age_days<=30 THEN '8-30' ELSE '31+' END AS dev_age, CASE WHEN amount_usd<20 THEN 'a<20' WHEN amount_usd<100 THEN 'b20-100' WHEN amount_usd<300 THEN 'c100-300' WHEN amount_usd<1000 THEN 'd300-1000' ELSE 'e1000+' END AS amt FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01'), u AS (UNPIVOT b ON merchant, merchant_category, bin, issuer, card_country, ip_country, geo, device_type, dev_age, amt INTO NAME dim VALUE val), g AS (SELECT dim, val, COUNT(*) FILTER (WHERE p='oct') AS n_oct, SUM(y) FILTER (WHERE p='oct') AS f_oct, COUNT(*) FILTER (WHERE p='base') AS n_base, SUM(y) FILTER (WHERE p='base') AS f_base FROM u WHERE p IS NOT NULL GROUP BY 1,2) SELECT dim, val, n_oct, f_oct, ROUND(100.0*f_oct/NULLIF(n_oct,0),2) AS rate_oct, ROUND(100.0*f_oct/660,1) AS share_of_oct_fraud, n_base, f_base, ROUND(100.0*f_base/NULLIF(n_base,0),3) AS rate_base FROM g WHERE f_oct>=40 ORDER BY dim, f_oct DESC) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "dim",
+    "val",
+    "n_oct",
+    "f_oct",
+    "rate_oct",
+    "share_of_oct_fraud",
+    "n_base",
+    "f_base",
+    "rate_base"
+  ],
+  "row_count": 21,
+  "truncated": false,
+  "rows": [
+    {
+      "dim": "amt",
+      "val": "c100-300",
+      "n_oct": 18890,
+      "f_oct": 278,
+      "rate_oct": 1.47,
+      "share_of_oct_fraud": 42.1,
+      "n_base": 44858,
+      "f_base": 36,
+      "rate_base": 0.08
+    },
+    {
+      "dim": "amt",
+      "val": "d300-1000",
+      "n_oct": 8882,
+      "f_oct": 188,
+      "rate_oct": 2.12,
+      "share_of_oct_fraud": 28.5,
+      "n_base": 20850,
+      "f_base": 18,
+      "rate_base": 0.086
+    },
+    {
+      "dim": "amt",
+      "val": "b20-100",
+      "n_oct": 46324,
+      "f_oct": 129,
+      "rate_oct": 0.28,
+      "share_of_oct_fraud": 19.5,
+      "n_base": 112498,
+      "f_base": 72,
+      "rate_base": 0.064
+    },
+    {
+      "dim": "amt",
+      "val": "a<20",
+      "n_oct": 18050,
+      "f_oct": 48,
+      "rate_oct": 0.27,
+      "share_of_oct_fraud": 7.3,
+      "n_base": 43567,
+      "f_base": 32,
+      "rate_base": 0.073
+    },
+    {
+      "dim": "bin",
+      "val": "999109",
+      "n_oct": 5983,
+      "f_oct": 292,
+      "rate_oct": 4.88,
+      "share_of_oct_fraud": 44.2,
+      "n_base": 13256,
+      "f_base": 7,
+      "rate_base": 0.053
+    },
+    {
+      "dim": "bin",
+      "val": "999110",
+      "n_oct": 6214,
+      "f_oct": 281,
+      "rate_oct": 4.52,
+      "share_of_oct_fraud": 42.6,
+      "n_base": 13339,
+      "f_base": 6,
+      "rate_base": 0.045
+    },
+    {
+      "dim": "bin",
+      "val": "999107",
+      "n_oct": 7074,
+      "f_oct": 59,
+      "rate_oct": 0.83,
+      "share_of_oct_fraud": 8.9,
+      "n_base": 18062,
+      "f_base": 8,
+      "rate_base": 0.044
+    },
+    {
+      "dim": "card_country",
+      "val": "DE",
+      "n_oct": 12197,
+      "f_oct": 573,
+      "rate_oct": 4.7,
+      "share_of_oct_fraud": 86.8,
+      "n_base": 26595,
+      "f_base": 13,
+      "rate_base": 0.049
+    },
+    {
+      "dim": "card_country",
+      "val": "GB",
+      "n_oct": 13493,
+      "f_oct": 63,
+      "rate_oct": 0.47,
+      "share_of_oct_fraud": 9.5,
+      "n_base": 34124,
+      "f_base": 30,
+      "rate_base": 0.088
+    },
+    {
+      "dim": "dev_age",
+      "val": "31+",
+      "n_oct": 89539,
+      "f_oct": 604,
+      "rate_oct": 0.67,
+      "share_of_oct_fraud": 91.5,
+      "n_base": 216091,
+      "f_base": 149,
+      "rate_base": 0.069
+    },
+    {
+      "dim": "dev_age",
+      "val": "0",
+      "n_oct": 359,
+      "f_oct": 56,
+      "rate_oct": 15.6,
+      "share_of_oct_fraud": 8.5,
+      "n_base": 293,
+      "f_base": 0,
+      "rate_base": 0.0
+    },
+    {
+      "dim": "device_type",
+      "val": "mobile_web",
+      "n_oct": 42121,
+      "f_oct": 278,
+      "rate_oct": 0.66,
+      "share_of_oct_fraud": 42.1,
+      "n_base": 102205,
+      "f_base": 69,
+      "rate_base": 0.068
+    },
+    {
+      "dim": "device_type",
+      "val": "desktop",
+      "n_oct": 28161,
+      "f_oct": 220,
+      "rate_oct": 0.78,
+      "share_of_oct_fraud": 33.3,
+      "n_base": 67340,
+      "f_base": 52,
+      "rate_base": 0.077
+    },
+    {
+      "dim": "device_type",
+      "val": "app",
+      "n_oct": 23164,
+      "f_oct": 162,
+      "rate_oct": 0.7,
+      "share_of_oct_fraud": 24.5,
+      "n_base": 55417,
+      "f_base": 38,
+      "rate_base": 0.069
+    },
+    {
+      "dim": "geo",
+      "val": "match",
+      "n_oct": 90838,
+      "f_oct": 603,
+      "rate_oct": 0.66,
+      "share_of_oct_fraud": 91.4,
+      "n_base": 219066,
+      "f_base": 150,
+      "rate_base": 0.068
+    },
+    {
+      "dim": "geo",
+      "val": "mismatch",
+      "n_oct": 2608,
+      "f_oct": 57,
+      "rate_oct": 2.19,
+      "share_of_oct_fraud": 8.6,
+      "n_base": 5896,
+      "f_base": 9,
+      "rate_base": 0.153
+    },
+    {
+      "dim": "ip_country",
+      "val": "DE",
+      "n_oct": 12180,
+      "f_oct": 573,
+      "rate_oct": 4.7,
+      "share_of_oct_fraud": 86.8,
+      "n_base": 26601,
+      "f_base": 13,
+      "rate_base": 0.049
+    },
+    {
+      "dim": "issuer",
+      "val": "ISSUER_E",
+      "n_oct": 12197,
+      "f_oct": 573,
+      "rate_oct": 4.7,
+      "share_of_oct_fraud": 86.8,
+      "n_base": 26595,
+      "f_base": 13,
+      "rate_base": 0.049
+    },
+    {
+      "dim": "issuer",
+      "val": "ISSUER_D",
+      "n_oct": 13493,
+      "f_oct": 63,
+      "rate_oct": 0.47,
+      "share_of_oct_fraud": 9.5,
+      "n_base": 34124,
+      "f_base": 30,
+      "rate_base": 0.088
+    },
+    {
+      "dim": "merchant",
+      "val": "MERCH_12",
+      "n_oct": 6518,
+      "f_oct": 575,
+      "rate_oct": 8.82,
+      "share_of_oct_fraud": 87.1,
+      "n_base": 11750,
+      "f_base": 4,
+      "rate_base": 0.034
+    },
+    {
+      "dim": "merchant_category",
+      "val": "electronics",
+      "n_oct": 11315,
+      "f_oct": 575,
+      "rate_oct": 5.08,
+      "share_of_oct_fraud": 87.1,
+      "n_base": 23885,
+      "f_base": 15,
+      "rate_base": 0.063
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:03:46Z"
+}
