@@ -405,6 +405,23 @@ def gate_fraud_logic(ctx: dict[str, Any], con) -> GateResult:
         ]
         if any(added_blocks) and "added value" not in report_l and "incremental" not in report_l:
             failed.append("added value versus existing controls is not reported")
+        if sim.get("forward_test") and "not the forward test" not in report_l:
+            failed.append("automatic snapshot rule metrics are not separated from the forward test")
+    lookahead_path = ctx["run_dir"] / "lookahead.json"
+    if lookahead_path.exists():
+        lookahead = _read_json(lookahead_path)
+        report_l = ctx["report_markdown"].lower()
+        missing = [
+            str(item.get("query_id"))
+            for item in lookahead.get("queries") or []
+            if str(item.get("query_id") or "").lower() not in report_l
+        ]
+        if missing:
+            failed.append(
+                "look-ahead queries are not disclosed in the report: " + ", ".join(missing)
+            )
+        if lookahead.get("queries") and "look-ahead" not in report_l and "lookahead" not in report_l:
+            failed.append("look-ahead disclosure is missing from the report")
     if proposal:
         if proposal.get("status") not in {None, "needs_review"}:
             failed.append("proposed rule must remain needs_review")

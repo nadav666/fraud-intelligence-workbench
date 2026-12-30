@@ -1,0 +1,216 @@
+{
+  "dataset_name": "cnp_3ds_v2",
+  "base_table": "transactions_v2",
+  "view_name": "fraud_events",
+  "canonical_fields": {
+    "timestamp": "transactions_v2.ts",
+    "amount": "transactions_v2.amount_usd",
+    "transaction_id": "transactions_v2.trx_id",
+    "entity": "transactions_v2.pan",
+    "account": null,
+    "card": "transactions_v2.pan",
+    "counterparty": "transactions_v2.merchant",
+    "merchant": "transactions_v2.merchant",
+    "label": "transactions_v2.fraud_reported",
+    "fraud_flag": "transactions_v2.fraud_reported",
+    "score": null,
+    "status": "transactions_v2.decision",
+    "decision": "transactions_v2.decision",
+    "fraud_reported_at": "transactions_v2.fraud_reported_at",
+    "chargeback_at": "transactions_v2.chargeback_at"
+  },
+  "joins": [],
+  "relations": [
+    {
+      "name": "transactions_v2",
+      "kind": "table",
+      "rows": 589106,
+      "columns": [
+        {
+          "name": "trx_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ts",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "pan",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "bin",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issuer",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "card_country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "merchant",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "merchant_category",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "amount_usd",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "ip",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ip_country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "device_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "device_age_days",
+          "type": "BIGINT"
+        },
+        {
+          "name": "decision",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "challenge_result",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "fraud_reported",
+          "type": "BIGINT"
+        },
+        {
+          "name": "chargeback",
+          "type": "BIGINT"
+        },
+        {
+          "name": "fraud_reported_at",
+          "type": "DATE"
+        },
+        {
+          "name": "chargeback_at",
+          "type": "DATE"
+        },
+        {
+          "name": "is_synthetic",
+          "type": "BIGINT"
+        }
+      ]
+    },
+    {
+      "name": "fraud_events",
+      "kind": "view",
+      "rows": 589106,
+      "columns": [
+        {
+          "name": "transaction_id",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "timestamp",
+          "type": "TIMESTAMP"
+        },
+        {
+          "name": "amount",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "entity",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "card",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "counterparty",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "merchant",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "label",
+          "type": "BIGINT"
+        },
+        {
+          "name": "fraud_flag",
+          "type": "BIGINT"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "decision",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "fraud_reported_at",
+          "type": "DATE"
+        },
+        {
+          "name": "chargeback_at",
+          "type": "DATE"
+        },
+        {
+          "name": "bin",
+          "type": "BIGINT"
+        },
+        {
+          "name": "issuer",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "card_country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "merchant_category",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ip",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ip_country",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "device_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "device_age_days",
+          "type": "BIGINT"
+        },
+        {
+          "name": "challenge_result",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "chargeback",
+          "type": "BIGINT"
+        },
+        {
+          "name": "is_synthetic",
+          "type": "BIGINT"
+        }
+      ]
+    }
+  ],
+  "sql_rules": "Read-only SELECT/WITH only. Query base tables, related tables, and fraud_events. Aggregate one-to-many tables before joining to the fact grain. Every finding number must cite a saved query_id."
+}

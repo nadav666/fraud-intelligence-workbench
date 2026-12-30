@@ -1,0 +1,37 @@
+{
+  "id": "q_011",
+  "query_id": "q_011",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "Alternative OR rule (main segment OR device_age 0): as-of selection and forward mature, for comparison only",
+  "sql": "WITH t AS (SELECT *, ((merchant='MERCH_12' AND card_country='DE') OR device_age_days<=0) AS hit, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y0 FROM transactions_v2) SELECT 'a Oct as of Oct31' AS win, COUNT(*) FILTER (WHERE hit) AS flagged, SUM(y0) AS frauds, COUNT(*) FILTER (WHERE hit AND y0=1) AS caught FROM t WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' UNION ALL SELECT 'c Nov1-21 mature', COUNT(*) FILTER (WHERE hit), SUM(fraud_reported), COUNT(*) FILTER (WHERE hit AND fraud_reported=1) FROM t WHERE ts>=TIMESTAMP '2026-11-01' AND ts<TIMESTAMP '2026-11-22' ORDER BY 1",
+  "executed_sql": "SELECT * FROM (WITH t AS (SELECT *, ((merchant='MERCH_12' AND card_country='DE') OR device_age_days<=0) AS hit, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y0 FROM transactions_v2) SELECT 'a Oct as of Oct31' AS win, COUNT(*) FILTER (WHERE hit) AS flagged, SUM(y0) AS frauds, COUNT(*) FILTER (WHERE hit AND y0=1) AS caught FROM t WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' UNION ALL SELECT 'c Nov1-21 mature', COUNT(*) FILTER (WHERE hit), SUM(fraud_reported), COUNT(*) FILTER (WHERE hit AND fraud_reported=1) FROM t WHERE ts>=TIMESTAMP '2026-11-01' AND ts<TIMESTAMP '2026-11-22' ORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "win",
+    "flagged",
+    "frauds",
+    "caught"
+  ],
+  "row_count": 2,
+  "truncated": false,
+  "rows": [
+    {
+      "win": "a Oct as of Oct31",
+      "flagged": 2608,
+      "frauds": 660,
+      "caught": 627
+    },
+    {
+      "win": "c Nov1-21 mature",
+      "flagged": 1875,
+      "frauds": 1470,
+      "caught": 1434
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:35Z"
+}

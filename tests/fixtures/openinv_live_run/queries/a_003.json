@@ -1,0 +1,69 @@
+{
+  "id": "a_003",
+  "query_id": "a_003",
+  "role": "auditor",
+  "status": "active",
+  "purpose": "Verify second-cluster wording: GB, BIN 999107, IP mismatch, amount, and Dec recurrence",
+  "sql": "SELECT strftime(ts,'%Y-%m') AS m, COUNT(*) AS n, SUM(fraud_reported) AS fr, COUNT(*) FILTER (WHERE fraud_reported=1 AND card_country='GB') AS fr_gb, COUNT(*) FILTER (WHERE fraud_reported=1 AND bin=999107) AS fr_bin107, COUNT(*) FILTER (WHERE fraud_reported=1 AND ip_country<>card_country) AS fr_mismatch, COUNT(*) FILTER (WHERE fraud_reported=1 AND amount_usd<100) AS fr_under100, COUNT(*) FILTER (WHERE fraud_reported=1 AND merchant IN ('MERCH_04','MERCH_09')) AS fr_m04_09 FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-09-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE') GROUP BY 1 ORDER BY 1",
+  "executed_sql": "SELECT * FROM (SELECT strftime(ts,'%Y-%m') AS m, COUNT(*) AS n, SUM(fraud_reported) AS fr, COUNT(*) FILTER (WHERE fraud_reported=1 AND card_country='GB') AS fr_gb, COUNT(*) FILTER (WHERE fraud_reported=1 AND bin=999107) AS fr_bin107, COUNT(*) FILTER (WHERE fraud_reported=1 AND ip_country<>card_country) AS fr_mismatch, COUNT(*) FILTER (WHERE fraud_reported=1 AND amount_usd<100) AS fr_under100, COUNT(*) FILTER (WHERE fraud_reported=1 AND merchant IN ('MERCH_04','MERCH_09')) AS fr_m04_09 FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-09-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE') GROUP BY 1 ORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "m",
+    "n",
+    "fr",
+    "fr_gb",
+    "fr_bin107",
+    "fr_mismatch",
+    "fr_under100",
+    "fr_m04_09"
+  ],
+  "row_count": 4,
+  "truncated": false,
+  "rows": [
+    {
+      "m": "2026-09",
+      "n": 132,
+      "fr": 0,
+      "fr_gb": 0,
+      "fr_bin107": 0,
+      "fr_mismatch": 0,
+      "fr_under100": 0,
+      "fr_m04_09": 0
+    },
+    {
+      "m": "2026-10",
+      "n": 359,
+      "fr": 247,
+      "fr_gb": 247,
+      "fr_bin107": 247,
+      "fr_mismatch": 247,
+      "fr_under100": 247,
+      "fr_m04_09": 247
+    },
+    {
+      "m": "2026-11",
+      "n": 122,
+      "fr": 0,
+      "fr_gb": 0,
+      "fr_bin107": 0,
+      "fr_mismatch": 0,
+      "fr_under100": 0,
+      "fr_m04_09": 0
+    },
+    {
+      "m": "2026-12",
+      "n": 116,
+      "fr": 0,
+      "fr_gb": 0,
+      "fr_bin107": 0,
+      "fr_mismatch": 0,
+      "fr_under100": 0,
+      "fr_m04_09": 0
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:06:06Z"
+}

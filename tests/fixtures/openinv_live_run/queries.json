@@ -1,0 +1,1988 @@
+[
+  {
+    "id": "q_001",
+    "query_id": "q_001",
+    "name": "q_001",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Monthly volume and both labels, full-hindsight and as known on 2026-10-31; date ranges",
+    "sql": "SELECT strftime(ts,'%Y-%m') AS month, COUNT(*) AS n, SUM(fraud_reported) AS fr_all, ROUND(100.0*SUM(fraud_reported)/COUNT(*),3) AS fr_rate_pct, SUM(chargeback) AS cb_all, ROUND(100.0*SUM(chargeback)/COUNT(*),3) AS cb_rate_pct, SUM(CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END) AS fr_asof_oct31, SUM(CASE WHEN chargeback=1 AND chargeback_at<=DATE '2026-10-31' THEN 1 ELSE 0 END) AS cb_asof_oct31, MIN(ts) AS min_ts, MAX(ts) AS max_ts, MAX(fraud_reported_at) AS max_fr_at, MAX(chargeback_at) AS max_cb_at FROM transactions_v2 GROUP BY 1 ORDER BY 1",
+    "row_count": 7,
+    "truncated": false,
+    "result": [
+      {
+        "month": "2026-06",
+        "n": 70314,
+        "fr_all": 50,
+        "fr_rate_pct": 0.071,
+        "cb_all": 36,
+        "cb_rate_pct": 0.051,
+        "fr_asof_oct31": 50,
+        "cb_asof_oct31": 36,
+        "min_ts": "2026-06-01T00:03:35",
+        "max_ts": "2026-06-30T23:58:54",
+        "max_fr_at": "2026-08-05",
+        "max_cb_at": "2026-08-23"
+      },
+      {
+        "month": "2026-07",
+        "n": 76320,
+        "fr_all": 52,
+        "fr_rate_pct": 0.068,
+        "cb_all": 36,
+        "cb_rate_pct": 0.047,
+        "fr_asof_oct31": 52,
+        "cb_asof_oct31": 36,
+        "min_ts": "2026-07-01T00:00:37",
+        "max_ts": "2026-07-31T23:59:29",
+        "max_fr_at": "2026-09-02",
+        "max_cb_at": "2026-09-19"
+      },
+      {
+        "month": "2026-08",
+        "n": 78328,
+        "fr_all": 57,
+        "fr_rate_pct": 0.073,
+        "cb_all": 40,
+        "cb_rate_pct": 0.051,
+        "fr_asof_oct31": 57,
+        "cb_asof_oct31": 40,
+        "min_ts": "2026-08-01T00:03:57",
+        "max_ts": "2026-08-31T23:59:57",
+        "max_fr_at": "2026-10-07",
+        "max_cb_at": "2026-10-18"
+      },
+      {
+        "month": "2026-09",
+        "n": 79632,
+        "fr_all": 126,
+        "fr_rate_pct": 0.158,
+        "cb_all": 96,
+        "cb_rate_pct": 0.121,
+        "fr_asof_oct31": 115,
+        "cb_asof_oct31": 49,
+        "min_ts": "2026-09-01T00:02:42",
+        "max_ts": "2026-09-30T23:57:37",
+        "max_fr_at": "2026-11-06",
+        "max_cb_at": "2026-11-27"
+      },
+      {
+        "month": "2026-10",
+        "n": 93446,
+        "fr_all": 2052,
+        "fr_rate_pct": 2.196,
+        "cb_all": 1432,
+        "cb_rate_pct": 1.532,
+        "fr_asof_oct31": 660,
+        "cb_asof_oct31": 148,
+        "min_ts": "2026-10-01T00:01:48",
+        "max_ts": "2026-10-31T23:59:50",
+        "max_fr_at": "2026-12-10",
+        "max_cb_at": "2026-12-28"
+      },
+      {
+        "month": "2026-11",
+        "n": 92251,
+        "fr_all": 2030,
+        "fr_rate_pct": 2.201,
+        "cb_all": 1040,
+        "cb_rate_pct": 1.127,
+        "fr_asof_oct31": 0,
+        "cb_asof_oct31": 0,
+        "min_ts": "2026-11-01T00:01:08",
+        "max_ts": "2026-11-30T23:59:57",
+        "max_fr_at": "2026-12-31",
+        "max_cb_at": "2026-12-31"
+      },
+      {
+        "month": "2026-12",
+        "n": 98815,
+        "fr_all": 847,
+        "fr_rate_pct": 0.857,
+        "cb_all": 230,
+        "cb_rate_pct": 0.233,
+        "fr_asof_oct31": 0,
+        "cb_asof_oct31": 0,
+        "min_ts": "2026-12-01T00:01:30",
+        "max_ts": "2026-12-31T23:59:26",
+        "max_fr_at": "2026-12-31",
+        "max_cb_at": "2026-12-31"
+      }
+    ]
+  },
+  {
+    "id": "q_002",
+    "query_id": "q_002",
+    "name": "q_002",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Direct label lag distribution by transaction month, both labels",
+    "sql": "WITH l AS (SELECT strftime(ts,'%Y-%m') AS month, 'fraud_reported' AS label, date_diff('day', CAST(ts AS DATE), fraud_reported_at) AS lag, fraud_reported_at AS rep FROM transactions_v2 WHERE fraud_reported=1 UNION ALL SELECT strftime(ts,'%Y-%m'), 'chargeback', date_diff('day', CAST(ts AS DATE), chargeback_at), chargeback_at FROM transactions_v2 WHERE chargeback=1) SELECT label, month, COUNT(*) AS n, COUNT(rep) AS with_date, MIN(lag) AS min_lag, quantile_cont(lag,0.5) AS p50, quantile_cont(lag,0.9) AS p90, quantile_cont(lag,0.95) AS p95, quantile_cont(lag,0.99) AS p99, MAX(lag) AS max_lag FROM l GROUP BY 1,2 ORDER BY 1,2",
+    "row_count": 14,
+    "truncated": false,
+    "result": [
+      {
+        "label": "chargeback",
+        "month": "2026-06",
+        "n": 36,
+        "with_date": 36,
+        "min_lag": 13,
+        "p50": 36.0,
+        "p90": 57.5,
+        "p95": 58.25,
+        "p99": 59.65,
+        "max_lag": 60
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-07",
+        "n": 36,
+        "with_date": 36,
+        "min_lag": 11,
+        "p50": 38.0,
+        "p90": 56.5,
+        "p95": 57.25,
+        "p99": 59.3,
+        "max_lag": 60
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-08",
+        "n": 40,
+        "with_date": 40,
+        "min_lag": 11,
+        "p50": 34.0,
+        "p90": 52.1,
+        "p95": 56.099999999999994,
+        "p99": 58.61,
+        "max_lag": 59
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-09",
+        "n": 96,
+        "with_date": 96,
+        "min_lag": 10,
+        "p50": 36.0,
+        "p90": 55.5,
+        "p95": 58.0,
+        "p99": 60.0,
+        "max_lag": 60
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-10",
+        "n": 1432,
+        "with_date": 1432,
+        "min_lag": 10,
+        "p50": 33.0,
+        "p90": 55.0,
+        "p95": 58.0,
+        "p99": 60.0,
+        "max_lag": 60
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-11",
+        "n": 1040,
+        "with_date": 1040,
+        "min_lag": 10,
+        "p50": 28.0,
+        "p90": 45.0,
+        "p95": 49.0,
+        "p99": 57.0,
+        "max_lag": 59
+      },
+      {
+        "label": "chargeback",
+        "month": "2026-12",
+        "n": 230,
+        "with_date": 230,
+        "min_lag": 10,
+        "p50": 16.0,
+        "p90": 25.0,
+        "p95": 26.0,
+        "p99": 28.710000000000008,
+        "max_lag": 30
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-06",
+        "n": 50,
+        "with_date": 50,
+        "min_lag": 1,
+        "p50": 21.5,
+        "p90": 37.0,
+        "p95": 38.55,
+        "p99": 39.51,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-07",
+        "n": 52,
+        "with_date": 52,
+        "min_lag": 1,
+        "p50": 20.5,
+        "p90": 37.9,
+        "p95": 39.0,
+        "p99": 39.49,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-08",
+        "n": 57,
+        "with_date": 57,
+        "min_lag": 1,
+        "p50": 21.0,
+        "p90": 39.0,
+        "p95": 40.0,
+        "p99": 40.0,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-09",
+        "n": 126,
+        "with_date": 126,
+        "min_lag": 1,
+        "p50": 18.5,
+        "p90": 36.0,
+        "p95": 38.0,
+        "p99": 39.75,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-10",
+        "n": 2052,
+        "with_date": 2052,
+        "min_lag": 1,
+        "p50": 20.0,
+        "p90": 36.0,
+        "p95": 38.0,
+        "p99": 40.0,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-11",
+        "n": 2030,
+        "with_date": 2030,
+        "min_lag": 1,
+        "p50": 20.0,
+        "p90": 35.0,
+        "p95": 38.0,
+        "p99": 40.0,
+        "max_lag": 40
+      },
+      {
+        "label": "fraud_reported",
+        "month": "2026-12",
+        "n": 847,
+        "with_date": 847,
+        "min_lag": 1,
+        "p50": 10.0,
+        "p90": 22.0,
+        "p95": 24.0,
+        "p99": 28.0,
+        "max_lag": 30
+      }
+    ]
+  },
+  {
+    "id": "q_003",
+    "query_id": "q_003",
+    "name": "q_003",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "AS OF 2026-10-31 only: segment lift for Oct vs Jun-Aug using labels reported by Oct 31",
+    "sql": "WITH b AS (SELECT CASE WHEN ts>=TIMESTAMP '2026-10-01' THEN 'oct' WHEN ts<TIMESTAMP '2026-09-01' THEN 'base' END AS p, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, issuer, card_country, ip_country, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, device_type, CASE WHEN device_age_days<=0 THEN '0' WHEN device_age_days<=1 THEN '1' WHEN device_age_days<=7 THEN '2-7' WHEN device_age_days<=30 THEN '8-30' ELSE '31+' END AS dev_age, CASE WHEN amount_usd<20 THEN 'a<20' WHEN amount_usd<100 THEN 'b20-100' WHEN amount_usd<300 THEN 'c100-300' WHEN amount_usd<1000 THEN 'd300-1000' ELSE 'e1000+' END AS amt FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01'), u AS (UNPIVOT b ON merchant, merchant_category, bin, issuer, card_country, ip_country, geo, device_type, dev_age, amt INTO NAME dim VALUE val), g AS (SELECT dim, val, COUNT(*) FILTER (WHERE p='oct') AS n_oct, SUM(y) FILTER (WHERE p='oct') AS f_oct, COUNT(*) FILTER (WHERE p='base') AS n_base, SUM(y) FILTER (WHERE p='base') AS f_base FROM u WHERE p IS NOT NULL GROUP BY 1,2) SELECT dim, val, n_oct, f_oct, ROUND(100.0*f_oct/NULLIF(n_oct,0),2) AS rate_oct, ROUND(100.0*f_oct/660,1) AS share_of_oct_fraud, n_base, f_base, ROUND(100.0*f_base/NULLIF(n_base,0),3) AS rate_base FROM g WHERE f_oct>=40 ORDER BY dim, f_oct DESC",
+    "row_count": 21,
+    "truncated": false,
+    "result": [
+      {
+        "dim": "amt",
+        "val": "c100-300",
+        "n_oct": 18890,
+        "f_oct": 278,
+        "rate_oct": 1.47,
+        "share_of_oct_fraud": 42.1,
+        "n_base": 44858,
+        "f_base": 36,
+        "rate_base": 0.08
+      },
+      {
+        "dim": "amt",
+        "val": "d300-1000",
+        "n_oct": 8882,
+        "f_oct": 188,
+        "rate_oct": 2.12,
+        "share_of_oct_fraud": 28.5,
+        "n_base": 20850,
+        "f_base": 18,
+        "rate_base": 0.086
+      },
+      {
+        "dim": "amt",
+        "val": "b20-100",
+        "n_oct": 46324,
+        "f_oct": 129,
+        "rate_oct": 0.28,
+        "share_of_oct_fraud": 19.5,
+        "n_base": 112498,
+        "f_base": 72,
+        "rate_base": 0.064
+      },
+      {
+        "dim": "amt",
+        "val": "a<20",
+        "n_oct": 18050,
+        "f_oct": 48,
+        "rate_oct": 0.27,
+        "share_of_oct_fraud": 7.3,
+        "n_base": 43567,
+        "f_base": 32,
+        "rate_base": 0.073
+      },
+      {
+        "dim": "bin",
+        "val": "999109",
+        "n_oct": 5983,
+        "f_oct": 292,
+        "rate_oct": 4.88,
+        "share_of_oct_fraud": 44.2,
+        "n_base": 13256,
+        "f_base": 7,
+        "rate_base": 0.053
+      },
+      {
+        "dim": "bin",
+        "val": "999110",
+        "n_oct": 6214,
+        "f_oct": 281,
+        "rate_oct": 4.52,
+        "share_of_oct_fraud": 42.6,
+        "n_base": 13339,
+        "f_base": 6,
+        "rate_base": 0.045
+      },
+      {
+        "dim": "bin",
+        "val": "999107",
+        "n_oct": 7074,
+        "f_oct": 59,
+        "rate_oct": 0.83,
+        "share_of_oct_fraud": 8.9,
+        "n_base": 18062,
+        "f_base": 8,
+        "rate_base": 0.044
+      },
+      {
+        "dim": "card_country",
+        "val": "DE",
+        "n_oct": 12197,
+        "f_oct": 573,
+        "rate_oct": 4.7,
+        "share_of_oct_fraud": 86.8,
+        "n_base": 26595,
+        "f_base": 13,
+        "rate_base": 0.049
+      },
+      {
+        "dim": "card_country",
+        "val": "GB",
+        "n_oct": 13493,
+        "f_oct": 63,
+        "rate_oct": 0.47,
+        "share_of_oct_fraud": 9.5,
+        "n_base": 34124,
+        "f_base": 30,
+        "rate_base": 0.088
+      },
+      {
+        "dim": "dev_age",
+        "val": "31+",
+        "n_oct": 89539,
+        "f_oct": 604,
+        "rate_oct": 0.67,
+        "share_of_oct_fraud": 91.5,
+        "n_base": 216091,
+        "f_base": 149,
+        "rate_base": 0.069
+      },
+      {
+        "dim": "dev_age",
+        "val": "0",
+        "n_oct": 359,
+        "f_oct": 56,
+        "rate_oct": 15.6,
+        "share_of_oct_fraud": 8.5,
+        "n_base": 293,
+        "f_base": 0,
+        "rate_base": 0.0
+      },
+      {
+        "dim": "device_type",
+        "val": "mobile_web",
+        "n_oct": 42121,
+        "f_oct": 278,
+        "rate_oct": 0.66,
+        "share_of_oct_fraud": 42.1,
+        "n_base": 102205,
+        "f_base": 69,
+        "rate_base": 0.068
+      },
+      {
+        "dim": "device_type",
+        "val": "desktop",
+        "n_oct": 28161,
+        "f_oct": 220,
+        "rate_oct": 0.78,
+        "share_of_oct_fraud": 33.3,
+        "n_base": 67340,
+        "f_base": 52,
+        "rate_base": 0.077
+      },
+      {
+        "dim": "device_type",
+        "val": "app",
+        "n_oct": 23164,
+        "f_oct": 162,
+        "rate_oct": 0.7,
+        "share_of_oct_fraud": 24.5,
+        "n_base": 55417,
+        "f_base": 38,
+        "rate_base": 0.069
+      },
+      {
+        "dim": "geo",
+        "val": "match",
+        "n_oct": 90838,
+        "f_oct": 603,
+        "rate_oct": 0.66,
+        "share_of_oct_fraud": 91.4,
+        "n_base": 219066,
+        "f_base": 150,
+        "rate_base": 0.068
+      },
+      {
+        "dim": "geo",
+        "val": "mismatch",
+        "n_oct": 2608,
+        "f_oct": 57,
+        "rate_oct": 2.19,
+        "share_of_oct_fraud": 8.6,
+        "n_base": 5896,
+        "f_base": 9,
+        "rate_base": 0.153
+      },
+      {
+        "dim": "ip_country",
+        "val": "DE",
+        "n_oct": 12180,
+        "f_oct": 573,
+        "rate_oct": 4.7,
+        "share_of_oct_fraud": 86.8,
+        "n_base": 26601,
+        "f_base": 13,
+        "rate_base": 0.049
+      },
+      {
+        "dim": "issuer",
+        "val": "ISSUER_E",
+        "n_oct": 12197,
+        "f_oct": 573,
+        "rate_oct": 4.7,
+        "share_of_oct_fraud": 86.8,
+        "n_base": 26595,
+        "f_base": 13,
+        "rate_base": 0.049
+      },
+      {
+        "dim": "issuer",
+        "val": "ISSUER_D",
+        "n_oct": 13493,
+        "f_oct": 63,
+        "rate_oct": 0.47,
+        "share_of_oct_fraud": 9.5,
+        "n_base": 34124,
+        "f_base": 30,
+        "rate_base": 0.088
+      },
+      {
+        "dim": "merchant",
+        "val": "MERCH_12",
+        "n_oct": 6518,
+        "f_oct": 575,
+        "rate_oct": 8.82,
+        "share_of_oct_fraud": 87.1,
+        "n_base": 11750,
+        "f_base": 4,
+        "rate_base": 0.034
+      },
+      {
+        "dim": "merchant_category",
+        "val": "electronics",
+        "n_oct": 11315,
+        "f_oct": 575,
+        "rate_oct": 5.08,
+        "share_of_oct_fraud": 87.1,
+        "n_base": 23885,
+        "f_base": 15,
+        "rate_base": 0.063
+      }
+    ]
+  },
+  {
+    "id": "q_004",
+    "query_id": "q_004",
+    "name": "q_004",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "AS OF 2026-10-31: inside Oct MERCH_12 / DE cross, by BIN and amount band",
+    "sql": "SELECT CASE WHEN merchant='MERCH_12' THEN 'M12' ELSE 'other' END AS m, CASE WHEN card_country='DE' THEN 'DE' ELSE 'nonDE' END AS cc, CASE WHEN bin IN (999109,999110) THEN 'bin109_110' ELSE 'otherbin' END AS b, CASE WHEN amount_usd<50 THEN 'a<50' WHEN amount_usd<100 THEN 'b50-100' WHEN amount_usd<150 THEN 'c100-150' WHEN amount_usd<200 THEN 'd150-200' WHEN amount_usd<300 THEN 'e200-300' WHEN amount_usd<500 THEN 'f300-500' WHEN amount_usd<700 THEN 'g500-700' WHEN amount_usd<1000 THEN 'h700-1000' ELSE 'i1000+' END AS amt, COUNT(*) AS n, COUNT(*) FILTER (WHERE fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31') AS fr, MIN(ts) AS first_ts, MIN(amount_usd) AS min_amt, MAX(amount_usd) AS max_amt FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' AND (merchant='MERCH_12' OR card_country='DE') GROUP BY 1,2,3,4 ORDER BY 1,2,3,4",
+    "row_count": 27,
+    "truncated": false,
+    "result": [
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "a<50",
+        "n": 64,
+        "fr": 15,
+        "first_ts": "2026-10-01T21:09:09",
+        "min_amt": 17.69,
+        "max_amt": 49.99
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "b50-100",
+        "n": 306,
+        "fr": 83,
+        "first_ts": "2026-10-01T05:21:43",
+        "min_amt": 50.06,
+        "max_amt": 99.71
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "c100-150",
+        "n": 331,
+        "fr": 86,
+        "first_ts": "2026-10-01T06:48:49",
+        "min_amt": 100.2,
+        "max_amt": 149.97
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "d150-200",
+        "n": 293,
+        "fr": 69,
+        "first_ts": "2026-10-01T09:49:29",
+        "min_amt": 150.09,
+        "max_amt": 199.89
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "e200-300",
+        "n": 460,
+        "fr": 115,
+        "first_ts": "2026-10-01T12:31:40",
+        "min_amt": 200.0,
+        "max_amt": 299.99
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "f300-500",
+        "n": 456,
+        "fr": 116,
+        "first_ts": "2026-10-01T08:20:58",
+        "min_amt": 300.05,
+        "max_amt": 499.92
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "g500-700",
+        "n": 191,
+        "fr": 47,
+        "first_ts": "2026-10-01T08:17:26",
+        "min_amt": 500.47,
+        "max_amt": 698.23
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "h700-1000",
+        "n": 91,
+        "fr": 23,
+        "first_ts": "2026-10-01T14:52:19",
+        "min_amt": 705.68,
+        "max_amt": 996.26
+      },
+      {
+        "m": "M12",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "i1000+",
+        "n": 57,
+        "fr": 17,
+        "first_ts": "2026-10-02T14:21:32",
+        "min_amt": 1001.79,
+        "max_amt": 3946.08
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "a<50",
+        "n": 128,
+        "fr": 0,
+        "first_ts": "2026-10-01T03:43:55",
+        "min_amt": 12.58,
+        "max_amt": 49.93
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "b50-100",
+        "n": 539,
+        "fr": 0,
+        "first_ts": "2026-10-01T03:25:18",
+        "min_amt": 50.2,
+        "max_amt": 99.96
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "c100-150",
+        "n": 648,
+        "fr": 0,
+        "first_ts": "2026-10-01T06:42:41",
+        "min_amt": 100.26,
+        "max_amt": 149.94
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "d150-200",
+        "n": 575,
+        "fr": 2,
+        "first_ts": "2026-10-01T07:56:03",
+        "min_amt": 150.1,
+        "max_amt": 199.95
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "e200-300",
+        "n": 872,
+        "fr": 2,
+        "first_ts": "2026-10-01T00:27:16",
+        "min_amt": 200.06,
+        "max_amt": 299.96
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "f300-500",
+        "n": 866,
+        "fr": 0,
+        "first_ts": "2026-10-01T02:59:10",
+        "min_amt": 300.09,
+        "max_amt": 499.93
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "g500-700",
+        "n": 318,
+        "fr": 0,
+        "first_ts": "2026-10-01T05:52:58",
+        "min_amt": 501.58,
+        "max_amt": 698.36
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "h700-1000",
+        "n": 196,
+        "fr": 0,
+        "first_ts": "2026-10-01T11:09:15",
+        "min_amt": 700.15,
+        "max_amt": 999.25
+      },
+      {
+        "m": "M12",
+        "cc": "nonDE",
+        "b": "otherbin",
+        "amt": "i1000+",
+        "n": 127,
+        "fr": 0,
+        "first_ts": "2026-10-01T00:59:23",
+        "min_amt": 1008.48,
+        "max_amt": 3431.32
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "a<50",
+        "n": 5108,
+        "fr": 1,
+        "first_ts": "2026-10-01T01:12:22",
+        "min_amt": 1.29,
+        "max_amt": 49.99
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "b50-100",
+        "n": 2084,
+        "fr": 1,
+        "first_ts": "2026-10-01T07:23:02",
+        "min_amt": 50.0,
+        "max_amt": 99.95
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "c100-150",
+        "n": 855,
+        "fr": 0,
+        "first_ts": "2026-10-01T09:30:28",
+        "min_amt": 100.03,
+        "max_amt": 149.93
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "d150-200",
+        "n": 450,
+        "fr": 0,
+        "first_ts": "2026-10-01T00:18:24",
+        "min_amt": 150.03,
+        "max_amt": 199.95
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "e200-300",
+        "n": 514,
+        "fr": 0,
+        "first_ts": "2026-10-01T05:41:50",
+        "min_amt": 200.07,
+        "max_amt": 299.61
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "f300-500",
+        "n": 423,
+        "fr": 0,
+        "first_ts": "2026-10-01T00:57:42",
+        "min_amt": 300.12,
+        "max_amt": 499.89
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "g500-700",
+        "n": 214,
+        "fr": 0,
+        "first_ts": "2026-10-01T06:34:06",
+        "min_amt": 500.67,
+        "max_amt": 699.28
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "h700-1000",
+        "n": 160,
+        "fr": 0,
+        "first_ts": "2026-10-01T14:57:39",
+        "min_amt": 700.4,
+        "max_amt": 999.23
+      },
+      {
+        "m": "other",
+        "cc": "DE",
+        "b": "bin109_110",
+        "amt": "i1000+",
+        "n": 140,
+        "fr": 0,
+        "first_ts": "2026-10-01T07:21:26",
+        "min_amt": 1014.4,
+        "max_amt": 6083.19
+      }
+    ]
+  },
+  {
+    "id": "q_005",
+    "query_id": "q_005",
+    "name": "q_005",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "AS OF 2026-10-31: profile of MERCH_12+DE Oct traffic, fraud vs not yet reported (device, IP, cards, days, decision)",
+    "sql": "SELECT CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, COUNT(*) AS n, COUNT(DISTINCT pan) AS cards, COUNT(DISTINCT ip) AS ips, MEDIAN(device_age_days) AS med_dev_age, MIN(device_age_days) AS min_dev_age, COUNT(*) FILTER (WHERE device_age_days<=7) AS young_dev, COUNT(*) FILTER (WHERE ip_country='DE') AS ip_de, COUNT(*) FILTER (WHERE device_type='mobile_web') AS mweb, COUNT(*) FILTER (WHERE decision='deny') AS denied, COUNT(*) FILTER (WHERE decision='challenge') AS challenged, COUNT(*) FILTER (WHERE hour(ts)<6) AS night, MEDIAN(amount_usd) AS med_amt, quantile_cont(amount_usd,0.05) AS p05_amt, quantile_cont(amount_usd,0.95) AS p95_amt, MIN(ts) AS first_ts, MAX(ts) AS last_ts FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' AND merchant='MERCH_12' AND card_country='DE' GROUP BY 1 ORDER BY 1",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "y": 0,
+        "n": 1678,
+        "cards": 1023,
+        "ips": 1056,
+        "med_dev_age": 676.0,
+        "min_dev_age": 1,
+        "young_dev": 7,
+        "ip_de": 1662,
+        "mweb": 745,
+        "denied": 14,
+        "challenged": 137,
+        "night": 50,
+        "med_amt": 224.2,
+        "p05_amt": 60.891000000000005,
+        "p95_amt": 766.3725,
+        "first_ts": "2026-10-01T06:48:49",
+        "last_ts": "2026-10-31T23:01:05"
+      },
+      {
+        "y": 1,
+        "n": 571,
+        "cards": 507,
+        "ips": 498,
+        "med_dev_age": 660.0,
+        "min_dev_age": 156,
+        "young_dev": 0,
+        "ip_de": 571,
+        "mweb": 266,
+        "denied": 4,
+        "challenged": 48,
+        "night": 27,
+        "med_amt": 221.35,
+        "p05_amt": 59.67,
+        "p95_amt": 795.45,
+        "first_ts": "2026-10-01T05:21:43",
+        "last_ts": "2026-10-30T18:48:58"
+      }
+    ]
+  },
+  {
+    "id": "q_006",
+    "query_id": "q_006",
+    "name": "q_006",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "AS OF 2026-10-31 rule selection: candidate conjunctive rules on October, labels reported by Oct 31",
+    "sql": "WITH t AS (SELECT *, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, CASE WHEN chargeback=1 AND chargeback_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS c FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01'), r AS (SELECT '01 merchant=MERCH_12' AS rule, * FROM t WHERE merchant='MERCH_12' UNION ALL SELECT '02 card_country=DE', * FROM t WHERE card_country='DE' UNION ALL SELECT '03 MERCH_12 & DE', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT '04 MERCH_12 & DE & amt>=50', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=50 UNION ALL SELECT '05 MERCH_12 & DE & amt>=100', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=100 UNION ALL SELECT '06 electronics & DE', * FROM t WHERE merchant_category='electronics' AND card_country='DE' UNION ALL SELECT '07 MERCH_12 & DE & device_age>=150', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND device_age_days>=150 UNION ALL SELECT '08 DE & amt>=100', * FROM t WHERE card_country='DE' AND amount_usd>=100 UNION ALL SELECT '09 device_age<=0', * FROM t WHERE device_age_days<=0) SELECT rule, COUNT(*) AS flagged, SUM(y) AS fr_caught, ROUND(100.0*SUM(y)/660,1) AS fr_recall_pct, ROUND(100.0*SUM(y)/COUNT(*),1) AS fr_precision_pct, SUM(c) AS cb_caught, ROUND(100.0*SUM(c)/148,1) AS cb_recall_pct, ROUND(100.0*SUM(c)/COUNT(*),1) AS cb_precision_pct, ROUND(100.0*COUNT(*)/93446,2) AS alert_rate_pct FROM r GROUP BY 1 ORDER BY 1",
+    "row_count": 9,
+    "truncated": false,
+    "result": [
+      {
+        "rule": "01 merchant=MERCH_12",
+        "flagged": 6518,
+        "fr_caught": 575,
+        "fr_recall_pct": 87.1,
+        "fr_precision_pct": 8.8,
+        "cb_caught": 138,
+        "cb_recall_pct": 93.2,
+        "cb_precision_pct": 2.1,
+        "alert_rate_pct": 6.98
+      },
+      {
+        "rule": "02 card_country=DE",
+        "flagged": 12197,
+        "fr_caught": 573,
+        "fr_recall_pct": 86.8,
+        "fr_precision_pct": 4.7,
+        "cb_caught": 139,
+        "cb_recall_pct": 93.9,
+        "cb_precision_pct": 1.1,
+        "alert_rate_pct": 13.05
+      },
+      {
+        "rule": "03 MERCH_12 & DE",
+        "flagged": 2249,
+        "fr_caught": 571,
+        "fr_recall_pct": 86.5,
+        "fr_precision_pct": 25.4,
+        "cb_caught": 138,
+        "cb_recall_pct": 93.2,
+        "cb_precision_pct": 6.1,
+        "alert_rate_pct": 2.41
+      },
+      {
+        "rule": "04 MERCH_12 & DE & amt>=50",
+        "flagged": 2185,
+        "fr_caught": 556,
+        "fr_recall_pct": 84.2,
+        "fr_precision_pct": 25.4,
+        "cb_caught": 134,
+        "cb_recall_pct": 90.5,
+        "cb_precision_pct": 6.1,
+        "alert_rate_pct": 2.34
+      },
+      {
+        "rule": "05 MERCH_12 & DE & amt>=100",
+        "flagged": 1879,
+        "fr_caught": 473,
+        "fr_recall_pct": 71.7,
+        "fr_precision_pct": 25.2,
+        "cb_caught": 116,
+        "cb_recall_pct": 78.4,
+        "cb_precision_pct": 6.2,
+        "alert_rate_pct": 2.01
+      },
+      {
+        "rule": "06 electronics & DE",
+        "flagged": 2780,
+        "fr_caught": 571,
+        "fr_recall_pct": 86.5,
+        "fr_precision_pct": 20.5,
+        "cb_caught": 138,
+        "cb_recall_pct": 93.2,
+        "cb_precision_pct": 5.0,
+        "alert_rate_pct": 2.97
+      },
+      {
+        "rule": "07 MERCH_12 & DE & device_age>=150",
+        "flagged": 2225,
+        "fr_caught": 571,
+        "fr_recall_pct": 86.5,
+        "fr_precision_pct": 25.7,
+        "cb_caught": 138,
+        "cb_recall_pct": 93.2,
+        "cb_precision_pct": 6.2,
+        "alert_rate_pct": 2.38
+      },
+      {
+        "rule": "08 DE & amt>=100",
+        "flagged": 4635,
+        "fr_caught": 473,
+        "fr_recall_pct": 71.7,
+        "fr_precision_pct": 10.2,
+        "cb_caught": 116,
+        "cb_recall_pct": 78.4,
+        "cb_precision_pct": 2.5,
+        "alert_rate_pct": 4.96
+      },
+      {
+        "rule": "09 device_age<=0",
+        "flagged": 359,
+        "fr_caught": 56,
+        "fr_recall_pct": 8.5,
+        "fr_precision_pct": 15.6,
+        "cb_caught": 0,
+        "cb_recall_pct": 0.0,
+        "cb_precision_pct": 0.0,
+        "alert_rate_pct": 0.38
+      }
+    ]
+  },
+  {
+    "id": "q_007",
+    "query_id": "q_007",
+    "name": "q_007",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Forward test of frozen rule MERCH_12 & card_country=DE on Nov-Dec, mature parts separate, both labels, added value vs decision",
+    "sql": "WITH t AS (SELECT *, (merchant='MERCH_12' AND card_country='DE') AS hit FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01'), w AS (SELECT 'a Oct 1-31 (selection month, full hindsight)' AS win, * FROM t WHERE ts<TIMESTAMP '2026-11-01' UNION ALL SELECT 'b Nov1-Dec31 all forward', * FROM t WHERE ts>=TIMESTAMP '2026-11-01' UNION ALL SELECT 'c Nov1-21 (fraud_reported mature)', * FROM t WHERE ts>=TIMESTAMP '2026-11-01' AND ts<TIMESTAMP '2026-11-22' UNION ALL SELECT 'd Nov22-Dec31 (immature)', * FROM t WHERE ts>=TIMESTAMP '2026-11-22' UNION ALL SELECT 'e Nov1 only (chargeback mature)', * FROM t WHERE ts>=TIMESTAMP '2026-11-01' AND ts<TIMESTAMP '2026-11-02'), l AS (SELECT win, 'fraud_reported' AS label, hit, fraud_reported AS y, decision, challenge_result FROM w UNION ALL SELECT win, 'chargeback', hit, chargeback, decision, challenge_result FROM w) SELECT win, label, COUNT(*) AS n, SUM(y) AS frauds, COUNT(*) FILTER (WHERE hit) AS flagged, COUNT(*) FILTER (WHERE hit AND y=1) AS caught, ROUND(100.0*COUNT(*) FILTER (WHERE hit AND y=1)/NULLIF(SUM(y),0),1) AS recall_pct, ROUND(100.0*COUNT(*) FILTER (WHERE hit AND y=1)/NULLIF(COUNT(*) FILTER (WHERE hit),0),1) AS precision_pct, COUNT(*) FILTER (WHERE hit AND y=1 AND decision='deny') AS caught_denied, COUNT(*) FILTER (WHERE hit AND y=1 AND decision='challenge') AS caught_challenged, COUNT(*) FILTER (WHERE hit AND y=1 AND decision NOT IN ('deny','challenge')) AS caught_new, COUNT(*) FILTER (WHERE hit AND y=0 AND decision NOT IN ('deny','challenge')) AS new_non_fraud_alerts FROM l GROUP BY 1,2 ORDER BY 2,1",
+    "row_count": 10,
+    "truncated": false,
+    "result": [
+      {
+        "win": "a Oct 1-31 (selection month, full hindsight)",
+        "label": "chargeback",
+        "n": 93446,
+        "frauds": 1432,
+        "flagged": 2249,
+        "caught": 1219,
+        "recall_pct": 85.1,
+        "precision_pct": 54.2,
+        "caught_denied": 0,
+        "caught_challenged": 47,
+        "caught_new": 1172,
+        "new_non_fraud_alerts": 874
+      },
+      {
+        "win": "b Nov1-Dec31 all forward",
+        "label": "chargeback",
+        "n": 191066,
+        "frauds": 1270,
+        "flagged": 5185,
+        "caught": 1236,
+        "recall_pct": 97.3,
+        "precision_pct": 23.8,
+        "caught_denied": 0,
+        "caught_challenged": 39,
+        "caught_new": 1197,
+        "new_non_fraud_alerts": 3543
+      },
+      {
+        "win": "c Nov1-21 (fraud_reported mature)",
+        "label": "chargeback",
+        "n": 64462,
+        "frauds": 815,
+        "flagged": 1789,
+        "caught": 793,
+        "recall_pct": 97.3,
+        "precision_pct": 44.3,
+        "caught_denied": 0,
+        "caught_challenged": 26,
+        "caught_new": 767,
+        "new_non_fraud_alerts": 856
+      },
+      {
+        "win": "d Nov22-Dec31 (immature)",
+        "label": "chargeback",
+        "n": 126604,
+        "frauds": 455,
+        "flagged": 3396,
+        "caught": 443,
+        "recall_pct": 97.4,
+        "precision_pct": 13.0,
+        "caught_denied": 0,
+        "caught_challenged": 13,
+        "caught_new": 430,
+        "new_non_fraud_alerts": 2687
+      },
+      {
+        "win": "e Nov1 only (chargeback mature)",
+        "label": "chargeback",
+        "n": 2681,
+        "frauds": 40,
+        "flagged": 87,
+        "caught": 40,
+        "recall_pct": 100.0,
+        "precision_pct": 46.0,
+        "caught_denied": 0,
+        "caught_challenged": 3,
+        "caught_new": 37,
+        "new_non_fraud_alerts": 41
+      },
+      {
+        "win": "a Oct 1-31 (selection month, full hindsight)",
+        "label": "fraud_reported",
+        "n": 93446,
+        "frauds": 2052,
+        "flagged": 2249,
+        "caught": 1730,
+        "recall_pct": 84.3,
+        "precision_pct": 76.9,
+        "caught_denied": 14,
+        "caught_challenged": 141,
+        "caught_new": 1575,
+        "new_non_fraud_alerts": 471
+      },
+      {
+        "win": "b Nov1-Dec31 all forward",
+        "label": "fraud_reported",
+        "n": 191066,
+        "frauds": 2877,
+        "flagged": 5185,
+        "caught": 2801,
+        "recall_pct": 97.4,
+        "precision_pct": 54.0,
+        "caught_denied": 17,
+        "caught_challenged": 227,
+        "caught_new": 2557,
+        "new_non_fraud_alerts": 2183
+      },
+      {
+        "win": "c Nov1-21 (fraud_reported mature)",
+        "label": "fraud_reported",
+        "n": 64462,
+        "frauds": 1470,
+        "flagged": 1789,
+        "caught": 1434,
+        "recall_pct": 97.6,
+        "precision_pct": 80.2,
+        "caught_denied": 11,
+        "caught_challenged": 124,
+        "caught_new": 1299,
+        "new_non_fraud_alerts": 324
+      },
+      {
+        "win": "d Nov22-Dec31 (immature)",
+        "label": "fraud_reported",
+        "n": 126604,
+        "frauds": 1407,
+        "flagged": 3396,
+        "caught": 1367,
+        "recall_pct": 97.2,
+        "precision_pct": 40.3,
+        "caught_denied": 6,
+        "caught_challenged": 103,
+        "caught_new": 1258,
+        "new_non_fraud_alerts": 1859
+      },
+      {
+        "win": "e Nov1 only (chargeback mature)",
+        "label": "fraud_reported",
+        "n": 2681,
+        "frauds": 70,
+        "flagged": 87,
+        "caught": 70,
+        "recall_pct": 100.0,
+        "precision_pct": 80.5,
+        "caught_denied": 0,
+        "caught_challenged": 8,
+        "caught_new": 62,
+        "new_non_fraud_alerts": 16
+      }
+    ]
+  },
+  {
+    "id": "q_008",
+    "query_id": "q_008",
+    "name": "q_008",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Decision and challenge_result values among rule catches, by window",
+    "sql": "SELECT CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'a Oct' WHEN ts<TIMESTAMP '2026-11-22' THEN 'c Nov1-21' ELSE 'd Nov22-Dec31' END AS win, decision, challenge_result, COUNT(*) AS flagged, SUM(fraud_reported) AS fr, SUM(chargeback) AS cb FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND merchant='MERCH_12' AND card_country='DE' GROUP BY 1,2,3 ORDER BY 1,2,3",
+    "row_count": 12,
+    "truncated": false,
+    "result": [
+      {
+        "win": "a Oct",
+        "decision": "challenge",
+        "challenge_result": "failed",
+        "flagged": 85,
+        "fr": 80,
+        "cb": 0
+      },
+      {
+        "win": "a Oct",
+        "decision": "challenge",
+        "challenge_result": "passed",
+        "flagged": 100,
+        "fr": 61,
+        "cb": 47
+      },
+      {
+        "win": "a Oct",
+        "decision": "deny",
+        "challenge_result": null,
+        "flagged": 18,
+        "fr": 14,
+        "cb": 0
+      },
+      {
+        "win": "a Oct",
+        "decision": "frictionless",
+        "challenge_result": null,
+        "flagged": 2046,
+        "fr": 1575,
+        "cb": 1172
+      },
+      {
+        "win": "c Nov1-21",
+        "decision": "challenge",
+        "challenge_result": "failed",
+        "flagged": 70,
+        "fr": 68,
+        "cb": 0
+      },
+      {
+        "win": "c Nov1-21",
+        "decision": "challenge",
+        "challenge_result": "passed",
+        "flagged": 82,
+        "fr": 56,
+        "cb": 26
+      },
+      {
+        "win": "c Nov1-21",
+        "decision": "deny",
+        "challenge_result": null,
+        "flagged": 14,
+        "fr": 11,
+        "cb": 0
+      },
+      {
+        "win": "c Nov1-21",
+        "decision": "frictionless",
+        "challenge_result": null,
+        "flagged": 1623,
+        "fr": 1299,
+        "cb": 767
+      },
+      {
+        "win": "d Nov22-Dec31",
+        "decision": "challenge",
+        "challenge_result": "failed",
+        "flagged": 131,
+        "fr": 55,
+        "cb": 0
+      },
+      {
+        "win": "d Nov22-Dec31",
+        "decision": "challenge",
+        "challenge_result": "passed",
+        "flagged": 127,
+        "fr": 48,
+        "cb": 13
+      },
+      {
+        "win": "d Nov22-Dec31",
+        "decision": "deny",
+        "challenge_result": null,
+        "flagged": 21,
+        "fr": 6,
+        "cb": 0
+      },
+      {
+        "win": "d Nov22-Dec31",
+        "decision": "frictionless",
+        "challenge_result": null,
+        "flagged": 3117,
+        "fr": 1258,
+        "cb": 430
+      }
+    ]
+  },
+  {
+    "id": "q_009",
+    "query_id": "q_009",
+    "name": "q_009",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Driver decomposition (full hindsight, descriptive, run after rule was frozen): monthly fraud by segment both labels",
+    "sql": "SELECT strftime(ts,'%Y-%m') AS month, CASE WHEN merchant='MERCH_12' AND card_country='DE' THEN '1 MERCH_12 & DE' WHEN device_age_days<=0 THEN '2 other, device_age 0' ELSE '3 everything else' END AS seg, COUNT(*) AS n, SUM(fraud_reported) AS fr, ROUND(100.0*SUM(fraud_reported)/COUNT(*),3) AS fr_rate_pct, SUM(chargeback) AS cb, ROUND(100.0*SUM(chargeback)/COUNT(*),3) AS cb_rate_pct FROM transactions_v2 GROUP BY 1,2 ORDER BY 1,2",
+    "row_count": 21,
+    "truncated": false,
+    "result": [
+      {
+        "month": "2026-06",
+        "seg": "1 MERCH_12 & DE",
+        "n": 403,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-06",
+        "seg": "2 other, device_age 0",
+        "n": 94,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-06",
+        "seg": "3 everything else",
+        "n": 69817,
+        "fr": 50,
+        "fr_rate_pct": 0.072,
+        "cb": 36,
+        "cb_rate_pct": 0.052
+      },
+      {
+        "month": "2026-07",
+        "seg": "1 MERCH_12 & DE",
+        "n": 414,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-07",
+        "seg": "2 other, device_age 0",
+        "n": 95,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-07",
+        "seg": "3 everything else",
+        "n": 75811,
+        "fr": 52,
+        "fr_rate_pct": 0.069,
+        "cb": 36,
+        "cb_rate_pct": 0.047
+      },
+      {
+        "month": "2026-08",
+        "seg": "1 MERCH_12 & DE",
+        "n": 441,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-08",
+        "seg": "2 other, device_age 0",
+        "n": 103,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-08",
+        "seg": "3 everything else",
+        "n": 77784,
+        "fr": 57,
+        "fr_rate_pct": 0.073,
+        "cb": 40,
+        "cb_rate_pct": 0.051
+      },
+      {
+        "month": "2026-09",
+        "seg": "1 MERCH_12 & DE",
+        "n": 528,
+        "fr": 59,
+        "fr_rate_pct": 11.174,
+        "cb": 45,
+        "cb_rate_pct": 8.523
+      },
+      {
+        "month": "2026-09",
+        "seg": "2 other, device_age 0",
+        "n": 132,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-09",
+        "seg": "3 everything else",
+        "n": 78972,
+        "fr": 67,
+        "fr_rate_pct": 0.085,
+        "cb": 51,
+        "cb_rate_pct": 0.065
+      },
+      {
+        "month": "2026-10",
+        "seg": "1 MERCH_12 & DE",
+        "n": 2249,
+        "fr": 1730,
+        "fr_rate_pct": 76.923,
+        "cb": 1219,
+        "cb_rate_pct": 54.202
+      },
+      {
+        "month": "2026-10",
+        "seg": "2 other, device_age 0",
+        "n": 359,
+        "fr": 247,
+        "fr_rate_pct": 68.802,
+        "cb": 165,
+        "cb_rate_pct": 45.961
+      },
+      {
+        "month": "2026-10",
+        "seg": "3 everything else",
+        "n": 90838,
+        "fr": 75,
+        "fr_rate_pct": 0.083,
+        "cb": 48,
+        "cb_rate_pct": 0.053
+      },
+      {
+        "month": "2026-11",
+        "seg": "1 MERCH_12 & DE",
+        "n": 2555,
+        "fr": 1976,
+        "fr_rate_pct": 77.339,
+        "cb": 1011,
+        "cb_rate_pct": 39.569
+      },
+      {
+        "month": "2026-11",
+        "seg": "2 other, device_age 0",
+        "n": 122,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-11",
+        "seg": "3 everything else",
+        "n": 89574,
+        "fr": 54,
+        "fr_rate_pct": 0.06,
+        "cb": 29,
+        "cb_rate_pct": 0.032
+      },
+      {
+        "month": "2026-12",
+        "seg": "1 MERCH_12 & DE",
+        "n": 2630,
+        "fr": 825,
+        "fr_rate_pct": 31.369,
+        "cb": 225,
+        "cb_rate_pct": 8.555
+      },
+      {
+        "month": "2026-12",
+        "seg": "2 other, device_age 0",
+        "n": 116,
+        "fr": 0,
+        "fr_rate_pct": 0.0,
+        "cb": 0,
+        "cb_rate_pct": 0.0
+      },
+      {
+        "month": "2026-12",
+        "seg": "3 everything else",
+        "n": 96069,
+        "fr": 22,
+        "fr_rate_pct": 0.023,
+        "cb": 5,
+        "cb_rate_pct": 0.005
+      }
+    ]
+  },
+  {
+    "id": "q_010",
+    "query_id": "q_010",
+    "name": "q_010",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Second cluster: device_age 0 outside the main segment in Oct (full hindsight, descriptive), concentration by dimension",
+    "sql": "WITH b AS (SELECT merchant, merchant_category, CAST(bin AS VARCHAR) AS bin, card_country, ip_country, device_type, CASE WHEN card_country<>ip_country THEN 'mismatch' ELSE 'match' END AS geo, CASE WHEN amount_usd<100 THEN '<100' WHEN amount_usd<300 THEN '100-300' ELSE '300+' END AS amt, fraud_reported AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE')), u AS (UNPIVOT b ON merchant, merchant_category, bin, card_country, ip_country, device_type, geo, amt INTO NAME dim VALUE val) SELECT dim, val, COUNT(*) AS n, SUM(y) AS fr FROM u GROUP BY 1,2 HAVING SUM(y)>=30 ORDER BY dim, fr DESC",
+    "row_count": 11,
+    "truncated": false,
+    "result": [
+      {
+        "dim": "amt",
+        "val": "<100",
+        "n": 324,
+        "fr": 247
+      },
+      {
+        "dim": "bin",
+        "val": "999107",
+        "n": 255,
+        "fr": 247
+      },
+      {
+        "dim": "card_country",
+        "val": "GB",
+        "n": 264,
+        "fr": 247
+      },
+      {
+        "dim": "device_type",
+        "val": "desktop",
+        "n": 274,
+        "fr": 247
+      },
+      {
+        "dim": "geo",
+        "val": "mismatch",
+        "n": 252,
+        "fr": 247
+      },
+      {
+        "dim": "ip_country",
+        "val": "RO",
+        "n": 163,
+        "fr": 163
+      },
+      {
+        "dim": "ip_country",
+        "val": "VN",
+        "n": 84,
+        "fr": 84
+      },
+      {
+        "dim": "merchant",
+        "val": "MERCH_04",
+        "n": 163,
+        "fr": 153
+      },
+      {
+        "dim": "merchant",
+        "val": "MERCH_09",
+        "n": 104,
+        "fr": 94
+      },
+      {
+        "dim": "merchant_category",
+        "val": "digital_goods",
+        "n": 163,
+        "fr": 153
+      },
+      {
+        "dim": "merchant_category",
+        "val": "gift_cards",
+        "n": 104,
+        "fr": 94
+      }
+    ]
+  },
+  {
+    "id": "q_011",
+    "query_id": "q_011",
+    "name": "q_011",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Alternative OR rule (main segment OR device_age 0): as-of selection and forward mature, for comparison only",
+    "sql": "WITH t AS (SELECT *, ((merchant='MERCH_12' AND card_country='DE') OR device_age_days<=0) AS hit, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y0 FROM transactions_v2) SELECT 'a Oct as of Oct31' AS win, COUNT(*) FILTER (WHERE hit) AS flagged, SUM(y0) AS frauds, COUNT(*) FILTER (WHERE hit AND y0=1) AS caught FROM t WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01' UNION ALL SELECT 'c Nov1-21 mature', COUNT(*) FILTER (WHERE hit), SUM(fraud_reported), COUNT(*) FILTER (WHERE hit AND fraud_reported=1) FROM t WHERE ts>=TIMESTAMP '2026-11-01' AND ts<TIMESTAMP '2026-11-22' ORDER BY 1",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "win": "a Oct as of Oct31",
+        "flagged": 2608,
+        "frauds": 660,
+        "caught": 627
+      },
+      {
+        "win": "c Nov1-21 mature",
+        "flagged": 1875,
+        "frauds": 1470,
+        "caught": 1434
+      }
+    ]
+  },
+  {
+    "id": "q_012",
+    "query_id": "q_012",
+    "name": "q_012",
+    "role": "analyst",
+    "status": "active",
+    "purpose": "Label lag measured with only information known on 2026-10-31 (transactions Jun-Aug), and onset of main segment fraud",
+    "sql": "SELECT 'fraud_reported lag Jun-Aug' AS item, COUNT(*) AS n, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.5) AS p50, quantile_cont(date_diff('day',CAST(ts AS DATE),fraud_reported_at),0.95) AS p95, MAX(date_diff('day',CAST(ts AS DATE),fraud_reported_at)) AS max_lag, MIN(ts) AS first_ts FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' UNION ALL SELECT 'chargeback lag Jun-Aug', COUNT(*), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.5), quantile_cont(date_diff('day',CAST(ts AS DATE),chargeback_at),0.95), MAX(date_diff('day',CAST(ts AS DATE),chargeback_at)), MIN(ts) FROM transactions_v2 WHERE ts<TIMESTAMP '2026-09-01' AND chargeback=1 AND chargeback_at<=DATE '2026-10-31' UNION ALL SELECT 'main segment fraud onset', COUNT(*), NULL, NULL, NULL, MIN(ts) FROM transactions_v2 WHERE merchant='MERCH_12' AND card_country='DE' AND fraud_reported=1",
+    "row_count": 3,
+    "truncated": false,
+    "result": [
+      {
+        "item": "fraud_reported lag Jun-Aug",
+        "n": 159,
+        "p50": 21.0,
+        "p95": 39.0,
+        "max_lag": 40,
+        "first_ts": "2026-06-01T19:24:20"
+      },
+      {
+        "item": "chargeback lag Jun-Aug",
+        "n": 112,
+        "p50": 37.0,
+        "p95": 58.0,
+        "max_lag": 60,
+        "first_ts": "2026-06-01T19:24:20"
+      },
+      {
+        "item": "main segment fraud onset",
+        "n": 4590,
+        "p50": null,
+        "p95": null,
+        "max_lag": null,
+        "first_ts": "2026-09-25T10:49:41"
+      }
+    ]
+  },
+  {
+    "id": "rule_sim",
+    "query_id": "rule_sim",
+    "name": "rule_sim",
+    "role": "analyst",
+    "purpose": "rule_simulation",
+    "sql": "(CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')",
+    "row_count": 2,
+    "truncated": false,
+    "result": [
+      {
+        "split": "train",
+        "precision": 0.41801753919744883,
+        "recall": 0.7433837429111532,
+        "fp": 2190,
+        "fn": 543,
+        "tp": 1573,
+        "flagged": 3763,
+        "net_benefit": 472076.5499999999
+      },
+      {
+        "split": "holdout",
+        "precision": 0.5528678761224116,
+        "recall": 0.9738540994189799,
+        "fp": 2440,
+        "fn": 81,
+        "tp": 3017,
+        "flagged": 5457,
+        "net_benefit": 883300.9699999986
+      }
+    ],
+    "simulation": {
+      "conditions": [
+        {
+          "column": "merchant",
+          "op": "eq",
+          "value": "MERCH_12"
+        },
+        {
+          "column": "card_country",
+          "op": "eq",
+          "value": "DE"
+        }
+      ],
+      "windows": {
+        "train_start": "2026-06-01",
+        "train_end": "2026-10-28",
+        "holdout_start": "2026-10-29",
+        "holdout_end": "2026-12-31"
+      },
+      "train": {
+        "n": 388695,
+        "flagged": 3763,
+        "fraud_total": 2116,
+        "tp": 1573,
+        "fp": 2190,
+        "fn": 543,
+        "tn": 384389,
+        "tp_amount": 483026.5499999999,
+        "fp_amount": 661260.0799999994,
+        "fraud_amount": 526580.9,
+        "precision": 0.41801753919744883,
+        "recall": 0.7433837429111532,
+        "net_benefit": 472076.5499999999,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-06-01",
+          "end": "2026-10-28",
+          "exclude_dates": []
+        },
+        "label_name": "fraud_reported",
+        "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+      },
+      "holdout": {
+        "n": 200411,
+        "flagged": 5457,
+        "fraud_total": 3098,
+        "tp": 3017,
+        "fp": 2440,
+        "fn": 81,
+        "tn": 194873,
+        "tp_amount": 895500.9699999986,
+        "fp_amount": 768287.2899999998,
+        "fraud_amount": 904126.9899999986,
+        "precision": 0.5528678761224116,
+        "recall": 0.9738540994189799,
+        "net_benefit": 883300.9699999986,
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-10-29",
+          "end": "2026-12-31",
+          "exclude_dates": []
+        },
+        "label_name": "fraud_reported",
+        "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+      },
+      "status": "needs_review"
+    }
+  },
+  {
+    "id": "simulate_daily_periods",
+    "query_id": "simulate_daily_periods",
+    "name": "simulate_daily_periods",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT CAST(\"timestamp\" AS DATE) AS period, COUNT(*) AS volume, MAX(\"timestamp\") AS max_ts FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL GROUP BY 1 ORDER BY 1",
+    "result": {
+      "row_count": 214,
+      "truncated": true,
+      "preview": [
+        {
+          "period": "2026-06-01",
+          "volume": 2373,
+          "max_ts": "2026-06-01T23:58:56"
+        },
+        {
+          "period": "2026-06-02",
+          "volume": 2286,
+          "max_ts": "2026-06-02T23:58:19"
+        },
+        {
+          "period": "2026-06-03",
+          "volume": 2486,
+          "max_ts": "2026-06-03T23:59:37"
+        },
+        {
+          "period": "2026-06-04",
+          "volume": 2387,
+          "max_ts": "2026-06-04T23:59:02"
+        },
+        {
+          "period": "2026-06-05",
+          "volume": 2611,
+          "max_ts": "2026-06-05T23:59:59"
+        },
+        {
+          "period": "2026-06-06",
+          "volume": 2200,
+          "max_ts": "2026-06-06T23:58:57"
+        },
+        {
+          "period": "2026-06-07",
+          "volume": 2049,
+          "max_ts": "2026-06-07T23:51:23"
+        },
+        {
+          "period": "2026-06-08",
+          "volume": 2282,
+          "max_ts": "2026-06-08T23:59:45"
+        },
+        {
+          "period": "2026-06-09",
+          "volume": 2382,
+          "max_ts": "2026-06-09T23:59:51"
+        },
+        {
+          "period": "2026-06-10",
+          "volume": 2420,
+          "max_ts": "2026-06-10T23:59:06"
+        },
+        {
+          "period": "2026-06-11",
+          "volume": 2446,
+          "max_ts": "2026-06-11T23:59:18"
+        },
+        {
+          "period": "2026-06-12",
+          "volume": 2580,
+          "max_ts": "2026-06-12T23:59:42"
+        },
+        {
+          "period": "2026-06-13",
+          "volume": 2130,
+          "max_ts": "2026-06-13T23:56:46"
+        },
+        {
+          "period": "2026-06-14",
+          "volume": 2012,
+          "max_ts": "2026-06-14T23:58:31"
+        },
+        {
+          "period": "2026-06-15",
+          "volume": 2299,
+          "max_ts": "2026-06-15T23:59:47"
+        },
+        {
+          "period": "2026-06-16",
+          "volume": 2418,
+          "max_ts": "2026-06-16T23:59:44"
+        },
+        {
+          "period": "2026-06-17",
+          "volume": 2412,
+          "max_ts": "2026-06-17T23:59:46"
+        },
+        {
+          "period": "2026-06-18",
+          "volume": 2491,
+          "max_ts": "2026-06-18T23:58:45"
+        },
+        {
+          "period": "2026-06-19",
+          "volume": 2564,
+          "max_ts": "2026-06-19T23:59:22"
+        },
+        {
+          "period": "2026-06-20",
+          "volume": 2076,
+          "max_ts": "2026-06-20T23:58:47"
+        },
+        {
+          "period": "2026-06-21",
+          "volume": 1998,
+          "max_ts": "2026-06-21T23:58:44"
+        },
+        {
+          "period": "2026-06-22",
+          "volume": 2450,
+          "max_ts": "2026-06-22T23:59:39"
+        },
+        {
+          "period": "2026-06-23",
+          "volume": 2360,
+          "max_ts": "2026-06-23T23:59:58"
+        },
+        {
+          "period": "2026-06-24",
+          "volume": 2459,
+          "max_ts": "2026-06-24T23:58:28"
+        },
+        {
+          "period": "2026-06-25",
+          "volume": 2563,
+          "max_ts": "2026-06-25T23:59:13"
+        }
+      ]
+    }
+  },
+  {
+    "id": "simulate_train",
+    "query_id": "simulate_train",
+    "name": "simulate_train",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28'",
+    "result": [
+      {
+        "n": 388695,
+        "flagged": 3763,
+        "fraud_total": 2116,
+        "tp": 1573,
+        "fp": 2190,
+        "fn": 543,
+        "tn": 384389,
+        "tp_amount": 483026.5499999999,
+        "fp_amount": 661260.0799999994,
+        "fraud_amount": 526580.9
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout",
+    "query_id": "simulate_holdout",
+    "name": "simulate_holdout",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+    "result": [
+      {
+        "n": 200411,
+        "flagged": 5457,
+        "fraud_total": 3098,
+        "tp": 3017,
+        "fp": 2440,
+        "fn": 81,
+        "tn": 194873,
+        "tp_amount": 895500.9699999986,
+        "fp_amount": 768287.2899999998,
+        "fraud_amount": 904126.9899999986
+      }
+    ]
+  },
+  {
+    "id": "simulate_full",
+    "query_id": "simulate_full",
+    "name": "simulate_full",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+    "result": [
+      {
+        "n": 589106,
+        "flagged": 9220,
+        "fraud_total": 5214,
+        "tp": 4590,
+        "fp": 4630,
+        "fn": 624,
+        "tn": 579262,
+        "tp_amount": 1378527.5199999984,
+        "fp_amount": 1429547.3699999987,
+        "fraud_amount": 1430707.889999998
+      }
+    ]
+  },
+  {
+    "id": "simulate_train_mature",
+    "query_id": "simulate_train_mature",
+    "name": "simulate_train_mature",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+    "result": [
+      {
+        "n": 388695,
+        "flagged": 3763,
+        "fraud_total": 2116,
+        "tp": 1573,
+        "fp": 2190,
+        "fn": 543,
+        "tn": 384389,
+        "tp_amount": 483026.5499999999,
+        "fp_amount": 661260.0799999994,
+        "fraud_amount": 526580.9
+      }
+    ]
+  },
+  {
+    "id": "simulate_holdout_mature",
+    "query_id": "simulate_holdout_mature",
+    "name": "simulate_holdout_mature",
+    "role": "analyst",
+    "purpose": "rule_simulation_evidence",
+    "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+    "result": [
+      {
+        "n": 89258,
+        "flagged": 2452,
+        "fraud_total": 1989,
+        "tp": 1940,
+        "fp": 512,
+        "fn": 49,
+        "tn": 86757,
+        "tp_amount": 585003.719999999,
+        "fp_amount": 155342.81000000006,
+        "fraud_amount": 590623.1299999992
+      }
+    ]
+  }
+]

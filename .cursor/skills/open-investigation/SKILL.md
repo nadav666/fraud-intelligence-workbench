@@ -27,7 +27,7 @@ Do not call bare `python`.
 - Every number in findings must cite `query_id`, `column`, and `row`.
 - Plan schema: `hypotheses` and `tasks` are non-empty lists. Each item may be a
   string or an object `{id, statement}` / `{id, description}`.
-- Findings schema: `outcome`, `summary`, `claims[{id,text,sample_size,denominator,numbers[{value,query_id,column,row}]}]`,
+- Findings schema: `outcome`, a non-empty `summary`, `claims[{id,text,sample_size,denominator,numbers[{value,query_id,column,row}]}]`,
   `hypotheses[{id,status,statement,evidence_query_ids}]`, string lists
   `alternative_explanations` and `limitations`. Invalid shapes are rejected immediately.
 - Treat label maturity as an explicit assumption. Keep raw reported metrics visible.
@@ -36,6 +36,8 @@ Do not call bare `python`.
   maturity-adjusted precision. A per-investigation override is
   `--maturity-window-days` or `--maturity-status`.
 - If a rule holdout overlaps the period used to discover it, say so in the findings.
+- Do not treat the automatic `rule_sim` snapshot holdout as the forward test. When a forward test exists, the report labels the snapshot metrics separately.
+- Any query that sees data after the discovery cutoff before the rule is chosen is look-ahead. The workbench lists those query ids automatically. Do not omit them.
 - State which label each rule number uses. When both `fraud_reported` and `chargeback` exist, show them side by side and do not mix them. Default primary label is `fraud_reported` for fast detection; use `chargeback` when the goal is confirmed financial loss.
 - State the maturity method: measured report dates when those columns exist, otherwise inferred.
 - When a later period exists, prefer the forward test: discovery uses labels known as of the cutoff, and the later window is not used to choose the rule.

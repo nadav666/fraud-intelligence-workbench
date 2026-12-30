@@ -1,0 +1,129 @@
+{
+  "id": "q_006",
+  "query_id": "q_006",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "AS OF 2026-10-31 rule selection: candidate conjunctive rules on October, labels reported by Oct 31",
+  "sql": "WITH t AS (SELECT *, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, CASE WHEN chargeback=1 AND chargeback_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS c FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01'), r AS (SELECT '01 merchant=MERCH_12' AS rule, * FROM t WHERE merchant='MERCH_12' UNION ALL SELECT '02 card_country=DE', * FROM t WHERE card_country='DE' UNION ALL SELECT '03 MERCH_12 & DE', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT '04 MERCH_12 & DE & amt>=50', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=50 UNION ALL SELECT '05 MERCH_12 & DE & amt>=100', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=100 UNION ALL SELECT '06 electronics & DE', * FROM t WHERE merchant_category='electronics' AND card_country='DE' UNION ALL SELECT '07 MERCH_12 & DE & device_age>=150', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND device_age_days>=150 UNION ALL SELECT '08 DE & amt>=100', * FROM t WHERE card_country='DE' AND amount_usd>=100 UNION ALL SELECT '09 device_age<=0', * FROM t WHERE device_age_days<=0) SELECT rule, COUNT(*) AS flagged, SUM(y) AS fr_caught, ROUND(100.0*SUM(y)/660,1) AS fr_recall_pct, ROUND(100.0*SUM(y)/COUNT(*),1) AS fr_precision_pct, SUM(c) AS cb_caught, ROUND(100.0*SUM(c)/148,1) AS cb_recall_pct, ROUND(100.0*SUM(c)/COUNT(*),1) AS cb_precision_pct, ROUND(100.0*COUNT(*)/93446,2) AS alert_rate_pct FROM r GROUP BY 1 ORDER BY 1",
+  "executed_sql": "SELECT * FROM (WITH t AS (SELECT *, CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS y, CASE WHEN chargeback=1 AND chargeback_at<=DATE '2026-10-31' THEN 1 ELSE 0 END AS c FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-01'), r AS (SELECT '01 merchant=MERCH_12' AS rule, * FROM t WHERE merchant='MERCH_12' UNION ALL SELECT '02 card_country=DE', * FROM t WHERE card_country='DE' UNION ALL SELECT '03 MERCH_12 & DE', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT '04 MERCH_12 & DE & amt>=50', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=50 UNION ALL SELECT '05 MERCH_12 & DE & amt>=100', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND amount_usd>=100 UNION ALL SELECT '06 electronics & DE', * FROM t WHERE merchant_category='electronics' AND card_country='DE' UNION ALL SELECT '07 MERCH_12 & DE & device_age>=150', * FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND device_age_days>=150 UNION ALL SELECT '08 DE & amt>=100', * FROM t WHERE card_country='DE' AND amount_usd>=100 UNION ALL SELECT '09 device_age<=0', * FROM t WHERE device_age_days<=0) SELECT rule, COUNT(*) AS flagged, SUM(y) AS fr_caught, ROUND(100.0*SUM(y)/660,1) AS fr_recall_pct, ROUND(100.0*SUM(y)/COUNT(*),1) AS fr_precision_pct, SUM(c) AS cb_caught, ROUND(100.0*SUM(c)/148,1) AS cb_recall_pct, ROUND(100.0*SUM(c)/COUNT(*),1) AS cb_precision_pct, ROUND(100.0*COUNT(*)/93446,2) AS alert_rate_pct FROM r GROUP BY 1 ORDER BY 1) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "rule",
+    "flagged",
+    "fr_caught",
+    "fr_recall_pct",
+    "fr_precision_pct",
+    "cb_caught",
+    "cb_recall_pct",
+    "cb_precision_pct",
+    "alert_rate_pct"
+  ],
+  "row_count": 9,
+  "truncated": false,
+  "rows": [
+    {
+      "rule": "01 merchant=MERCH_12",
+      "flagged": 6518,
+      "fr_caught": 575,
+      "fr_recall_pct": 87.1,
+      "fr_precision_pct": 8.8,
+      "cb_caught": 138,
+      "cb_recall_pct": 93.2,
+      "cb_precision_pct": 2.1,
+      "alert_rate_pct": 6.98
+    },
+    {
+      "rule": "02 card_country=DE",
+      "flagged": 12197,
+      "fr_caught": 573,
+      "fr_recall_pct": 86.8,
+      "fr_precision_pct": 4.7,
+      "cb_caught": 139,
+      "cb_recall_pct": 93.9,
+      "cb_precision_pct": 1.1,
+      "alert_rate_pct": 13.05
+    },
+    {
+      "rule": "03 MERCH_12 & DE",
+      "flagged": 2249,
+      "fr_caught": 571,
+      "fr_recall_pct": 86.5,
+      "fr_precision_pct": 25.4,
+      "cb_caught": 138,
+      "cb_recall_pct": 93.2,
+      "cb_precision_pct": 6.1,
+      "alert_rate_pct": 2.41
+    },
+    {
+      "rule": "04 MERCH_12 & DE & amt>=50",
+      "flagged": 2185,
+      "fr_caught": 556,
+      "fr_recall_pct": 84.2,
+      "fr_precision_pct": 25.4,
+      "cb_caught": 134,
+      "cb_recall_pct": 90.5,
+      "cb_precision_pct": 6.1,
+      "alert_rate_pct": 2.34
+    },
+    {
+      "rule": "05 MERCH_12 & DE & amt>=100",
+      "flagged": 1879,
+      "fr_caught": 473,
+      "fr_recall_pct": 71.7,
+      "fr_precision_pct": 25.2,
+      "cb_caught": 116,
+      "cb_recall_pct": 78.4,
+      "cb_precision_pct": 6.2,
+      "alert_rate_pct": 2.01
+    },
+    {
+      "rule": "06 electronics & DE",
+      "flagged": 2780,
+      "fr_caught": 571,
+      "fr_recall_pct": 86.5,
+      "fr_precision_pct": 20.5,
+      "cb_caught": 138,
+      "cb_recall_pct": 93.2,
+      "cb_precision_pct": 5.0,
+      "alert_rate_pct": 2.97
+    },
+    {
+      "rule": "07 MERCH_12 & DE & device_age>=150",
+      "flagged": 2225,
+      "fr_caught": 571,
+      "fr_recall_pct": 86.5,
+      "fr_precision_pct": 25.7,
+      "cb_caught": 138,
+      "cb_recall_pct": 93.2,
+      "cb_precision_pct": 6.2,
+      "alert_rate_pct": 2.38
+    },
+    {
+      "rule": "08 DE & amt>=100",
+      "flagged": 4635,
+      "fr_caught": 473,
+      "fr_recall_pct": 71.7,
+      "fr_precision_pct": 10.2,
+      "cb_caught": 116,
+      "cb_recall_pct": 78.4,
+      "cb_precision_pct": 2.5,
+      "alert_rate_pct": 4.96
+    },
+    {
+      "rule": "09 device_age<=0",
+      "flagged": 359,
+      "fr_caught": 56,
+      "fr_recall_pct": 8.5,
+      "fr_precision_pct": 15.6,
+      "cb_caught": 0,
+      "cb_recall_pct": 0.0,
+      "cb_precision_pct": 0.0,
+      "alert_rate_pct": 0.38
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:07Z"
+}

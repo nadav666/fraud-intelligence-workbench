@@ -1,0 +1,25 @@
+{
+  "run_id": "openinv_20261230T140321Z_54fc61e5",
+  "kind": "open_investigation",
+  "dataset_name": "cnp_3ds_v2",
+  "schema_map_path": "<repo>\\output\\dataset1_v2\\schema_map.yaml",
+  "schema_map_hash": "fa87c8694617dc273cc8e95eddb812c0ef3c5794f53751b9113e433dc8213e88",
+  "timestamp": "2026-12-30T14:03:22Z",
+  "db_path": "<repo>\\output\\dataset1_v2\\warehouse.duckdb",
+  "goal": "What drove the increase in fraud in October 2026, and which single rule (may combine several conditions) would have caught most of it?",
+  "question": "What drove the increase in fraud in October 2026, and which single rule (may combine several conditions) would have caught most of it?",
+  "mode": "mcp",
+  "scripted": false,
+  "provider": "mcp",
+  "parameters": {
+    "sql_row_limit": 1000,
+    "sql_timeout_seconds": 15.0,
+    "preview_rows": 12,
+    "maturity_window_days": null,
+    "maturity_status": null
+  },
+  "query_count": 12,
+  "status": "findings_saved",
+  "approval_required": true,
+  "outcome": "answered"
+}

@@ -1,0 +1,744 @@
+{
+  "outcome": "answered",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "October fraud_reported was 2052 of 93446 transactions (2.196%) versus 126 (0.158%) in September and 57 (0.073%) in August. Chargeback side by side: 1432 (1.532%) in October, 96 (0.121%) in September, 40 (0.051%) in August. These are full-hindsight labels.",
+      "sample_size": 93446,
+      "denominator": 93446,
+      "numbers": [
+        {
+          "value": 2052,
+          "query_id": "q_001",
+          "column": "fr_all",
+          "row": 4
+        },
+        {
+          "value": 93446,
+          "query_id": "q_001",
+          "column": "n",
+          "row": 4
+        },
+        {
+          "value": 2.196,
+          "query_id": "q_001",
+          "column": "fr_rate_pct",
+          "row": 4
+        },
+        {
+          "value": 126,
+          "query_id": "q_001",
+          "column": "fr_all",
+          "row": 3
+        },
+        {
+          "value": 0.158,
+          "query_id": "q_001",
+          "column": "fr_rate_pct",
+          "row": 3
+        },
+        {
+          "value": 57,
+          "query_id": "q_001",
+          "column": "fr_all",
+          "row": 2
+        },
+        {
+          "value": 0.073,
+          "query_id": "q_001",
+          "column": "fr_rate_pct",
+          "row": 2
+        },
+        {
+          "value": 1432,
+          "query_id": "q_001",
+          "column": "cb_all",
+          "row": 4
+        },
+        {
+          "value": 1.532,
+          "query_id": "q_001",
+          "column": "cb_rate_pct",
+          "row": 4
+        },
+        {
+          "value": 96,
+          "query_id": "q_001",
+          "column": "cb_all",
+          "row": 3
+        },
+        {
+          "value": 0.121,
+          "query_id": "q_001",
+          "column": "cb_rate_pct",
+          "row": 3
+        },
+        {
+          "value": 40,
+          "query_id": "q_001",
+          "column": "cb_all",
+          "row": 2
+        },
+        {
+          "value": 0.051,
+          "query_id": "q_001",
+          "column": "cb_rate_pct",
+          "row": 2
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Label lag measured directly (report date minus transaction date). Known on 2026-10-31 for June-August: fraud_reported median 21, p95 39, max 40 days; chargeback median 37, p95 58, max 60 days. Maturity method: a transaction is mature for a label when it is at least the max observed lag older than the data end (31 December 2026), i.e. fraud_reported up to 21 November and chargeback up to 1 November. Assumptions: no report arrives later than the observed max; lag behaviour is stable over time and across segments; the latest report date is the extraction date.",
+      "sample_size": 159,
+      "denominator": 159,
+      "numbers": [
+        {
+          "value": 21,
+          "query_id": "q_012",
+          "column": "p50",
+          "row": 0
+        },
+        {
+          "value": 39,
+          "query_id": "q_012",
+          "column": "p95",
+          "row": 0
+        },
+        {
+          "value": 40,
+          "query_id": "q_012",
+          "column": "max_lag",
+          "row": 0
+        },
+        {
+          "value": 37,
+          "query_id": "q_012",
+          "column": "p50",
+          "row": 1
+        },
+        {
+          "value": 58,
+          "query_id": "q_012",
+          "column": "p95",
+          "row": 1
+        },
+        {
+          "value": 60,
+          "query_id": "q_012",
+          "column": "max_lag",
+          "row": 1
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "text": "Known on 2026-10-31, only 660 of October's eventual 2052 fraud_reported and 148 of 1432 chargebacks had been reported, so selection used very incomplete labels and unreported fraud counted as non-fraud.",
+      "sample_size": 93446,
+      "denominator": 2052,
+      "numbers": [
+        {
+          "value": 660,
+          "query_id": "q_001",
+          "column": "fr_asof_oct31",
+          "row": 4
+        },
+        {
+          "value": 2052,
+          "query_id": "q_001",
+          "column": "fr_all",
+          "row": 4
+        },
+        {
+          "value": 148,
+          "query_id": "q_001",
+          "column": "cb_asof_oct31",
+          "row": 4
+        },
+        {
+          "value": 1432,
+          "query_id": "q_001",
+          "column": "cb_all",
+          "row": 4
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "text": "Main driver: German cards at MERCH_12. In October this segment had 1730 fraud_reported in 2249 transactions (76.923%) and 1219 chargebacks (54.202%). It had 0 fraud_reported in August (441 transactions) and 59 in September (528 transactions); its first fraud_reported transaction is dated 25 September.",
+      "sample_size": 2249,
+      "denominator": 2249,
+      "numbers": [
+        {
+          "value": 1730,
+          "query_id": "q_009",
+          "column": "fr",
+          "row": 12
+        },
+        {
+          "value": 2249,
+          "query_id": "q_009",
+          "column": "n",
+          "row": 12
+        },
+        {
+          "value": 76.923,
+          "query_id": "q_009",
+          "column": "fr_rate_pct",
+          "row": 12
+        },
+        {
+          "value": 1219,
+          "query_id": "q_009",
+          "column": "cb",
+          "row": 12
+        },
+        {
+          "value": 54.202,
+          "query_id": "q_009",
+          "column": "cb_rate_pct",
+          "row": 12
+        },
+        {
+          "value": 0,
+          "query_id": "q_009",
+          "column": "fr",
+          "row": 6
+        },
+        {
+          "value": 441,
+          "query_id": "q_009",
+          "column": "n",
+          "row": 6
+        },
+        {
+          "value": 59,
+          "query_id": "q_009",
+          "column": "fr",
+          "row": 9
+        },
+        {
+          "value": 528,
+          "query_id": "q_009",
+          "column": "n",
+          "row": 9
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "text": "Second, smaller October driver: transactions on a device of age 0 days outside the main segment, 247 fraud_reported in 359 transactions (68.802%), 165 chargebacks. It concentrates in GB cards with BIN 999107 and IP country different from card country (IP in RO 163, VN 84), mostly MERCH_04 (153) and MERCH_09 (94), amounts under 100 USD. This cluster had 0 fraud_reported in November.",
+      "sample_size": 359,
+      "denominator": 359,
+      "numbers": [
+        {
+          "value": 247,
+          "query_id": "q_009",
+          "column": "fr",
+          "row": 13
+        },
+        {
+          "value": 359,
+          "query_id": "q_009",
+          "column": "n",
+          "row": 13
+        },
+        {
+          "value": 68.802,
+          "query_id": "q_009",
+          "column": "fr_rate_pct",
+          "row": 13
+        },
+        {
+          "value": 165,
+          "query_id": "q_009",
+          "column": "cb",
+          "row": 13
+        },
+        {
+          "value": 163,
+          "query_id": "q_010",
+          "column": "fr",
+          "row": 5
+        },
+        {
+          "value": 84,
+          "query_id": "q_010",
+          "column": "fr",
+          "row": 6
+        },
+        {
+          "value": 153,
+          "query_id": "q_010",
+          "column": "fr",
+          "row": 7
+        },
+        {
+          "value": 94,
+          "query_id": "q_010",
+          "column": "fr",
+          "row": 8
+        },
+        {
+          "value": 0,
+          "query_id": "q_009",
+          "column": "fr",
+          "row": 16
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "text": "Proposed rule (needs_review): merchant = MERCH_12 AND card_country = DE, chosen with data and labels known on 2026-10-31. As of that date it caught 571 fraud_reported (86.5% recall, 25.4% precision) and 138 chargebacks (93.2% recall, 6.1% precision) while flagging 2249 October transactions (2.41%). MERCH_12 alone caught 575 but flagged 6518; DE alone caught 573 and flagged 12197. Adding amount >= 100 lowered catches to 473. A device_age >= 150 condition changed nothing in catches and was rejected as fitted to the observed minimum.",
+      "sample_size": 2249,
+      "denominator": 660,
+      "numbers": [
+        {
+          "value": 571,
+          "query_id": "q_006",
+          "column": "fr_caught",
+          "row": 2
+        },
+        {
+          "value": 86.5,
+          "query_id": "q_006",
+          "column": "fr_recall_pct",
+          "row": 2
+        },
+        {
+          "value": 25.4,
+          "query_id": "q_006",
+          "column": "fr_precision_pct",
+          "row": 2
+        },
+        {
+          "value": 138,
+          "query_id": "q_006",
+          "column": "cb_caught",
+          "row": 2
+        },
+        {
+          "value": 93.2,
+          "query_id": "q_006",
+          "column": "cb_recall_pct",
+          "row": 2
+        },
+        {
+          "value": 6.1,
+          "query_id": "q_006",
+          "column": "cb_precision_pct",
+          "row": 2
+        },
+        {
+          "value": 2249,
+          "query_id": "q_006",
+          "column": "flagged",
+          "row": 2
+        },
+        {
+          "value": 2.41,
+          "query_id": "q_006",
+          "column": "alert_rate_pct",
+          "row": 2
+        },
+        {
+          "value": 575,
+          "query_id": "q_006",
+          "column": "fr_caught",
+          "row": 0
+        },
+        {
+          "value": 6518,
+          "query_id": "q_006",
+          "column": "flagged",
+          "row": 0
+        },
+        {
+          "value": 573,
+          "query_id": "q_006",
+          "column": "fr_caught",
+          "row": 1
+        },
+        {
+          "value": 12197,
+          "query_id": "q_006",
+          "column": "flagged",
+          "row": 1
+        },
+        {
+          "value": 473,
+          "query_id": "q_006",
+          "column": "fr_caught",
+          "row": 4
+        }
+      ]
+    },
+    {
+      "id": "C7",
+      "text": "With full hindsight the rule catches 1730 of October's 2052 fraud_reported (84.3%) and 1219 of 1432 chargebacks (85.1%). This is the selection month, not a forward test.",
+      "sample_size": 2249,
+      "denominator": 2052,
+      "numbers": [
+        {
+          "value": 1730,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 5
+        },
+        {
+          "value": 2052,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 5
+        },
+        {
+          "value": 84.3,
+          "query_id": "q_007",
+          "column": "recall_pct",
+          "row": 5
+        },
+        {
+          "value": 1219,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 0
+        },
+        {
+          "value": 1432,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 0
+        },
+        {
+          "value": 85.1,
+          "query_id": "q_007",
+          "column": "recall_pct",
+          "row": 0
+        }
+      ]
+    },
+    {
+      "id": "C8",
+      "text": "Forward test, mature fraud_reported part (1-21 November): 1434 of 1470 caught (97.6% recall), 80.2% precision, 1789 flagged. Of the catches 11 were already denied and 124 already challenged; 1299 are new catches. New alerts on non-fraud (not denied or challenged): 324.",
+      "sample_size": 1789,
+      "denominator": 1470,
+      "numbers": [
+        {
+          "value": 1434,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 7
+        },
+        {
+          "value": 1470,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 7
+        },
+        {
+          "value": 97.6,
+          "query_id": "q_007",
+          "column": "recall_pct",
+          "row": 7
+        },
+        {
+          "value": 80.2,
+          "query_id": "q_007",
+          "column": "precision_pct",
+          "row": 7
+        },
+        {
+          "value": 1789,
+          "query_id": "q_007",
+          "column": "flagged",
+          "row": 7
+        },
+        {
+          "value": 11,
+          "query_id": "q_007",
+          "column": "caught_denied",
+          "row": 7
+        },
+        {
+          "value": 124,
+          "query_id": "q_007",
+          "column": "caught_challenged",
+          "row": 7
+        },
+        {
+          "value": 1299,
+          "query_id": "q_007",
+          "column": "caught_new",
+          "row": 7
+        },
+        {
+          "value": 324,
+          "query_id": "q_007",
+          "column": "new_non_fraud_alerts",
+          "row": 7
+        }
+      ]
+    },
+    {
+      "id": "C9",
+      "text": "Chargeback in the forward window is mature only for 1 November: 40 of 40 caught, 46.0% precision, 0 already denied, 3 already challenged, 37 new. For 1-21 November chargeback is still incomplete: 793 of 815 reported so far were caught, 26 already challenged.",
+      "sample_size": 87,
+      "denominator": 40,
+      "numbers": [
+        {
+          "value": 40,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 4
+        },
+        {
+          "value": 40,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 4
+        },
+        {
+          "value": 46.0,
+          "query_id": "q_007",
+          "column": "precision_pct",
+          "row": 4
+        },
+        {
+          "value": 0,
+          "query_id": "q_007",
+          "column": "caught_denied",
+          "row": 4
+        },
+        {
+          "value": 3,
+          "query_id": "q_007",
+          "column": "caught_challenged",
+          "row": 4
+        },
+        {
+          "value": 37,
+          "query_id": "q_007",
+          "column": "caught_new",
+          "row": 4
+        },
+        {
+          "value": 793,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 2
+        },
+        {
+          "value": 815,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 2
+        },
+        {
+          "value": 26,
+          "query_id": "q_007",
+          "column": "caught_challenged",
+          "row": 2
+        }
+      ]
+    },
+    {
+      "id": "C10",
+      "text": "Whole forward window 1 November to 31 December (includes immature days, so provisional): fraud_reported 2801 of 2877 caught (97.4%), 17 already denied, 227 already challenged, 2557 new; chargeback 1236 of 1270 (97.3%), 0 denied, 39 challenged, 1197 new. Immature days 22 November to 31 December: 1367 of 1407 fraud_reported.",
+      "sample_size": 5185,
+      "denominator": 2877,
+      "numbers": [
+        {
+          "value": 2801,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 6
+        },
+        {
+          "value": 2877,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 6
+        },
+        {
+          "value": 97.4,
+          "query_id": "q_007",
+          "column": "recall_pct",
+          "row": 6
+        },
+        {
+          "value": 17,
+          "query_id": "q_007",
+          "column": "caught_denied",
+          "row": 6
+        },
+        {
+          "value": 227,
+          "query_id": "q_007",
+          "column": "caught_challenged",
+          "row": 6
+        },
+        {
+          "value": 2557,
+          "query_id": "q_007",
+          "column": "caught_new",
+          "row": 6
+        },
+        {
+          "value": 1236,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 1
+        },
+        {
+          "value": 1270,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 1
+        },
+        {
+          "value": 97.3,
+          "query_id": "q_007",
+          "column": "recall_pct",
+          "row": 1
+        },
+        {
+          "value": 0,
+          "query_id": "q_007",
+          "column": "caught_denied",
+          "row": 1
+        },
+        {
+          "value": 39,
+          "query_id": "q_007",
+          "column": "caught_challenged",
+          "row": 1
+        },
+        {
+          "value": 1197,
+          "query_id": "q_007",
+          "column": "caught_new",
+          "row": 1
+        },
+        {
+          "value": 1367,
+          "query_id": "q_007",
+          "column": "caught",
+          "row": 8
+        },
+        {
+          "value": 1407,
+          "query_id": "q_007",
+          "column": "frauds",
+          "row": 8
+        }
+      ]
+    },
+    {
+      "id": "C11",
+      "text": "Alternative for the analyst, not proposed: adding OR device_age 0 raises the as-of October catches to 627 of 660, but in the mature forward part it catches the same 1434 of 1470 while flagging 1875.",
+      "sample_size": 2608,
+      "denominator": 660,
+      "numbers": [
+        {
+          "value": 627,
+          "query_id": "q_011",
+          "column": "caught",
+          "row": 0
+        },
+        {
+          "value": 660,
+          "query_id": "q_011",
+          "column": "frauds",
+          "row": 0
+        },
+        {
+          "value": 1434,
+          "query_id": "q_011",
+          "column": "caught",
+          "row": 1
+        },
+        {
+          "value": 1470,
+          "query_id": "q_011",
+          "column": "frauds",
+          "row": 1
+        },
+        {
+          "value": 1875,
+          "query_id": "q_011",
+          "column": "flagged",
+          "row": 1
+        }
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "status": "supported",
+      "statement": "Increase is concentrated in DE cards at MERCH_12",
+      "evidence_query_ids": [
+        "q_003",
+        "q_009"
+      ]
+    },
+    {
+      "id": "H2",
+      "status": "partially_supported",
+      "statement": "New device plus country mismatch explains a smaller second cluster, not the main one",
+      "evidence_query_ids": [
+        "q_005",
+        "q_009",
+        "q_010"
+      ]
+    },
+    {
+      "id": "H3",
+      "status": "not_supported",
+      "statement": "Main segment fraud was mostly frictionless; no evidence that a decisioning change caused it",
+      "evidence_query_ids": [
+        "q_008"
+      ]
+    },
+    {
+      "id": "H4",
+      "status": "not_supported",
+      "statement": "Lag quantiles are similar across mature months, so the October jump is not a reporting artifact; lag does hide most October labels at 31 October",
+      "evidence_query_ids": [
+        "q_001",
+        "q_002",
+        "q_012"
+      ]
+    }
+  ],
+  "alternative_explanations": [
+    "A merchant-side compromise at MERCH_12 and an issuer-side compromise of German cards cannot be separated from this data.",
+    "Reporting or chargeback behaviour could differ for this segment."
+  ],
+  "limitations": [
+    "Data is synthetic.",
+    "The data shows where the fraud is, not why it happened.",
+    "Month-level totals for November and December, both labels, were visible in the first query before the rule was chosen; no segment-level November-December data was queried before selection.",
+    "Segment exploration for selection used dimensions merchant, category, BIN, issuer, card country, IP country, device type, device age and amount; not IP address, hour or card velocity.",
+    "The rule_sim result uses full-hindsight labels and its own windows, so it is not the as-of selection evidence.",
+    "Fraud labels for denied transactions may be under-observed, and the rule's value on denied or challenged traffic is not incremental.",
+    "The rule names one merchant and one country; it may stop working if the attacker moves."
+  ],
+  "proposed_rule": {
+    "conditions": [
+      {
+        "column": "merchant",
+        "op": "eq",
+        "value": "MERCH_12"
+      },
+      {
+        "column": "card_country",
+        "op": "eq",
+        "value": "DE"
+      }
+    ],
+    "status": "needs_review"
+  },
+  "approval_required": true,
+  "saved_at": "2026-12-30T14:05:15Z"
+}

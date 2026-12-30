@@ -1,0 +1,1284 @@
+{
+  "query_id": "rule_sim",
+  "id": "rule_sim",
+  "role": "analyst",
+  "purpose": "rule_simulation",
+  "sql": "(CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')",
+  "columns": [
+    "precision",
+    "recall",
+    "fp",
+    "fn",
+    "flagged",
+    "net_benefit"
+  ],
+  "rows": [
+    {
+      "split": "train",
+      "precision": 0.41801753919744883,
+      "recall": 0.7433837429111532,
+      "fp": 2190,
+      "fn": 543,
+      "tp": 1573,
+      "flagged": 3763,
+      "net_benefit": 472076.5499999999
+    },
+    {
+      "split": "holdout",
+      "precision": 0.5528678761224116,
+      "recall": 0.9738540994189799,
+      "fp": 2440,
+      "fn": 81,
+      "tp": 3017,
+      "flagged": 5457,
+      "net_benefit": 883300.9699999986
+    }
+  ],
+  "row_count": 2,
+  "result": {
+    "conditions": [
+      {
+        "column": "merchant",
+        "op": "eq",
+        "value": "MERCH_12"
+      },
+      {
+        "column": "card_country",
+        "op": "eq",
+        "value": "DE"
+      }
+    ],
+    "predicate_sql": "(CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')",
+    "status": "needs_review",
+    "approval_required": true,
+    "windows": {
+      "train_start": "2026-06-01",
+      "train_end": "2026-10-28",
+      "holdout_start": "2026-10-29",
+      "holdout_end": "2026-12-31"
+    },
+    "train": {
+      "n": 388695,
+      "flagged": 3763,
+      "fraud_total": 2116,
+      "tp": 1573,
+      "fp": 2190,
+      "fn": 543,
+      "tn": 384389,
+      "tp_amount": 483026.5499999999,
+      "fp_amount": 661260.0799999994,
+      "fraud_amount": 526580.9,
+      "precision": 0.41801753919744883,
+      "recall": 0.7433837429111532,
+      "net_benefit": 472076.5499999999,
+      "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28'",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "merchant",
+            "op": "eq",
+            "value": "MERCH_12"
+          },
+          {
+            "column": "card_country",
+            "op": "eq",
+            "value": "DE"
+          }
+        ],
+        "start": "2026-06-01",
+        "end": "2026-10-28",
+        "exclude_dates": []
+      },
+      "label_name": "fraud_reported",
+      "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+    },
+    "holdout": {
+      "n": 200411,
+      "flagged": 5457,
+      "fraud_total": 3098,
+      "tp": 3017,
+      "fp": 2440,
+      "fn": 81,
+      "tn": 194873,
+      "tp_amount": 895500.9699999986,
+      "fp_amount": 768287.2899999998,
+      "fraud_amount": 904126.9899999986,
+      "precision": 0.5528678761224116,
+      "recall": 0.9738540994189799,
+      "net_benefit": 883300.9699999986,
+      "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "merchant",
+            "op": "eq",
+            "value": "MERCH_12"
+          },
+          {
+            "column": "card_country",
+            "op": "eq",
+            "value": "DE"
+          }
+        ],
+        "start": "2026-10-29",
+        "end": "2026-12-31",
+        "exclude_dates": []
+      },
+      "label_name": "fraud_reported",
+      "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+    },
+    "full": {
+      "n": 589106,
+      "flagged": 9220,
+      "fraud_total": 5214,
+      "tp": 4590,
+      "fp": 4630,
+      "fn": 624,
+      "tn": 579262,
+      "tp_amount": 1378527.5199999984,
+      "fp_amount": 1429547.3699999987,
+      "fraud_amount": 1430707.889999998,
+      "precision": 0.49783080260303686,
+      "recall": 0.8803222094361335,
+      "net_benefit": 1355377.5199999984,
+      "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "merchant",
+            "op": "eq",
+            "value": "MERCH_12"
+          },
+          {
+            "column": "card_country",
+            "op": "eq",
+            "value": "DE"
+          }
+        ],
+        "start": null,
+        "end": null,
+        "exclude_dates": []
+      },
+      "label_name": "fraud_reported",
+      "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+    },
+    "mature_train": {
+      "n": 388695,
+      "flagged": 3763,
+      "fraud_total": 2116,
+      "tp": 1573,
+      "fp": 2190,
+      "fn": 543,
+      "tn": 384389,
+      "tp_amount": 483026.5499999999,
+      "fp_amount": 661260.0799999994,
+      "fraud_amount": 526580.9,
+      "precision": 0.41801753919744883,
+      "recall": 0.7433837429111532,
+      "net_benefit": 472076.5499999999,
+      "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "merchant",
+            "op": "eq",
+            "value": "MERCH_12"
+          },
+          {
+            "column": "card_country",
+            "op": "eq",
+            "value": "DE"
+          }
+        ],
+        "start": "2026-06-01",
+        "end": "2026-10-28",
+        "exclude_dates": [
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31"
+        ]
+      },
+      "label_name": "fraud_reported"
+    },
+    "mature_holdout": {
+      "n": 89258,
+      "flagged": 2452,
+      "fraud_total": 1989,
+      "tp": 1940,
+      "fp": 512,
+      "fn": 49,
+      "tn": 86757,
+      "tp_amount": 585003.719999999,
+      "fp_amount": 155342.81000000006,
+      "fraud_amount": 590623.1299999992,
+      "precision": 0.7911908646003263,
+      "recall": 0.9753645047762695,
+      "net_benefit": 582443.719999999,
+      "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+      "parameters": {
+        "conditions": [
+          {
+            "column": "merchant",
+            "op": "eq",
+            "value": "MERCH_12"
+          },
+          {
+            "column": "card_country",
+            "op": "eq",
+            "value": "DE"
+          }
+        ],
+        "start": "2026-10-29",
+        "end": "2026-12-31",
+        "exclude_dates": [
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-12",
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22",
+          "2026-12-23",
+          "2026-12-24",
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-27",
+          "2026-12-28",
+          "2026-12-29",
+          "2026-12-30",
+          "2026-12-31"
+        ]
+      },
+      "label_name": "fraud_reported"
+    },
+    "label_maturity": {
+      "method": "report_timestamp",
+      "maturity_status": "measured_report_dates",
+      "maturity_config": {
+        "status": "unknown",
+        "window_days": null,
+        "confirmed": false,
+        "notes": "Confirm the maturity window during onboarding. Unknown is an acceptable answer."
+      },
+      "maturity_window_days": null,
+      "immature_days": [
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-26",
+        "2026-12-27",
+        "2026-12-28",
+        "2026-12-29",
+        "2026-12-30",
+        "2026-12-31"
+      ],
+      "mature_metrics_available": true,
+      "remainder_certified_mature": false,
+      "assumptions": [
+        "Label maturity is an explicit assumption. Days outside a detected or confirmed window are not certified mature.",
+        "No maturity-adjusted precision is estimated.",
+        "The ratio of a slower label to the canonical label fell in trailing weeks. That signal can remain visible while a growing attack lifts overall reported counts.",
+        "The canonical reported rate collapsed on trailing days while volume stayed ordinary.",
+        "Reporting delay p90 is 35 days, estimated from observed report timestamps.",
+        "Days after 2026-11-26 are treated as likely immature.",
+        "Days on or before that cutoff are not certified mature unless a human confirmed the labels.",
+        "Precision is not scaled up. Mature-only metrics exclude the likely immature days."
+      ],
+      "signals": [
+        {
+          "signal": "report_timestamp",
+          "immature_days": [
+            "2026-11-27",
+            "2026-11-28",
+            "2026-11-29",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-05",
+            "2026-12-06",
+            "2026-12-07",
+            "2026-12-08",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-12",
+            "2026-12-13",
+            "2026-12-14",
+            "2026-12-15",
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23",
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-26",
+            "2026-12-27",
+            "2026-12-28",
+            "2026-12-29",
+            "2026-12-30",
+            "2026-12-31"
+          ],
+          "lag_p90_days": 35
+        },
+        {
+          "signal": "dual_label_ratio",
+          "secondary_column": "chargeback",
+          "baseline_ratio": 0.6656662665066027,
+          "lagging_weeks": [
+            "2026-11-16",
+            "2026-11-23",
+            "2026-11-30",
+            "2026-12-07",
+            "2026-12-14",
+            "2026-12-21"
+          ],
+          "immature_days": [
+            "2026-11-16",
+            "2026-11-17",
+            "2026-11-18",
+            "2026-11-19",
+            "2026-11-20",
+            "2026-11-21",
+            "2026-11-22",
+            "2026-11-23",
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-26",
+            "2026-11-27",
+            "2026-11-28",
+            "2026-11-29",
+            "2026-11-30",
+            "2026-12-01",
+            "2026-12-02",
+            "2026-12-03",
+            "2026-12-04",
+            "2026-12-05",
+            "2026-12-06",
+            "2026-12-07",
+            "2026-12-08",
+            "2026-12-09",
+            "2026-12-10",
+            "2026-12-11",
+            "2026-12-12",
+            "2026-12-13",
+            "2026-12-14",
+            "2026-12-15",
+            "2026-12-16",
+            "2026-12-17",
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21",
+            "2026-12-22",
+            "2026-12-23",
+            "2026-12-24",
+            "2026-12-25",
+            "2026-12-26",
+            "2026-12-27",
+            "2026-12-28",
+            "2026-12-29",
+            "2026-12-30",
+            "2026-12-31"
+          ]
+        },
+        {
+          "signal": "primary_label_collapse",
+          "baseline_rate": 0.009295609569701456,
+          "immature_days": [
+            "2026-12-26",
+            "2026-12-27",
+            "2026-12-28",
+            "2026-12-29",
+            "2026-12-30",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "elevated_segments": [],
+      "excess_volume_estimates": [],
+      "label_rate_collapse": true,
+      "report_timestamp": {
+        "table": "fraud_events",
+        "column": "fraud_reported_at"
+      },
+      "lag_p90_days": 35,
+      "mature_through": null,
+      "unlabeled_traffic": [
+        {
+          "day": "2026-12-23",
+          "n": 3324,
+          "reported_fraud_n": 8,
+          "reported_fraud_rate": 0.0024067388688327317,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-26",
+          "n": 2979,
+          "reported_fraud_n": 7,
+          "reported_fraud_rate": 0.0023497818059751594,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-27",
+          "n": 2807,
+          "reported_fraud_n": 4,
+          "reported_fraud_rate": 0.0014250089063056644,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-28",
+          "n": 3232,
+          "reported_fraud_n": 0,
+          "reported_fraud_rate": 0.0,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-29",
+          "n": 3232,
+          "reported_fraud_n": 5,
+          "reported_fraud_rate": 0.001547029702970297,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-30",
+          "n": 3348,
+          "reported_fraud_n": 0,
+          "reported_fraud_rate": 0.0,
+          "mature_baseline_rate": 0.0085887106054361
+        },
+        {
+          "day": "2026-12-31",
+          "n": 3353,
+          "reported_fraud_n": 0,
+          "reported_fraud_rate": 0.0,
+          "mature_baseline_rate": 0.0085887106054361
+        }
+      ]
+    },
+    "maturity_adjusted": null,
+    "maturity_adjusted_note": "No maturity-adjusted precision is estimated. Raw reported metrics stay visible. Mature-only metrics are shown only when a confirmed window or a lag signal exists. Days outside that window are not certified mature unless labels were confirmed complete.",
+    "score_baseline_train": null,
+    "score_baseline_holdout": null,
+    "cost_config": {
+      "fp_cost": 5.0,
+      "loss_rate": 1.0,
+      "min_support": 20,
+      "min_fraud_hits": 3,
+      "min_recall": 0.05,
+      "holdout_fraction": 0.3,
+      "max_conditions": 3,
+      "precision_lift": 0.01,
+      "overfit_precision_ratio": 0.7
+    },
+    "evidence": [
+      {
+        "name": "simulate_daily_periods",
+        "sql": "SELECT CAST(\"timestamp\" AS DATE) AS period, COUNT(*) AS volume, MAX(\"timestamp\") AS max_ts FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL GROUP BY 1 ORDER BY 1",
+        "parameters": {},
+        "result": {
+          "row_count": 214,
+          "truncated": true,
+          "preview": [
+            {
+              "period": "2026-06-01",
+              "volume": 2373,
+              "max_ts": "2026-06-01T23:58:56"
+            },
+            {
+              "period": "2026-06-02",
+              "volume": 2286,
+              "max_ts": "2026-06-02T23:58:19"
+            },
+            {
+              "period": "2026-06-03",
+              "volume": 2486,
+              "max_ts": "2026-06-03T23:59:37"
+            },
+            {
+              "period": "2026-06-04",
+              "volume": 2387,
+              "max_ts": "2026-06-04T23:59:02"
+            },
+            {
+              "period": "2026-06-05",
+              "volume": 2611,
+              "max_ts": "2026-06-05T23:59:59"
+            },
+            {
+              "period": "2026-06-06",
+              "volume": 2200,
+              "max_ts": "2026-06-06T23:58:57"
+            },
+            {
+              "period": "2026-06-07",
+              "volume": 2049,
+              "max_ts": "2026-06-07T23:51:23"
+            },
+            {
+              "period": "2026-06-08",
+              "volume": 2282,
+              "max_ts": "2026-06-08T23:59:45"
+            },
+            {
+              "period": "2026-06-09",
+              "volume": 2382,
+              "max_ts": "2026-06-09T23:59:51"
+            },
+            {
+              "period": "2026-06-10",
+              "volume": 2420,
+              "max_ts": "2026-06-10T23:59:06"
+            },
+            {
+              "period": "2026-06-11",
+              "volume": 2446,
+              "max_ts": "2026-06-11T23:59:18"
+            },
+            {
+              "period": "2026-06-12",
+              "volume": 2580,
+              "max_ts": "2026-06-12T23:59:42"
+            },
+            {
+              "period": "2026-06-13",
+              "volume": 2130,
+              "max_ts": "2026-06-13T23:56:46"
+            },
+            {
+              "period": "2026-06-14",
+              "volume": 2012,
+              "max_ts": "2026-06-14T23:58:31"
+            },
+            {
+              "period": "2026-06-15",
+              "volume": 2299,
+              "max_ts": "2026-06-15T23:59:47"
+            },
+            {
+              "period": "2026-06-16",
+              "volume": 2418,
+              "max_ts": "2026-06-16T23:59:44"
+            },
+            {
+              "period": "2026-06-17",
+              "volume": 2412,
+              "max_ts": "2026-06-17T23:59:46"
+            },
+            {
+              "period": "2026-06-18",
+              "volume": 2491,
+              "max_ts": "2026-06-18T23:58:45"
+            },
+            {
+              "period": "2026-06-19",
+              "volume": 2564,
+              "max_ts": "2026-06-19T23:59:22"
+            },
+            {
+              "period": "2026-06-20",
+              "volume": 2076,
+              "max_ts": "2026-06-20T23:58:47"
+            },
+            {
+              "period": "2026-06-21",
+              "volume": 1998,
+              "max_ts": "2026-06-21T23:58:44"
+            },
+            {
+              "period": "2026-06-22",
+              "volume": 2450,
+              "max_ts": "2026-06-22T23:59:39"
+            },
+            {
+              "period": "2026-06-23",
+              "volume": 2360,
+              "max_ts": "2026-06-23T23:59:58"
+            },
+            {
+              "period": "2026-06-24",
+              "volume": 2459,
+              "max_ts": "2026-06-24T23:58:28"
+            },
+            {
+              "period": "2026-06-25",
+              "volume": 2563,
+              "max_ts": "2026-06-25T23:59:13"
+            }
+          ]
+        }
+      },
+      {
+        "name": "simulate_train",
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-06-01",
+          "end": "2026-10-28"
+        },
+        "result": [
+          {
+            "n": 388695,
+            "flagged": 3763,
+            "fraud_total": 2116,
+            "tp": 1573,
+            "fp": 2190,
+            "fn": 543,
+            "tn": 384389,
+            "tp_amount": 483026.5499999999,
+            "fp_amount": 661260.0799999994,
+            "fraud_amount": 526580.9
+          }
+        ]
+      },
+      {
+        "name": "simulate_holdout",
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-10-29",
+          "end": "2026-12-31"
+        },
+        "result": [
+          {
+            "n": 200411,
+            "flagged": 5457,
+            "fraud_total": 3098,
+            "tp": 3017,
+            "fp": 2440,
+            "fn": 81,
+            "tn": 194873,
+            "tp_amount": 895500.9699999986,
+            "fp_amount": 768287.2899999998,
+            "fraud_amount": 904126.9899999986
+          }
+        ]
+      },
+      {
+        "name": "simulate_full",
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": null,
+          "end": null
+        },
+        "result": [
+          {
+            "n": 589106,
+            "flagged": 9220,
+            "fraud_total": 5214,
+            "tp": 4590,
+            "fp": 4630,
+            "fn": 624,
+            "tn": 579262,
+            "tp_amount": 1378527.5199999984,
+            "fp_amount": 1429547.3699999987,
+            "fraud_amount": 1430707.889999998
+          }
+        ]
+      },
+      {
+        "name": "simulate_train_mature",
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-28' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-06-01",
+          "end": "2026-10-28"
+        },
+        "result": [
+          {
+            "n": 388695,
+            "flagged": 3763,
+            "fraud_total": 2116,
+            "tp": 1573,
+            "fp": 2190,
+            "fn": 543,
+            "tn": 384389,
+            "tp_amount": 483026.5499999999,
+            "fp_amount": 661260.0799999994,
+            "fraud_amount": 526580.9
+          }
+        ]
+      },
+      {
+        "name": "simulate_holdout_mature",
+        "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-10-29' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31' AND CAST(\"timestamp\" AS DATE) NOT IN (DATE '2026-11-27', DATE '2026-11-28', DATE '2026-11-29', DATE '2026-11-30', DATE '2026-12-01', DATE '2026-12-02', DATE '2026-12-03', DATE '2026-12-04', DATE '2026-12-05', DATE '2026-12-06', DATE '2026-12-07', DATE '2026-12-08', DATE '2026-12-09', DATE '2026-12-10', DATE '2026-12-11', DATE '2026-12-12', DATE '2026-12-13', DATE '2026-12-14', DATE '2026-12-15', DATE '2026-12-16', DATE '2026-12-17', DATE '2026-12-18', DATE '2026-12-19', DATE '2026-12-20', DATE '2026-12-21', DATE '2026-12-22', DATE '2026-12-23', DATE '2026-12-24', DATE '2026-12-25', DATE '2026-12-26', DATE '2026-12-27', DATE '2026-12-28', DATE '2026-12-29', DATE '2026-12-30', DATE '2026-12-31')",
+        "parameters": {
+          "conditions": [
+            {
+              "column": "merchant",
+              "op": "eq",
+              "value": "MERCH_12"
+            },
+            {
+              "column": "card_country",
+              "op": "eq",
+              "value": "DE"
+            }
+          ],
+          "start": "2026-10-29",
+          "end": "2026-12-31"
+        },
+        "result": [
+          {
+            "n": 89258,
+            "flagged": 2452,
+            "fraud_total": 1989,
+            "tp": 1940,
+            "fp": 512,
+            "fn": 49,
+            "tn": 86757,
+            "tp_amount": 585003.719999999,
+            "fp_amount": 155342.81000000006,
+            "fraud_amount": 590623.1299999992
+          }
+        ]
+      }
+    ],
+    "primary_label": "fraud_reported",
+    "label_method": "report_dates",
+    "label_context": {
+      "labels": [
+        {
+          "name": "fraud_reported",
+          "column": "fraud_flag",
+          "report_date_column": "fraud_reported_at",
+          "role": "fast detection"
+        },
+        {
+          "name": "chargeback",
+          "column": "chargeback",
+          "report_date_column": "chargeback_at",
+          "role": "confirmed financial loss"
+        }
+      ],
+      "fraud_reported": "fraud_flag",
+      "chargeback": "chargeback",
+      "fraud_reported_at": "fraud_reported_at",
+      "chargeback_at": "chargeback_at",
+      "decision_column": "decision",
+      "challenge_result_column": "challenge_result",
+      "report_dates_available": true
+    },
+    "measured_lag": {
+      "fraud_reported": {
+        "label": "fraud_reported",
+        "report_date_column": "fraud_reported_at",
+        "n": 5214,
+        "lag_p50_days": 18,
+        "lag_p90_days": 35,
+        "lag_max_days": 40,
+        "note": "Lag is measured only on labels already reported by the snapshot. Unreported cases are right-censored, so the observed lag can understate the full delay."
+      },
+      "chargeback": {
+        "label": "chargeback",
+        "report_date_column": "chargeback_at",
+        "n": 2910,
+        "lag_p50_days": 29,
+        "lag_p90_days": 52,
+        "lag_max_days": 60,
+        "note": "Lag is measured only on labels already reported by the snapshot. Unreported cases are right-censored, so the observed lag can understate the full delay."
+      }
+    },
+    "label_comparison": {
+      "fraud_reported": {
+        "label_name": "fraud_reported",
+        "label_column": "fraud_flag",
+        "full": {
+          "n": 589106,
+          "flagged": 9220,
+          "fraud_total": 5214,
+          "tp": 4590,
+          "fp": 4630,
+          "fn": 624,
+          "tn": 579262,
+          "tp_amount": 1378527.5199999984,
+          "fp_amount": 1429547.369999999,
+          "fraud_amount": 1430707.8899999978,
+          "precision": 0.49783080260303686,
+          "recall": 0.8803222094361335,
+          "net_benefit": 1355377.5199999984,
+          "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_flag\" IS NULL THEN 0 WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+          "parameters": {
+            "conditions": [
+              {
+                "column": "merchant",
+                "op": "eq",
+                "value": "MERCH_12"
+              },
+              {
+                "column": "card_country",
+                "op": "eq",
+                "value": "DE"
+              }
+            ],
+            "start": null,
+            "end": null,
+            "exclude_dates": []
+          },
+          "label_name": "fraud_reported",
+          "label_sql": "CASE\n  WHEN \"fraud_flag\" IS NULL THEN 0\n  WHEN TRY_CAST(\"fraud_flag\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"fraud_flag\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+        },
+        "added_value_full": {
+          "label_name": "fraud_reported",
+          "caught": 4590,
+          "already_denied": 31,
+          "already_challenged": 372,
+          "already_handled": 403,
+          "incremental_tp": 4187,
+          "incremental_fp": 4234,
+          "incremental_flagged": 8421,
+          "incremental_precision": 0.4972093575584847,
+          "note": "Already denied or already challenged catches are not treated as new value. Incremental precision uses only rows existing controls did not already deny or challenge."
+        }
+      },
+      "chargeback": {
+        "label_name": "chargeback",
+        "label_column": "chargeback",
+        "full": {
+          "n": 589106,
+          "flagged": 9220,
+          "fraud_total": 2910,
+          "tp": 2500,
+          "fp": 6720,
+          "fn": 410,
+          "tn": 579476,
+          "tp_amount": 729447.6400000001,
+          "fp_amount": 2078627.249999999,
+          "fraud_amount": 761392.4900000002,
+          "precision": 0.27114967462039047,
+          "recall": 0.8591065292096219,
+          "net_benefit": 695847.6400000001,
+          "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"chargeback\" IS NULL THEN 0 WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1 WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL",
+          "parameters": {
+            "conditions": [
+              {
+                "column": "merchant",
+                "op": "eq",
+                "value": "MERCH_12"
+              },
+              {
+                "column": "card_country",
+                "op": "eq",
+                "value": "DE"
+              }
+            ],
+            "start": null,
+            "end": null,
+            "exclude_dates": []
+          },
+          "label_name": "chargeback",
+          "label_sql": "CASE\n  WHEN \"chargeback\" IS NULL THEN 0\n  WHEN TRY_CAST(\"chargeback\" AS INTEGER) = 1 THEN 1\n  WHEN LOWER(CAST(\"chargeback\" AS VARCHAR)) IN ('1', 'true', 't', 'yes', 'y', 'fraud') THEN 1\n  ELSE 0\nEND"
+        },
+        "added_value_full": {
+          "label_name": "chargeback",
+          "caught": 2500,
+          "already_denied": 0,
+          "already_challenged": 86,
+          "already_handled": 86,
+          "incremental_tp": 2414,
+          "incremental_fp": 6007,
+          "incremental_flagged": 8421,
+          "incremental_precision": 0.28666429165182283,
+          "note": "Already denied or already challenged catches are not treated as new value. Incremental precision uses only rows existing controls did not already deny or challenge."
+        }
+      }
+    },
+    "forward_test": {
+      "plan": {
+        "cutoff": "2026-10-31",
+        "discovery_start": "2026-06-01",
+        "discovery_end": "2026-10-31",
+        "forward_start": "2026-11-01",
+        "forward_end": "2026-12-31",
+        "discovery_labels_as_of": "2026-10-31",
+        "forward_labels_as_of": "2026-12-31",
+        "independent": true,
+        "note": "The rule is evaluated on the forward window with labels known as of the snapshot. The forward window is after the discovery cutoff and is not used to choose the rule."
+      },
+      "labels": {
+        "fraud_reported": {
+          "label_name": "fraud_reported",
+          "discovery": {
+            "n": 398040,
+            "flagged": 4035,
+            "fraud_total": 934,
+            "tp": 621,
+            "fp": 3414,
+            "fn": 313,
+            "tn": 393692,
+            "tp_amount": 187465.8800000001,
+            "fp_amount": 1043743.25,
+            "fraud_amount": 219301.90000000002,
+            "precision": 0.15390334572490708,
+            "recall": 0.6648822269807281,
+            "net_benefit": 170395.8800000001,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-31'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-06-01",
+              "end": "2026-10-31",
+              "exclude_dates": []
+            },
+            "label_name": "fraud_reported",
+            "label_sql": "CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END"
+          },
+          "forward": {
+            "n": 191066,
+            "flagged": 5185,
+            "fraud_total": 2877,
+            "tp": 2801,
+            "fp": 2384,
+            "fn": 76,
+            "tn": 185805,
+            "tp_amount": 829950.7199999988,
+            "fp_amount": 746915.0399999998,
+            "fraud_amount": 837904.5899999989,
+            "precision": 0.5402121504339441,
+            "recall": 0.9735835940215503,
+            "net_benefit": 818030.7199999988,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-11-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-11-01",
+              "end": "2026-12-31",
+              "exclude_dates": []
+            },
+            "label_name": "fraud_reported",
+            "label_sql": "CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END"
+          },
+          "forward_mature": {
+            "n": 79913,
+            "flagged": 2180,
+            "fraud_total": 1768,
+            "tp": 1724,
+            "fp": 456,
+            "fn": 44,
+            "tn": 77689,
+            "tp_amount": 519453.4699999993,
+            "fp_amount": 133970.56,
+            "fraud_amount": 524400.7299999995,
+            "precision": 0.7908256880733945,
+            "recall": 0.9751131221719457,
+            "net_benefit": 517173.4699999993,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-11-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-11-26'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-11-01",
+              "end": "2026-11-26",
+              "exclude_dates": []
+            },
+            "label_name": "fraud_reported",
+            "label_sql": "CASE WHEN \"fraud_reported_at\" IS NOT NULL AND CAST(\"fraud_reported_at\" AS VARCHAR) <> '' AND CAST(\"fraud_reported_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END"
+          },
+          "maturity_statement": "Forward labels are as known on 2026-12-31. Measured fraud_reported lag p90 is 35 days. Later forward days can still be immature if the snapshot is sooner than that lag. Forward days through 2026-11-26 are at least 35 days before the snapshot.",
+          "added_value_forward": {
+            "label_name": "fraud_reported",
+            "caught": 2801,
+            "already_denied": 17,
+            "already_challenged": 227,
+            "already_handled": 244,
+            "incremental_tp": 2557,
+            "incremental_fp": 2183,
+            "incremental_flagged": 4740,
+            "incremental_precision": 0.5394514767932489,
+            "note": "Already denied or already challenged catches are not treated as new value. Incremental precision uses only rows existing controls did not already deny or challenge."
+          }
+        },
+        "chargeback": {
+          "label_name": "chargeback",
+          "discovery": {
+            "n": 398040,
+            "flagged": 4035,
+            "fraud_total": 309,
+            "tp": 157,
+            "fp": 3878,
+            "fn": 152,
+            "tn": 393853,
+            "tp_amount": 46611.87000000002,
+            "fp_amount": 1184597.2599999995,
+            "fraud_amount": 63034.090000000004,
+            "precision": 0.03890954151177199,
+            "recall": 0.5080906148867314,
+            "net_benefit": 27221.870000000017,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-06-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-10-31'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-06-01",
+              "end": "2026-10-31",
+              "exclude_dates": []
+            },
+            "label_name": "chargeback",
+            "label_sql": "CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-10-31' THEN 1 ELSE 0 END"
+          },
+          "forward": {
+            "n": 191066,
+            "flagged": 5185,
+            "fraud_total": 1270,
+            "tp": 1236,
+            "fp": 3949,
+            "fn": 34,
+            "tn": 185847,
+            "tp_amount": 356711.72999999986,
+            "fp_amount": 1220154.0299999993,
+            "fraud_amount": 360495.42999999993,
+            "precision": 0.23837994214079075,
+            "recall": 0.9732283464566929,
+            "net_benefit": 336966.72999999986,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-11-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-12-31'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-11-01",
+              "end": "2026-12-31",
+              "exclude_dates": []
+            },
+            "label_name": "chargeback",
+            "label_sql": "CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END"
+          },
+          "forward_mature": {
+            "n": 27162,
+            "flagged": 759,
+            "fraud_total": 383,
+            "tp": 373,
+            "fp": 386,
+            "fn": 10,
+            "tn": 26393,
+            "tp_amount": 102555.66000000003,
+            "fp_amount": 128258.67000000001,
+            "fraud_amount": 103219.54000000002,
+            "precision": 0.4914361001317523,
+            "recall": 0.9738903394255874,
+            "net_benefit": 100625.66000000003,
+            "sql": "SELECT COUNT(*) AS n, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') THEN 1 ELSE 0 END) AS flagged, SUM(CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END) AS fraud_total, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS tp, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS fp, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN 1 ELSE 0 END) AS fn, SUM(CASE WHEN NOT ((CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE')) AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN 1 ELSE 0 END) AS tn, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS tp_amount, SUM(CASE WHEN (CAST(\"merchant\" AS VARCHAR) = 'MERCH_12') AND (CAST(\"card_country\" AS VARCHAR) = 'DE') AND CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 0 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fp_amount, SUM(CASE WHEN CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END = 1 THEN TRY_CAST(\"amount\" AS DOUBLE) ELSE 0 END) AS fraud_amount FROM \"fraud_events\" WHERE \"timestamp\" IS NOT NULL AND CAST(\"timestamp\" AS DATE) >= DATE '2026-11-01' AND CAST(\"timestamp\" AS DATE) <= DATE '2026-11-09'",
+            "parameters": {
+              "conditions": [
+                {
+                  "column": "merchant",
+                  "op": "eq",
+                  "value": "MERCH_12"
+                },
+                {
+                  "column": "card_country",
+                  "op": "eq",
+                  "value": "DE"
+                }
+              ],
+              "start": "2026-11-01",
+              "end": "2026-11-09",
+              "exclude_dates": []
+            },
+            "label_name": "chargeback",
+            "label_sql": "CASE WHEN \"chargeback_at\" IS NOT NULL AND CAST(\"chargeback_at\" AS VARCHAR) <> '' AND CAST(\"chargeback_at\" AS DATE) <= DATE '2026-12-31' THEN 1 ELSE 0 END"
+          },
+          "maturity_statement": "Forward labels are as known on 2026-12-31. Measured chargeback lag p90 is 52 days. Later forward days can still be immature if the snapshot is sooner than that lag. Forward days through 2026-11-09 are at least 52 days before the snapshot.",
+          "added_value_forward": {
+            "label_name": "chargeback",
+            "caught": 1236,
+            "already_denied": 0,
+            "already_challenged": 39,
+            "already_handled": 39,
+            "incremental_tp": 1197,
+            "incremental_fp": 3543,
+            "incremental_flagged": 4740,
+            "incremental_precision": 0.25253164556962027,
+            "note": "Already denied or already challenged catches are not treated as new value. Incremental precision uses only rows existing controls did not already deny or challenge."
+          }
+        }
+      }
+    },
+    "snapshot_as_of": "2026-12-31",
+    "holdout_discovery_overlap": {
+      "overlap": true,
+      "discovery_window": {
+        "start": "2026-09-01",
+        "end": "2026-11-22"
+      },
+      "holdout_start": "2026-10-29",
+      "holdout_end": "2026-12-31",
+      "note": "The holdout window overlaps dates that appear in the investigation question or analyst SQL. Holdout metrics are not an independent discovery check."
+    }
+  },
+  "status": "needs_review",
+  "approval_required": true
+}

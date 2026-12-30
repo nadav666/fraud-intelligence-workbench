@@ -1,0 +1,123 @@
+{
+  "id": "a_002",
+  "query_id": "a_002",
+  "role": "auditor",
+  "status": "active",
+  "purpose": "Compare simpler and alternative rules as-of Oct 31 and on mature forward Nov 1-21",
+  "sql": "WITH t AS (SELECT *, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'oct_asof' ELSE 'fwd_nov1_21' END AS w, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END ELSE fraud_reported END AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-22'), r AS (SELECT 'base_M12_DE' AS rule, w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT 'M12_DE_ipDE', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND ip_country='DE' UNION ALL SELECT 'M12_bin109_110', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND bin IN (999109,999110) UNION ALL SELECT 'M12_DE_frictionless', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND decision NOT IN ('deny','challenge') UNION ALL SELECT 'M12_only', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' UNION ALL SELECT 'DE_only', w, y, decision, challenge_result FROM t WHERE card_country='DE') SELECT rule, w, COUNT(*) AS flagged, SUM(y) AS caught, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='failed') AS caught_challenge_failed, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='passed') AS caught_challenge_passed FROM r GROUP BY 1,2 ORDER BY 1,2",
+  "executed_sql": "SELECT * FROM (WITH t AS (SELECT *, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'oct_asof' ELSE 'fwd_nov1_21' END AS w, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END ELSE fraud_reported END AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-22'), r AS (SELECT 'base_M12_DE' AS rule, w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT 'M12_DE_ipDE', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND ip_country='DE' UNION ALL SELECT 'M12_bin109_110', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND bin IN (999109,999110) UNION ALL SELECT 'M12_DE_frictionless', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND decision NOT IN ('deny','challenge') UNION ALL SELECT 'M12_only', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' UNION ALL SELECT 'DE_only', w, y, decision, challenge_result FROM t WHERE card_country='DE') SELECT rule, w, COUNT(*) AS flagged, SUM(y) AS caught, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='failed') AS caught_challenge_failed, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='passed') AS caught_challenge_passed FROM r GROUP BY 1,2 ORDER BY 1,2) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "rule",
+    "w",
+    "flagged",
+    "caught",
+    "caught_challenge_failed",
+    "caught_challenge_passed"
+  ],
+  "row_count": 12,
+  "truncated": false,
+  "rows": [
+    {
+      "rule": "DE_only",
+      "w": "fwd_nov1_21",
+      "flagged": 8442,
+      "caught": 1441,
+      "caught_challenge_failed": 68,
+      "caught_challenge_passed": 57
+    },
+    {
+      "rule": "DE_only",
+      "w": "oct_asof",
+      "flagged": 12197,
+      "caught": 573,
+      "caught_challenge_failed": 27,
+      "caught_challenge_passed": 21
+    },
+    {
+      "rule": "M12_DE_frictionless",
+      "w": "fwd_nov1_21",
+      "flagged": 1623,
+      "caught": 1299,
+      "caught_challenge_failed": 0,
+      "caught_challenge_passed": 0
+    },
+    {
+      "rule": "M12_DE_frictionless",
+      "w": "oct_asof",
+      "flagged": 2046,
+      "caught": 519,
+      "caught_challenge_failed": 0,
+      "caught_challenge_passed": 0
+    },
+    {
+      "rule": "M12_DE_ipDE",
+      "w": "fwd_nov1_21",
+      "flagged": 1784,
+      "caught": 1434,
+      "caught_challenge_failed": 68,
+      "caught_challenge_passed": 56
+    },
+    {
+      "rule": "M12_DE_ipDE",
+      "w": "oct_asof",
+      "flagged": 2233,
+      "caught": 571,
+      "caught_challenge_failed": 27,
+      "caught_challenge_passed": 21
+    },
+    {
+      "rule": "M12_bin109_110",
+      "w": "fwd_nov1_21",
+      "flagged": 1789,
+      "caught": 1434,
+      "caught_challenge_failed": 68,
+      "caught_challenge_passed": 56
+    },
+    {
+      "rule": "M12_bin109_110",
+      "w": "oct_asof",
+      "flagged": 2249,
+      "caught": 571,
+      "caught_challenge_failed": 27,
+      "caught_challenge_passed": 21
+    },
+    {
+      "rule": "M12_only",
+      "w": "fwd_nov1_21",
+      "flagged": 4785,
+      "caught": 1439,
+      "caught_challenge_failed": 68,
+      "caught_challenge_passed": 56
+    },
+    {
+      "rule": "M12_only",
+      "w": "oct_asof",
+      "flagged": 6518,
+      "caught": 575,
+      "caught_challenge_failed": 28,
+      "caught_challenge_passed": 21
+    },
+    {
+      "rule": "base_M12_DE",
+      "w": "fwd_nov1_21",
+      "flagged": 1789,
+      "caught": 1434,
+      "caught_challenge_failed": 68,
+      "caught_challenge_passed": 56
+    },
+    {
+      "rule": "base_M12_DE",
+      "w": "oct_asof",
+      "flagged": 2249,
+      "caught": 571,
+      "caught_challenge_failed": 27,
+      "caught_challenge_passed": 21
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:06:06Z"
+}

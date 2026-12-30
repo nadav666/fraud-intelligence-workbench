@@ -1,0 +1,46 @@
+{
+  "question": "What drove the increase in fraud in October 2026, and which single rule (may combine several conditions) would have caught most of it?",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The October 2026 increase is concentrated in an identifiable segment (merchant, category, BIN/issuer, country, IP, device, amount), not spread evenly."
+    },
+    {
+      "id": "H2",
+      "statement": "The increase is driven by new devices and/or card-country vs IP-country mismatch."
+    },
+    {
+      "id": "H3",
+      "statement": "The increase reflects a change in decisioning (approve/challenge/deny) rather than new attack traffic."
+    },
+    {
+      "id": "H4",
+      "statement": "The apparent monthly trend is distorted by label lag or a change in reporting speed."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "description": "Monthly fraud_reported and chargeback rates; data date ranges"
+    },
+    {
+      "id": "T2",
+      "description": "Measure report lag from ts to fraud_reported_at and chargeback_at; choose maturity window"
+    },
+    {
+      "id": "T3",
+      "description": "Decompose Oct vs Jul-Sep by segments, with labels known as of 2026-10-31"
+    },
+    {
+      "id": "T4",
+      "description": "Search conjunctive rules using only labels with report date <= 2026-10-31"
+    },
+    {
+      "id": "T5",
+      "description": "Forward test 2026-11-01..12-31, mature part separately; added value vs denied/challenged"
+    }
+  ],
+  "notes": "",
+  "saved_at": "2026-12-30T14:03:32Z",
+  "version": 1
+}

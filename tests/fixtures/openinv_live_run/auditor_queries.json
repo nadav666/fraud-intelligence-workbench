@@ -1,0 +1,489 @@
+[
+  {
+    "id": "a_001",
+    "query_id": "a_001",
+    "name": "a_001",
+    "role": "auditor",
+    "status": "active",
+    "purpose": "Verify true lag maxima, max report dates, and late-report tail by label and month",
+    "sql": "WITH l AS (SELECT strftime(ts,'%Y-%m') AS m, 'fr' AS label, date_diff('day',CAST(ts AS DATE),fraud_reported_at) AS lag, fraud_reported_at AS rep, merchant='MERCH_12' AND card_country='DE' AS seg FROM transactions_v2 WHERE fraud_reported=1 UNION ALL SELECT strftime(ts,'%Y-%m'), 'cb', date_diff('day',CAST(ts AS DATE),chargeback_at), chargeback_at, merchant='MERCH_12' AND card_country='DE' FROM transactions_v2 WHERE chargeback=1) SELECT label, m, seg, COUNT(*) AS n, COUNT(*) FILTER (WHERE rep IS NULL) AS no_date, quantile_cont(lag,0.9) AS p90, MAX(lag) AS max_lag, COUNT(*) FILTER (WHERE (label='fr' AND lag>40) OR (label='cb' AND lag>60)) AS beyond_claimed_max, MAX(rep) AS max_rep, COUNT(*) FILTER (WHERE rep>DATE '2026-12-31') AS after_dec31 FROM l GROUP BY 1,2,3 ORDER BY 1,2,3",
+    "row_count": 22,
+    "truncated": false,
+    "result": [
+      {
+        "label": "cb",
+        "m": "2026-06",
+        "seg": false,
+        "n": 36,
+        "no_date": 0,
+        "p90": 57.5,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-08-23",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-07",
+        "seg": false,
+        "n": 36,
+        "no_date": 0,
+        "p90": 56.5,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-09-19",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-08",
+        "seg": false,
+        "n": 40,
+        "no_date": 0,
+        "p90": 52.1,
+        "max_lag": 59,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-10-18",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-09",
+        "seg": false,
+        "n": 51,
+        "no_date": 0,
+        "p90": 53.0,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-11-27",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-09",
+        "seg": true,
+        "n": 45,
+        "no_date": 0,
+        "p90": 56.0,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-11-27",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-10",
+        "seg": false,
+        "n": 213,
+        "no_date": 0,
+        "p90": 56.0,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-21",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-10",
+        "seg": true,
+        "n": 1219,
+        "no_date": 0,
+        "p90": 55.0,
+        "max_lag": 60,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-28",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-11",
+        "seg": false,
+        "n": 29,
+        "no_date": 0,
+        "p90": 48.2,
+        "max_lag": 55,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-30",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-11",
+        "seg": true,
+        "n": 1011,
+        "no_date": 0,
+        "p90": 45.0,
+        "max_lag": 59,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-31",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-12",
+        "seg": false,
+        "n": 5,
+        "no_date": 0,
+        "p90": 26.0,
+        "max_lag": 28,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-30",
+        "after_dec31": 0
+      },
+      {
+        "label": "cb",
+        "m": "2026-12",
+        "seg": true,
+        "n": 225,
+        "no_date": 0,
+        "p90": 25.0,
+        "max_lag": 30,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-31",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-06",
+        "seg": false,
+        "n": 50,
+        "no_date": 0,
+        "p90": 37.0,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-08-05",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-07",
+        "seg": false,
+        "n": 52,
+        "no_date": 0,
+        "p90": 37.9,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-09-02",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-08",
+        "seg": false,
+        "n": 57,
+        "no_date": 0,
+        "p90": 39.0,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-10-07",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-09",
+        "seg": false,
+        "n": 67,
+        "no_date": 0,
+        "p90": 36.0,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-11-03",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-09",
+        "seg": true,
+        "n": 59,
+        "no_date": 0,
+        "p90": 35.2,
+        "max_lag": 39,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-11-06",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-10",
+        "seg": false,
+        "n": 322,
+        "no_date": 0,
+        "p90": 36.900000000000034,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-05",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-10",
+        "seg": true,
+        "n": 1730,
+        "no_date": 0,
+        "p90": 36.0,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-10",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-11",
+        "seg": false,
+        "n": 54,
+        "no_date": 0,
+        "p90": 32.7,
+        "max_lag": 39,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-28",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-11",
+        "seg": true,
+        "n": 1976,
+        "no_date": 0,
+        "p90": 35.0,
+        "max_lag": 40,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-31",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-12",
+        "seg": false,
+        "n": 22,
+        "no_date": 0,
+        "p90": 24.0,
+        "max_lag": 26,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-31",
+        "after_dec31": 0
+      },
+      {
+        "label": "fr",
+        "m": "2026-12",
+        "seg": true,
+        "n": 825,
+        "no_date": 0,
+        "p90": 22.0,
+        "max_lag": 30,
+        "beyond_claimed_max": 0,
+        "max_rep": "2026-12-31",
+        "after_dec31": 0
+      }
+    ]
+  },
+  {
+    "id": "a_002",
+    "query_id": "a_002",
+    "name": "a_002",
+    "role": "auditor",
+    "status": "active",
+    "purpose": "Compare simpler and alternative rules as-of Oct 31 and on mature forward Nov 1-21",
+    "sql": "WITH t AS (SELECT *, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN 'oct_asof' ELSE 'fwd_nov1_21' END AS w, CASE WHEN ts<TIMESTAMP '2026-11-01' THEN CASE WHEN fraud_reported=1 AND fraud_reported_at<=DATE '2026-10-31' THEN 1 ELSE 0 END ELSE fraud_reported END AS y FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-10-01' AND ts<TIMESTAMP '2026-11-22'), r AS (SELECT 'base_M12_DE' AS rule, w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' UNION ALL SELECT 'M12_DE_ipDE', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND ip_country='DE' UNION ALL SELECT 'M12_bin109_110', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND bin IN (999109,999110) UNION ALL SELECT 'M12_DE_frictionless', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' AND card_country='DE' AND decision NOT IN ('deny','challenge') UNION ALL SELECT 'M12_only', w, y, decision, challenge_result FROM t WHERE merchant='MERCH_12' UNION ALL SELECT 'DE_only', w, y, decision, challenge_result FROM t WHERE card_country='DE') SELECT rule, w, COUNT(*) AS flagged, SUM(y) AS caught, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='failed') AS caught_challenge_failed, COUNT(*) FILTER (WHERE y=1 AND decision='challenge' AND challenge_result='passed') AS caught_challenge_passed FROM r GROUP BY 1,2 ORDER BY 1,2",
+    "row_count": 12,
+    "truncated": false,
+    "result": [
+      {
+        "rule": "DE_only",
+        "w": "fwd_nov1_21",
+        "flagged": 8442,
+        "caught": 1441,
+        "caught_challenge_failed": 68,
+        "caught_challenge_passed": 57
+      },
+      {
+        "rule": "DE_only",
+        "w": "oct_asof",
+        "flagged": 12197,
+        "caught": 573,
+        "caught_challenge_failed": 27,
+        "caught_challenge_passed": 21
+      },
+      {
+        "rule": "M12_DE_frictionless",
+        "w": "fwd_nov1_21",
+        "flagged": 1623,
+        "caught": 1299,
+        "caught_challenge_failed": 0,
+        "caught_challenge_passed": 0
+      },
+      {
+        "rule": "M12_DE_frictionless",
+        "w": "oct_asof",
+        "flagged": 2046,
+        "caught": 519,
+        "caught_challenge_failed": 0,
+        "caught_challenge_passed": 0
+      },
+      {
+        "rule": "M12_DE_ipDE",
+        "w": "fwd_nov1_21",
+        "flagged": 1784,
+        "caught": 1434,
+        "caught_challenge_failed": 68,
+        "caught_challenge_passed": 56
+      },
+      {
+        "rule": "M12_DE_ipDE",
+        "w": "oct_asof",
+        "flagged": 2233,
+        "caught": 571,
+        "caught_challenge_failed": 27,
+        "caught_challenge_passed": 21
+      },
+      {
+        "rule": "M12_bin109_110",
+        "w": "fwd_nov1_21",
+        "flagged": 1789,
+        "caught": 1434,
+        "caught_challenge_failed": 68,
+        "caught_challenge_passed": 56
+      },
+      {
+        "rule": "M12_bin109_110",
+        "w": "oct_asof",
+        "flagged": 2249,
+        "caught": 571,
+        "caught_challenge_failed": 27,
+        "caught_challenge_passed": 21
+      },
+      {
+        "rule": "M12_only",
+        "w": "fwd_nov1_21",
+        "flagged": 4785,
+        "caught": 1439,
+        "caught_challenge_failed": 68,
+        "caught_challenge_passed": 56
+      },
+      {
+        "rule": "M12_only",
+        "w": "oct_asof",
+        "flagged": 6518,
+        "caught": 575,
+        "caught_challenge_failed": 28,
+        "caught_challenge_passed": 21
+      },
+      {
+        "rule": "base_M12_DE",
+        "w": "fwd_nov1_21",
+        "flagged": 1789,
+        "caught": 1434,
+        "caught_challenge_failed": 68,
+        "caught_challenge_passed": 56
+      },
+      {
+        "rule": "base_M12_DE",
+        "w": "oct_asof",
+        "flagged": 2249,
+        "caught": 571,
+        "caught_challenge_failed": 27,
+        "caught_challenge_passed": 21
+      }
+    ]
+  },
+  {
+    "id": "a_003",
+    "query_id": "a_003",
+    "name": "a_003",
+    "role": "auditor",
+    "status": "active",
+    "purpose": "Verify second-cluster wording: GB, BIN 999107, IP mismatch, amount, and Dec recurrence",
+    "sql": "SELECT strftime(ts,'%Y-%m') AS m, COUNT(*) AS n, SUM(fraud_reported) AS fr, COUNT(*) FILTER (WHERE fraud_reported=1 AND card_country='GB') AS fr_gb, COUNT(*) FILTER (WHERE fraud_reported=1 AND bin=999107) AS fr_bin107, COUNT(*) FILTER (WHERE fraud_reported=1 AND ip_country<>card_country) AS fr_mismatch, COUNT(*) FILTER (WHERE fraud_reported=1 AND amount_usd<100) AS fr_under100, COUNT(*) FILTER (WHERE fraud_reported=1 AND merchant IN ('MERCH_04','MERCH_09')) AS fr_m04_09 FROM transactions_v2 WHERE ts>=TIMESTAMP '2026-09-01' AND device_age_days<=0 AND NOT (merchant='MERCH_12' AND card_country='DE') GROUP BY 1 ORDER BY 1",
+    "row_count": 4,
+    "truncated": false,
+    "result": [
+      {
+        "m": "2026-09",
+        "n": 132,
+        "fr": 0,
+        "fr_gb": 0,
+        "fr_bin107": 0,
+        "fr_mismatch": 0,
+        "fr_under100": 0,
+        "fr_m04_09": 0
+      },
+      {
+        "m": "2026-10",
+        "n": 359,
+        "fr": 247,
+        "fr_gb": 247,
+        "fr_bin107": 247,
+        "fr_mismatch": 247,
+        "fr_under100": 247,
+        "fr_m04_09": 247
+      },
+      {
+        "m": "2026-11",
+        "n": 122,
+        "fr": 0,
+        "fr_gb": 0,
+        "fr_bin107": 0,
+        "fr_mismatch": 0,
+        "fr_under100": 0,
+        "fr_m04_09": 0
+      },
+      {
+        "m": "2026-12",
+        "n": 116,
+        "fr": 0,
+        "fr_gb": 0,
+        "fr_bin107": 0,
+        "fr_mismatch": 0,
+        "fr_under100": 0,
+        "fr_m04_09": 0
+      }
+    ]
+  },
+  {
+    "id": "a_004",
+    "query_id": "a_004",
+    "name": "a_004",
+    "role": "auditor",
+    "status": "active",
+    "purpose": "Test H3: decision mix by month, Jun-Oct, all traffic and main segment",
+    "sql": "SELECT strftime(ts,'%Y-%m') AS m, ROUND(100.0*AVG(CASE WHEN decision='deny' THEN 1 ELSE 0 END),2) AS deny_pct, ROUND(100.0*AVG(CASE WHEN decision='challenge' THEN 1 ELSE 0 END),2) AS chal_pct, COUNT(*) FILTER (WHERE merchant='MERCH_12' AND card_country='DE') AS seg_n, ROUND(100.0*AVG(CASE WHEN decision IN ('deny','challenge') THEN 1 ELSE 0 END) FILTER (WHERE merchant='MERCH_12' AND card_country='DE'),2) AS seg_interv_pct FROM transactions_v2 WHERE ts<TIMESTAMP '2026-11-01' GROUP BY 1 ORDER BY 1",
+    "row_count": 5,
+    "truncated": false,
+    "result": [
+      {
+        "m": "2026-06",
+        "deny_pct": 0.9,
+        "chal_pct": 5.1,
+        "seg_n": 403,
+        "seg_interv_pct": 9.68
+      },
+      {
+        "m": "2026-07",
+        "deny_pct": 0.87,
+        "chal_pct": 5.18,
+        "seg_n": 414,
+        "seg_interv_pct": 10.39
+      },
+      {
+        "m": "2026-08",
+        "deny_pct": 0.9,
+        "chal_pct": 5.09,
+        "seg_n": 441,
+        "seg_interv_pct": 6.8
+      },
+      {
+        "m": "2026-09",
+        "deny_pct": 0.87,
+        "chal_pct": 5.21,
+        "seg_n": 528,
+        "seg_interv_pct": 7.39
+      },
+      {
+        "m": "2026-10",
+        "deny_pct": 0.89,
+        "chal_pct": 5.24,
+        "seg_n": 2249,
+        "seg_interv_pct": 9.03
+      }
+    ]
+  }
+]

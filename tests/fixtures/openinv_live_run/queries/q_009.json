@@ -1,0 +1,217 @@
+{
+  "id": "q_009",
+  "query_id": "q_009",
+  "role": "analyst",
+  "status": "active",
+  "purpose": "Driver decomposition (full hindsight, descriptive, run after rule was frozen): monthly fraud by segment both labels",
+  "sql": "SELECT strftime(ts,'%Y-%m') AS month, CASE WHEN merchant='MERCH_12' AND card_country='DE' THEN '1 MERCH_12 & DE' WHEN device_age_days<=0 THEN '2 other, device_age 0' ELSE '3 everything else' END AS seg, COUNT(*) AS n, SUM(fraud_reported) AS fr, ROUND(100.0*SUM(fraud_reported)/COUNT(*),3) AS fr_rate_pct, SUM(chargeback) AS cb, ROUND(100.0*SUM(chargeback)/COUNT(*),3) AS cb_rate_pct FROM transactions_v2 GROUP BY 1,2 ORDER BY 1,2",
+  "executed_sql": "SELECT * FROM (SELECT strftime(ts,'%Y-%m') AS month, CASE WHEN merchant='MERCH_12' AND card_country='DE' THEN '1 MERCH_12 & DE' WHEN device_age_days<=0 THEN '2 other, device_age 0' ELSE '3 everything else' END AS seg, COUNT(*) AS n, SUM(fraud_reported) AS fr, ROUND(100.0*SUM(fraud_reported)/COUNT(*),3) AS fr_rate_pct, SUM(chargeback) AS cb, ROUND(100.0*SUM(chargeback)/COUNT(*),3) AS cb_rate_pct FROM transactions_v2 GROUP BY 1,2 ORDER BY 1,2) AS _readonly_q LIMIT 1000",
+  "columns": [
+    "month",
+    "seg",
+    "n",
+    "fr",
+    "fr_rate_pct",
+    "cb",
+    "cb_rate_pct"
+  ],
+  "row_count": 21,
+  "truncated": false,
+  "rows": [
+    {
+      "month": "2026-06",
+      "seg": "1 MERCH_12 & DE",
+      "n": 403,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-06",
+      "seg": "2 other, device_age 0",
+      "n": 94,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-06",
+      "seg": "3 everything else",
+      "n": 69817,
+      "fr": 50,
+      "fr_rate_pct": 0.072,
+      "cb": 36,
+      "cb_rate_pct": 0.052
+    },
+    {
+      "month": "2026-07",
+      "seg": "1 MERCH_12 & DE",
+      "n": 414,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-07",
+      "seg": "2 other, device_age 0",
+      "n": 95,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-07",
+      "seg": "3 everything else",
+      "n": 75811,
+      "fr": 52,
+      "fr_rate_pct": 0.069,
+      "cb": 36,
+      "cb_rate_pct": 0.047
+    },
+    {
+      "month": "2026-08",
+      "seg": "1 MERCH_12 & DE",
+      "n": 441,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-08",
+      "seg": "2 other, device_age 0",
+      "n": 103,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-08",
+      "seg": "3 everything else",
+      "n": 77784,
+      "fr": 57,
+      "fr_rate_pct": 0.073,
+      "cb": 40,
+      "cb_rate_pct": 0.051
+    },
+    {
+      "month": "2026-09",
+      "seg": "1 MERCH_12 & DE",
+      "n": 528,
+      "fr": 59,
+      "fr_rate_pct": 11.174,
+      "cb": 45,
+      "cb_rate_pct": 8.523
+    },
+    {
+      "month": "2026-09",
+      "seg": "2 other, device_age 0",
+      "n": 132,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-09",
+      "seg": "3 everything else",
+      "n": 78972,
+      "fr": 67,
+      "fr_rate_pct": 0.085,
+      "cb": 51,
+      "cb_rate_pct": 0.065
+    },
+    {
+      "month": "2026-10",
+      "seg": "1 MERCH_12 & DE",
+      "n": 2249,
+      "fr": 1730,
+      "fr_rate_pct": 76.923,
+      "cb": 1219,
+      "cb_rate_pct": 54.202
+    },
+    {
+      "month": "2026-10",
+      "seg": "2 other, device_age 0",
+      "n": 359,
+      "fr": 247,
+      "fr_rate_pct": 68.802,
+      "cb": 165,
+      "cb_rate_pct": 45.961
+    },
+    {
+      "month": "2026-10",
+      "seg": "3 everything else",
+      "n": 90838,
+      "fr": 75,
+      "fr_rate_pct": 0.083,
+      "cb": 48,
+      "cb_rate_pct": 0.053
+    },
+    {
+      "month": "2026-11",
+      "seg": "1 MERCH_12 & DE",
+      "n": 2555,
+      "fr": 1976,
+      "fr_rate_pct": 77.339,
+      "cb": 1011,
+      "cb_rate_pct": 39.569
+    },
+    {
+      "month": "2026-11",
+      "seg": "2 other, device_age 0",
+      "n": 122,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-11",
+      "seg": "3 everything else",
+      "n": 89574,
+      "fr": 54,
+      "fr_rate_pct": 0.06,
+      "cb": 29,
+      "cb_rate_pct": 0.032
+    },
+    {
+      "month": "2026-12",
+      "seg": "1 MERCH_12 & DE",
+      "n": 2630,
+      "fr": 825,
+      "fr_rate_pct": 31.369,
+      "cb": 225,
+      "cb_rate_pct": 8.555
+    },
+    {
+      "month": "2026-12",
+      "seg": "2 other, device_age 0",
+      "n": 116,
+      "fr": 0,
+      "fr_rate_pct": 0.0,
+      "cb": 0,
+      "cb_rate_pct": 0.0
+    },
+    {
+      "month": "2026-12",
+      "seg": "3 everything else",
+      "n": 96069,
+      "fr": 22,
+      "fr_rate_pct": 0.023,
+      "cb": 5,
+      "cb_rate_pct": 0.005
+    }
+  ],
+  "fanout": {
+    "checked": false,
+    "reason": "no_join",
+    "fanout": false
+  },
+  "saved_at": "2026-12-30T14:04:21Z"
+}
